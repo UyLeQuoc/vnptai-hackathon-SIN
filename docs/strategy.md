@@ -92,6 +92,10 @@ customer's side: is someone coaching them right now? A new account may not be on
 allow personal, non-commercial use only, so its blocklist can become an input only under a written
 agreement. Do not scrape it, and do not present it as a partner.
 
+**Truecaller direction (asked and decided on 25/12):** not the core. Caller-ID apps check the number; we
+check the conversation. Call signals enter as optional inputs for a bank pilot, through VNPT as a mobile
+operator. See "Call signals" in `docs/design.md`.
+
 Sources: Starling's [agent](https://securitybrief.co.uk/story/starling-launches-ai-scam-checker-for-five-million)
 and [image checks](https://techround.co.uk/news/starling-bank-ai-scams-spot-how);
 [FALKIN](https://tech.eu/2025/11/11/falkin-raises-2m-to-protect-bank-customers-from-ai-powered-scams/).

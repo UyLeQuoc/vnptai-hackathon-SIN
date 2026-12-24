@@ -105,6 +105,8 @@ Then the judge is invited to beat it: pick a script, lie, and watch the evidence
 | S25 | Minh Hòa police, Phú Thọ (2026), asked banks to watch for five transfer reasons ("verify the account", "prove assets", "investigation fee", "safe account", "serve the investigation") and for customers who are anxious, constantly on the phone or following someone's instructions, in a hurry, or withdrawing most of their savings for an unfamiliar account. These match our signals | [Người Quan Sát](https://nguoiquansat.vn/cong-an-yeu-cau-ngan-hang-trinh-bao-neu-nguoi-dan-chuyen-khoan-5-noi-dung-sau-315597.html) |
 | S26 | Chống Lừa Đảo (founded 27/12/2020, social enterprise): free checks of links, phone numbers, bank accounts, emails and crypto wallets; browser extension; community reports verified by experts. Its dashboard showed 23,280,647 malicious sites on 25/12/2026. **Its terms allow personal, non-commercial use only**, so we use none of its data | [About](https://chongluadao.vn/about), [how it works](https://chongluadao.vn/posts/mechanism), [dashboard](https://chongluadao.vn/database/dashboard), [terms](https://chongluadao.vn/posts/termsofuse) |
 | S27 | Chống Lừa Đảo, 04/2026: many reports of apps that fake the displayed phone number; seeing the bank's number does not mean the bank is calling | [Chống Lừa Đảo](https://chongluadao.vn/blog/2026/04/canh-giac-voi-ky-thuat-gia-mao-so-dien-thoai-hien-thi-caller-id-spoofing/) |
+| S28 | Scam Signal (UK, GSMA case study, 12/2025): mobile operators give banks a real-time network signal during a transfer. Live at Vodafone, EE and Virgin Media O2, covering 85% of mobile users; "improved detection rates of up to 40%" according to FICO, a partner in the project. In the UK, scams that start by phone are 16% of cases but 36% of losses | [GSMA](https://www.gsma.com/solutions-and-impact/industries/connected-fintech/wp-content/uploads/2026/01/Final-GSMA-Scam-Signal-Case-Study-UK.pdf) |
+| S29 | VNPT, Viettel and MobiFone joined the GSMA Open Gateway initiative against online fraud on 15/04/2025. **No source says VNPT offers Scam Signal** | [GSMA](https://www.gsma.com/newsroom/press-release/vietnams-leading-mobile-operators-mobifone-viettel-and-vnpt-collaborate-to-drive-innovation-through-gsma-open-gateway/) |
 
 ## Main difference
 
@@ -123,4 +125,5 @@ and ends with a human who has the evidence. The full comparison table is in `doc
 - That synthetic test results show real-world accuracy.
 - Market numbers without a source. Where one is missing, give the formula and mark the input
   `[CẦN NGUỒN]`.
+- That VNPT offers Scam Signal, or that we have it. It is a proposed extension for the pilot.
 - That VNPT products do more than `docs/competition.md` section 6 says.

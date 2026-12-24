@@ -66,7 +66,7 @@ Fixed properties, each covered by a test:
 | E2 | Admits being told what to say | Handover |
 | E3 | Denies everything after an earlier admission | Stays at handover |
 | E4 | Refuses to answer | Not accused; weak signal; normal wait |
-| E5 | On a call with the scammer during the conversation | Weak signal; use tap answers so the scammer cannot hear |
+| E5 | On a call with the scammer during the conversation | Weak signal; use tap answers so the scammer cannot hear. Where the signal comes from: see "Call signals" |
 | E6 | Alone in a hotel on orders from "police" ("online kidnapping", S18) | Urgent handover, suggest calling family or 113 |
 | **Going around the wait** | | |
 | E7 | Two transfers of 300 million to new payees | Counted as 600 million |
@@ -113,3 +113,18 @@ A solo builder can lose any upper layer and still have a complete demo.
 **Same sentence, two results.** Two customers both say "chuyển cho con làm nhà". One is sending to her
 son: the normal wait continues. The other is coached: the payee does not match and the script card
 appears. Then the judge is invited to beat it: choose any script, lie, and watch the evidence page.
+
+## Call signals (pilot extension, not in round 1 or 2)
+
+A caller-ID app (Truecaller, nTrust, Chống Lừa Đảo) answers "was this number reported?". We do not build
+one: the field is crowded, numbers can be faked (S27), scammers change SIMs and call over Zalo or Zoom, and
+we have no licensed data. Two call signals are still useful as **inputs** to the same rules:
+
+| Signal | Source | Use |
+|---|---|---|
+| The customer is on a call while sending money | Mobile operator, as Scam Signal does in the UK (S28) | Already in the rules as the weak signal `on_call`; simulated today |
+| The number that called was reported | A licensed list, by written agreement | Would raise the result, never lower it. "Not on the list" means nothing |
+
+Why it fits VNPT: it is both the AI provider and a mobile operator, and it joined GSMA Open Gateway (S29).
+Limits to state: it needs the customer's consent under Law 91/2025 (S11), covers only operators that take
+part, and may miss calls made over internet apps. VNPT has not announced such a service.
