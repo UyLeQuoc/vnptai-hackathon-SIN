@@ -147,6 +147,31 @@ standard configuration, reading or tampering with the grader, shipping prepared 
 
 Teams must send every required round 1 document within 24 hours of the round ending or they are out.
 
+## 5b. What the portal asks for (seen 25/12/2026, 05:44, signed in)
+
+**Track 1 form** (<https://hackathon.vnptai.io/track-1>):
+
+| Field | Detail |
+|---|---|
+| Topic | A number from 1 to 6. Ours is **1** |
+| Documents | Several files allowed: docx, pptx, pdf, xls, xlsx; "at most 50 MB" (not clear whether per file or in total, so keep the total under 50 MB) |
+| Video | A link, not an upload. Not marked as required |
+| Two declarations | The work is the team's own; the organisers may use it for judging and non-commercial publicity |
+
+The page does not say whether a submission can be replaced, so submit once, when final.
+
+**Track 2** (<https://hackathon.vnptai.io/track-2>):
+
+- Run every task with the team's harness: `track2 batch run --batch-id <new id> --agent-import-path
+  <package>.agent:<Class>`; pack with `track2 submit pack <id>`; upload the ZIP. A ZIP edited after
+  packing scores 0. The portal says `track2`, while the rules page says `btc`.
+- Guide tab: the kit (`vnptai-track2-kit-public-100.zip`, 38.7 MB) and an API guide (PDF, 0.35 MB).
+  The API key and Dockerfile buttons had no file behind them yet.
+- Leaderboard: 294 teams, 14 of them at 100.0. It repeats that round 1 does not count towards prizes, so
+  the private test decides.
+- Our account saw "Tài khoản không thuộc đội thi Track 2" (account not in a Track 2 team), with no quota
+  or deadline shown. Registration must be completed or fixed first.
+
 ## 6. Resources supplied
 
 | # | Product | What it does | What teams get |

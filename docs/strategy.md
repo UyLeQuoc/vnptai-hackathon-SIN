@@ -141,6 +141,15 @@ built from published scam warnings. Set targets after the first baseline.
 | Tender copilot | 06 | Paying customers and a separate prize, but crowded |
 | Voice-first dossier check at the commune one-stop desk | 04 | Useful, but common and slow to sell |
 
+## Track 1 submission package
+
+| File | Why |
+|---|---|
+| Proposal, Vietnamese and English (docx) | Required content |
+| Slides, Vietnamese and English (pptx) | Required content |
+| Market and impact model (xlsx) | Judges can change an assumption and see the result |
+| Demo video of 2 to 3 minutes (link) | Optional, but shows the rules really running |
+
 ## Track 2 plan
 
 Start from the official kit, not from guesses.
@@ -157,6 +166,10 @@ Start from the official kit, not from guesses.
 7. **Measure inside the real container**, three runs per task, with the network limits on.
 8. **Log every run**: score, time, tokens, failure cause. Change one thing at a time.
 9. **Submit the final package early.** Ties go to the earlier one, and only 3 submissions exist.
+
+**Competition check, 25/12:** 294 teams, 14 already at 100.0 on the public tasks. A perfect public score is
+the entry ticket, not an advantage. The private test is decided by stability and tokens, so measure
+those from the first run.
 
 ## Schedule
 
