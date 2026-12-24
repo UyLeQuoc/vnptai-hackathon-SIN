@@ -164,6 +164,11 @@ No closing hours are published, so each deadline is treated as the start of that
 | 02/01 | Buffer only | |
 | 05–06/01 | Rehearse pitch and Q&A if in the top 5 | Prepare talk if in the top 3; confirm the final's date |
 
+### Design limit for round 2
+
+The core must run on VNPT AI products alone. Outside AI needs the organisers' permission in round 2, so
+every outside component in the proposal is optional and has a VNPT or rule-based substitute.
+
 ## Needed from the team
 
 - Registration, which needs personal ID details, and the portal login.
