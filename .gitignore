@@ -26,3 +26,7 @@ dist/
 
 # Generated submission files
 proposal/dist/
+
+# Generated film clips and the owner's voice recordings
+video/film/*.mp4
+video/voice/
