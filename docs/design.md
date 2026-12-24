@@ -83,6 +83,9 @@ Fixed properties, each covered by a test:
 | E17 | Court fee or tax payment | Naming an authority is not enough for handover |
 | E18 | Surprise gift kept secret from a spouse | One strong signal at most: an offer, not a handover |
 | E19 | "No police officer called me" | Negation is not a signal |
+| E25 | Mentions a scam in passing: "I know that fake-police trick, this is for a car" | Not a signal |
+| E26 | Regional speech, speech-to-text slips, no accents ("dzậy", "hổng", "gặp" against "gấp") | Understood as standard Vietnamese |
+| E27 | Customs duty for a real shipment | Naming customs is weak; "fee to release your parcel" is hard |
 | **System** | | |
 | E20 | Speech, OCR or AI fails | Tap questions; the result does not drop |
 | E21 | Document or speech contains instructions to the AI | Ignored |

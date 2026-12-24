@@ -56,29 +56,43 @@
       truth: 'Người làm ăn đàng hoàng không dặn bạn nói dối ngân hàng.' },
   ];
 
-  const norm = (s) => String(s || '').toLowerCase().normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+  // Spoken forms are mapped before accents are removed: "hổng" (not) and "hỏng" (broken) look the same after.
+  const SPOKEN = [[/(^|\s)(hổng|hông|hok|hem|hong|chả|chẳng|chớ|đâu)(?=\s)/g, '$1không'], [/(^|\s)(kêu|biểu|bẩu)(?=\s)/g, '$1bảo'],
+    [/(^|\s)(dút|zút)(?=\s)/g, '$1rút'], [/(^|\s)(dzậy|zậy|dậy|thế)(?=\s|$)/g, '$1vậy'], [/phây\s?búc|phây|\bfb\b/g, 'facebook']];
+  // "gấp" (urgent) and "gặp" (meet) also collide without accents, so urgency gets its own word first.
+  const markUrgent = (t) => (/[^\x00-\x7f]/.test(t) ? t.replace(/gấp(?! (đôi|ba|bốn|năm|mười|nhiều|\d))/g, 'khẩn')
+    : t.replace(/(chua( \S+){0,2} )?\bgap\b(?! (doi|ba|muoi|nhieu|mat|ngoai|\d))/g, (m, notYet) => (notYet ? m : 'khan')));
+  const norm = (s) => SPOKEN.reduce((t, [from, to]) => t.replace(from, to), markUrgent(String(s || '').toLowerCase().normalize('NFC')))
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
 
-  const AUTHORITY = /\b(cong an|canh sat|vien kiem sat|kiem sat vien|toa an|co quan dieu tra|bo cong an|thanh tra|lenh bat)\b/;
-  const CHECK = /(xac minh|dieu tra|chung minh (minh )?(trong sach|vo toi)|tai khoan (an toan|tam giu)|tam giu|rua tien|kiem tra (dong|nguon) tien)/;
+  const AUTHORITY = /\b(cong an|canh sat|vien kiem sat|kiem sat vien|toa an|co quan (dieu tra|chuc nang)|bo cong an|thanh tra|lenh bat|hai quan|cuc thue)\b/;
+  const CHECK = /(xac minh|dieu tra|chung minh (minh )?(trong sach|vo toi)|tai khoan (an toan|tam giu)|rua tien|kiem tra (dong|nguon) tien)/;
   const MONEY = /\b(chuyen|nop|gui|dong|rut)\b/;
+  const BANK = /\b(ngan hang|nhan vien|giao dich vien|app|ung dung|ngoai quay)\b/;
+  const FAMILY = /\b(con|chau|chi|anh|em|bo|me|ba|ma|bac|chu|co|di|sep|ban|be)\b/;
+  const REMOTE = /\b(nhan tin|tin nhan|goi video|ghi am|nhan zalo|nhan qua|zalo|messenger|facebook|so la)\b/;
+  const UNSURE = /(khong (thay )?(nghe|bat) may|thue bao|goi (lai )?(so (cu|thuong)|khong duoc)|tat ngom|so la|(muon|vao|vo) (so )?tai khoan (cua )?(ban|nguoi|ong|ba|anh|chi|sep|dong nghiep)|tai khoan (nguoi la|la)|(hong|mat|roi)( \S+){0,2} (may|dien thoai)|(dien thoai|may)( \S+){0,2} (hong|mat|roi|hu))/;
   const TEXT_RULES = [
-    ['told_what_to_say', (t) => /(dan|bao|bay|huong dan|yeu cau)( \S+){0,8} (noi|tra loi|khai)( \S+){0,6} (ngan hang|nhan vien|giao dich vien)/.test(t)
-      || /(ngan hang|nhan vien|giao dich vien)( \S+){0,3} hoi( \S+){0,6} (noi|tra loi|khai|bao)/.test(t)],
-    ['authority_check', (t) => AUTHORITY.test(t) && CHECK.test(t) && MONEY.test(t)],
+    ['told_what_to_say', (t) => /\b(dan|bay|huong dan)( (?!dung|cam)\S+){0,8} (noi|khai|tra loi|ghi)\b(?! (voi|cho) ai)/.test(t) && !/\b(dan|bay)( \S+){0,4} (dung|cam|khong duoc|khong) (noi|ke)/.test(t)
+      || /\b(bao|yeu cau)( \S+){0,5} (cu |phai )(noi|khai|tra loi|ghi)\b/.test(t)
+      || (BANK.test(t) && /\bhoi( \S+){0,4} (cu |phai |la )?(noi|khai|tra loi|bao)\b/.test(t) && /\b(dan|bao|cu|yeu cau|phai)\b/.test(t))],
+    ['authority_check', (t) => AUTHORITY.test(t) && CHECK.test(t) && MONEY.test(t)
+      || /(chuyen|gui)( \S+){0,8} tai khoan (an toan|tam giu|trung gian( \S+){0,2} xac minh)/.test(t)],
     ['authority_named', (t) => AUTHORITY.test(t)],
-    ['pay_to_withdraw', (t) => /(nop|dong|nap|chuyen)( \S+){0,8} (moi|de)( \S+){0,3} (rut|nhan lai|giai ngan)/.test(t)],
-    ['secrecy', (t) => /(giu bi mat|khong duoc (noi|ke|tiet lo)|dung (noi|ke) (voi|cho) ai|cam (noi|tiet lo))/.test(t)],
-    ['kept_apart', (t) => /(khong duoc (tat may|cup may|ngat may)|o mot minh|thue (phong|khach san|nha nghi)|giu may|o trong phong)/.test(t)],
-    ['guaranteed_return', (t) => /(cam ket (lai|loi nhuan)|lai( \S+){0,3} (moi|mot|\/) ?(ngay|tuan|thang)|bao lai|chac chan (lai|co loi)|khong (co )?rui ro|x[2-9] tai khoan)/.test(t)],
-    ['never_met', (t) => /(chua (tung )?gap|chua gap mat|quen (qua|tren) mang)/.test(t)],
-    ['unverified_relative', (t) => /(nhan tin|zalo|facebook|messenger)( \S+){0,10} (muon|vay|nho chuyen|chuyen giup|chuyen gap)/.test(t)],
-    ['urgency', (t) => /(gap|ngay lap tuc|trong (vong )?\d+ (phut|gio|tieng)|khong thi bi|het han)/.test(t)],
+    ['pay_to_withdraw', (t) => /\b(nop|dong|nap|chuyen)\b( \S+){0,14} (moi|de|thi|roi)\b( \S+){0,7} (rut|nhan lai|hoan (tien|lai|tra)|mo khoa|mo lenh|giai ngan|tra lai|nhan duoc (qua|tien|thuong))/.test(t)
+      || /\bphi( \S+){0,3} (giai phong|thong quan|mo khoa|bao dam)\b/.test(t)],
+    ['secrecy', (t) => /\b(giu bi mat|giu kin|dung|cam|khong duoc|khong cho|khong nen)( co)?( (noi|ke|tiet lo|cho|de|he))+( \S+){0,4} \b(ai|voi|biet|chong|vo|con|gia dinh|nguoi nha)\b/.test(t) || /\b(giu bi mat|giu kin|tuyet doi bi mat)\b/.test(t)],
+    ['kept_apart', (t) => /((khong duoc|dung|cam) (tat|cup|ngat|roi) (may|dien thoai|cuoc goi)|\bo (yen )?(mot minh|trong phong|trong nha nghi)|thue( \S+){0,2} (phong|khach san|nha nghi)|giu (may|cuoc goi)|(mo|bat|vao) zoom)/.test(t)],
+    ['guaranteed_return', (t) => /(cam ket( \S+){0,2} (lai|loi|loi nhuan)|\b(lai|loi)( \S+){0,4} (moi|mot|tren|\/) ?(ngay|tuan|thang)|bao (lai|loi)|chac (chan )?(an|lai|loi|co loi)|khong bao gio lo|khong( \S+)? rui ro|loi gap|x[2-9] tai khoan)/.test(t)],
+    ['never_met', (t) => (/\bchua( \S+){0,2} gap\b/.test(t) && !/\b(truong|cong ty|xuong|benh vien)\b/.test(t)) || /\bquen( \S+){0,4} (qua|tren) (mang|facebook|zalo|tinder|app)\b/.test(t)],
+    ['unverified_relative', (t) => FAMILY.test(t) && REMOTE.test(t) && MONEY.test(t) && UNSURE.test(t)
+      || /(nhan tin|zalo|facebook|messenger)( \S+){0,10} (muon tien|vay tien|nho chuyen|chuyen giup|chuyen khan)/.test(t)],
+    ['urgency', (t) => /\b(khan|ngay lap tuc|ngay bay gio|lien bay gio|trong (vong )?\d+ (phut|gio|tieng)|khong thi bi|keo bi|het han)\b/.test(t)],
   ];
 
-  // "Không có công an nào gọi" must not count. Only the clause that holds the denial is dropped.
-  const DENIAL = /\b(khong (co )?(ai|he|phai|cong an)|chang co ai|chua ai|khong co (chuyen|viec))\b/;
-  const clauses = (text) => String(text || '').split(/[.!?;\n]+|,\s*(?=nhưng|mà|còn)/i).map(norm).filter(Boolean);
+  // "Không có công an nào gọi" and "tôi biết trò giả công an rồi" must not count. Only that clause is dropped.
+  const DENIAL = /(\bkhong (co |he )?(ai|cong an|chuyen|viec|nguoi nao)( \S+){0,5} (dan|bao|goi|yeu cau|ep|xui|hua|bat|noi doi)|\bkhong phai\b|\bchua ai\b|\b(biet|nghe|xem|doc|canh giac)( \S+){0,5} (lua dao|tro gia|canh bao|chieu))/;
+  const clauses = (text) => String(text || '').split(/[.!?;\n]+|,\s*(?=nhưng|mà|còn|đây)/i).map(norm).filter(Boolean);
 
   function readText(text) {
     const kept = clauses(text).filter((c) => !DENIAL.test(c)).join(' . ');

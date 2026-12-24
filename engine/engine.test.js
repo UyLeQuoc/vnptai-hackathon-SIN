@@ -28,6 +28,11 @@ const CASES = [
   ['E17 court fee', {}, [say('Tôi nộp án phí cho tòa án')], 'keep_waiting', ['authority_named']],
   ['E18 surprise gift', {}, [say('Quà bất ngờ cho vợ nên tôi giữ bí mật')], 'offer_extend', ['secrecy']],
   ['E19 negation', {}, [say('Không có công an nào gọi bảo tôi chuyển tiền để điều tra')], 'keep_waiting', []],
+  ['E25 scam mentioned in passing', {}, [say('Tôi biết trò lừa đảo giả công an rồi, đây là tiền mua xe')], 'keep_waiting', []],
+  ['E26 southern speech', {}, [say('Họ dặn cô nói dzậy cho khỏi rắc rối')], 'handover', ['told_what_to_say']],
+  ['E26 no accents', {}, [say('ho dan ngan hang hoi thi cu noi mua dat')], 'handover', ['told_what_to_say']],
+  ['E26 "gặp" is not "gấp"', {}, [say('Tôi hẹn gặp chủ nhà ở phòng công chứng rồi')], 'keep_waiting', []],
+  ['E27 customs duty for a real shipment', {}, [say('Công ty nộp thuế nhập khẩu cho hải quan để thông quan lô máy')], 'keep_waiting', ['authority_named']],
   ['fake warrant document', {}, [{ type: 'document', text: 'LỆNH BẮT. Yêu cầu chuyển tiền vào tài khoản tạm giữ để phục vụ điều tra.' }], 'handover', ['authority_check']],
 ];
 
