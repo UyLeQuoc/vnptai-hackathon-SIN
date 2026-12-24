@@ -1,26 +1,29 @@
-# HoldOn: brief for every round 1 deliverable
+# Second Thought: brief for every round 1 deliverable
 
 Single source of truth for the proposal, slides and prototype. If something is not here or in
 `docs/`, do not state it as fact. Read `docs/competition.md` section 4 for the scoring rubric and
-`docs/strategy.md` for the reasoning.
+`docs/strategy.md` for the reasoning, and `docs/design.md` for how it works, decisions and edge cases.
 
 ## Names
 
-- Product: **HoldOn**. Vietnamese catchphrase: **"Khoan đã!"**
-- Team: **Second Thought**
+- Product and team: **Second Thought** (one person). Vietnamese catchphrase: **"Khoan đã!"**
 - Track 1, topic 01 (BFSI: risk management and customer experience)
 
 ## One sentence
 
-HoldOn turns the 24-hour transfer hold that banks must offer from 01/03/2027 into a conversation that
+Second Thought turns the 24-hour transfer hold that banks must offer from 01/03/2027 into a conversation that
 finds out whether a scammer is directing the customer, and gives a human specialist the evidence.
 
 ## The insight
 
-Bank tellers already stop these scams, by talking. At LPBank Lục Nam a 65-year-old customer asked to
-withdraw 400 million đồng early while anxious and constantly on the phone. The teller asked
-questions, delayed the transaction and called the local police; the money was saved [S7]. In an app
-there is no teller. HoldOn gives every large first-time transfer the attention of that teller.
+Scammers rehearse victims for the bank's questions. In Hà Tĩnh on 02/11/2026 a customer born in 1962
+was told by a fake official to withdraw 921 million đồng and, if the bank asked, to say it was for her
+child to build a house. Staff at Agribank Nầm called the local police and the money was saved [S13].
+In an app there is no teller, and asking "what is this for?" only collects the rehearsed answer.
+
+Second Thought gives that attention to transfers in the app: it checks the answer against facts the
+bank already has, reads the scammer's script aloud before the scammer does, and watches for ways
+around the wait. Details and edge cases: `docs/design.md`.
 
 ## Two places, one case
 
@@ -31,17 +34,18 @@ there is no teller. HoldOn gives every large first-time transfer the attention o
 
 ## Flow
 
-1. Trigger: a transfer in the waiting period, or a large first-time payee with a fraud flag.
+1. Trigger: a transfer in the waiting period, a payee with a fraud flag, several smaller transfers to
+   new payees that add up past the limit, or the customer switching the wait off or raising the limit.
 2. Conversation. Questions cross-check facts (purpose, payee, urgency, secrecy, documents) and never
    ask only "are you being scammed?".
 3. SmartReader OCRs a document the customer received; fixed rules look for red flags, such as an
    authority's name together with a demand to transfer money.
-4. Fixed rules choose: continue the normal wait, extend it with the customer's agreement, or hand over
-   to a specialist. The language model never chooses. A hard red flag cannot be talked away.
+4. Fixed rules choose: continue the normal wait, offer a longer wait, or hand over to a specialist. The
+   language model never chooses. Evidence cannot be talked away. The rules run today in `engine/`.
 5. The specialist sees one page: summary, contradictions, evidence. The specialist decides.
 6. A trusted contact chosen in advance can be alerted, with consent.
 
-HoldOn never says a transfer is safe and never moves money.
+Second Thought never says a transfer is safe and never moves money.
 
 ## VNPT products
 
@@ -53,11 +57,17 @@ reveal manipulation. The core must run without any outside AI; outside parts nee
 
 ## Demo story (fictional, label it as simulated)
 
-Bà Lan, 67, starts a 500 million đồng transfer to a new account. A fake police officer has told her
-to say it is for buying land. HoldOn asks what the money is for, then who sent the paper she
-photographed. She says land; the paper is an "arrest warrant" demanding a transfer. HoldOn says:
-"Khoan đã bà ơi. Bà nói mua đất, nhưng giấy này lại là lệnh bắt." The case goes to specialist Minh,
-who sees the contradiction and decides. The next morning the branch robot greets her and continues.
+**Same sentence, two results.** Two customers both say "chuyển cho con làm nhà".
+
+- **Bác Hòa** really is sending 500 million đồng to his son. The payee's name matches; the normal wait
+  continues and nobody is accused.
+- **Bà Lan, 64,** has been told by a fake police officer to say it. The payee is a stranger. Second
+  Thought says: "Khoan đã bà ơi. Kẻ gian hay dặn: ngân hàng hỏi thì cứ nói chuyển cho con làm nhà. Có ai
+  dặn bà như vậy không ạ?" She photographs the "arrest warrant" they sent; it demands a transfer.
+  Specialist Minh sees the evidence page and decides. If she goes to the branch the next morning, the
+  robot continues the same case.
+
+Then the judge is invited to beat it: pick a script, lie, and watch the evidence page.
 
 ## Verified facts, with sources
 
@@ -77,10 +87,19 @@ who sees the contradiction and decides. The next morning the branch robot greets
 | S10 | VNPT AI and GRGBanking agreement (26/05) on AI Teller, Kiosk AI, Robot AI for banks | [Đại biểu Nhân dân](https://daibieunhandan.vn/vnpt-ai-va-grgbanking-hop-tac-cung-cap-phygital-banking-tai-viet-nam-10418435.html) |
 | S11 | Law 91/2025/QH15 and Decree 356/2025 on personal data replaced Decree 13/2023 from 01/01/2026 | [LuatVietnam](https://luatvietnam.vn/legal-updates/the-latest-law-on-personal-data-protection-and-the-guiding-documents-892-106778-article.html) |
 
+| S12 | Police warn of 25 common online scam scripts in five groups: impersonating agencies; AI, deepfake and voice cloning; investment and jobs; online trading; data theft and device takeover (09/2026) | [CafeF](https://cafef.vn/nhan-dien-25-kich-ban-lua-dao-tren-khong-gian-mang-nam-2026-188260912081234057.chn) |
+| S13 | Hà Tĩnh, 02/11/2026: customer born 1962, 921 million đồng, told to keep it secret and to tell the bank it was for her child to build a house; stopped by Agribank Nầm staff and Tứ Mỹ police | [CafeF](https://cafef.vn/cong-an-xac-minh-ngan-chan-giao-dich-chuyen-tien-nhu-sau-188261104055012807.chn) |
+| S14 | ANZ (Australia, 08/2026) warns of rising "scam-coaching": scripts, cover stories and instructions for answering bank staff | [ANZ](https://www.anz.com.au/newsroom/media/2026/august/anz-warns-of-troubling-scam-coaching-trend/) |
+| S15 | Which? (UK) research: the two main tactics are extreme urgency, and coaching victims past the bank's warnings | [Which?](https://www.which.co.uk/policy-and-insight/article/the-psychology-of-scams-aizJj8F0E4rY) |
+| S16 | Randomised experiments with over 4,000 US adults: showing people scam patterns improved detection without lowering trust in genuine messages; the effect was specific to the channel and faded over time | [Robb and Wendel, 2023](https://ideas.repec.org/a/kap/jcopol/v46y2023i1d10.1007_s10603-022-09531-6.html) |
+| S17 | The limit is counted per transaction and per payment account; the wait can be changed; stopping a waiting transfer also needs the bank to verify the customer | [Luật sư Việt Nam](https://lsvn.vn/tu-400-trieu-dong-giao-dich-chuyen-tien-co-the-phai-cho-24-gio-a176001.html), [VOV](https://vov.vn/kinh-te/chuyen-tien-tren-400-trieu-phai-cho-24-gio-ngan-hang-nha-nuoc-noi-gi-post1318391.vov) |
+| S18 | "Online kidnapping", 23/10/2026, Ho Chi Minh City: a victim born in 2008 was found alone in a hotel, kept on Zoom by the scammers | [Luật sư Việt Nam](https://lsvn.vn/canh-bao-thu-doan-lua-dao-bat-coc-online-nham-vao-nguoi-tre-a181921.html) |
+| S19 | Circular 77/2025: banking apps must stop on rooted phones, debuggers or emulators, from 01/03/2026 | [Hà Tĩnh portal](https://hatinh.gov.vn/vi/bai-viet/tu-13-cac-loai-dien-thoai-nay-se-khong-chay-duoc-ung-dung-ngan-hang) |
+
 ## Main difference
 
 A victim coached to lie does not ask an assistant for help. Starling waits for the customer to ask;
-HoldOn starts from the held transfer, inside the Vietnamese waiting period, on AI hosted in Vietnam,
+Second Thought starts from the held transfer, inside the Vietnamese waiting period, on AI hosted in Vietnam,
 and ends with a human who has the evidence. The full comparison table is in `docs/strategy.md`.
 
 ## Never claim
@@ -89,7 +108,9 @@ and ends with a human who has the evidence. The full comparison table is in `doc
   not measured. Write targets as "to be set after the first baseline".
 - That the idea is new worldwide, or that no Vietnamese bank does it. Say "we found none in public
   sources as of 25/12/2026".
-- Interviews that have not happened. Leave `[PHỎNG VẤN: chờ đội bổ sung]` where they belong.
+- Interviews or user tests. There were none; the problem is supported by published cases, official data
+  and research. Say so, and list user testing with a bank as the first step of round 2.
+- That synthetic test results show real-world accuracy.
 - Market numbers without a source. Where one is missing, give the formula and mark the input
   `[CẦN NGUỒN]`.
 - That VNPT products do more than `docs/competition.md` section 6 says.

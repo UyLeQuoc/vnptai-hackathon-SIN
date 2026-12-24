@@ -5,21 +5,20 @@ Written 2026-12-25, revised the same day after a sceptical-judge review by a wor
 ## Decision
 
 1. **Register for both tracks in one go.** The form allows it, and tracks cannot be changed later.
-2. **Now: the Track 1 proposal.** It closes 26/12 with no stated hour, so aim to have a version ready
-   to submit on the evening of 25/12.
-3. **From the moment the kit is available: the Track 2 harness.** It closes 30/12.
-4. **If only one track is possible, choose Track 2.** Its ranking is fully measured (70 accuracy,
-   20 stability, 10 tokens), so engineering effort turns directly into rank. Track 1 depends on
-   judges, and round 2 leaves about three days to build an MVP.
+2. **Track 1 comes first** (decided 25/12). It closes 26/12 with no stated hour, so have the package
+   ready on the evening of 25/12.
+3. **Track 2 waits until Track 1 is submitted.** It closes 30/12 and needs the kit from the portal. The
+   plan is below, so nothing is lost by waiting a day.
 
 First place cannot be promised. This plan aims to remove the avoidable ways of losing it.
 
-## Track 1 idea: HoldOn ("Khoan đã!")
+## Track 1 idea: Second Thought ("Khoan đã!")
 
-Team name: Second Thought. Facts and wording for all deliverables: `proposal/brief.md`.
+The product and the one-person team share the name. Facts and wording: `proposal/brief.md`. How it
+works, decisions and edge cases: `docs/design.md`.
 
 **From 01/03/2027 banks must be able to hold large first-time transfers for at least 24 hours.
-HoldOn uses that wait: an AI agent inside the banking app talks to the customer, looks for signs
+Second Thought uses that wait: an AI agent inside the banking app talks to the customer, looks for signs
 that a scammer is directing them, and hands a clear case to a human specialist.**
 
 Topic 01, BFSI: risk management and customer experience.
@@ -45,8 +44,9 @@ Topic 01, BFSI: risk management and customer experience.
 
 ### How it works
 
-1. **Trigger, kept narrow:** a transfer in the waiting period, or a large first-time payee with a
-   fraud flag. Not every SIMO warning.
+1. **Trigger, kept narrow:** a transfer in the waiting period, a payee with a fraud flag, or an attempt
+   to go around the wait: splitting the amount, raising the limit, switching it off. Not every SIMO
+   warning.
 2. **Conversation by voice or tap.** Questions cross-check facts instead of asking "are you being
    scammed?", because coached victims say no. Example: the stated purpose against payee type, amount,
    urgency and any document received.
@@ -75,7 +75,7 @@ create a phone channel for scammers to imitate.
 
 ### Difference from what exists
 
-| | Bank or SIMO warning | Plain 24-hour wait | Starling Bank (UK) | FALKIN (UK) | HoldOn |
+| | Bank or SIMO warning | Plain 24-hour wait | Starling Bank (UK) | FALKIN (UK) | Second Thought |
 |---|---|---|---|---|---|
 | Talks with the customer | No | No | Yes, voice or text | Not stated | Yes, voice or tap |
 | **Who starts it** | Bank | Bank | **Customer describes a payment** | Bank embeds it | **Bank, on a held transfer** |
@@ -91,7 +91,7 @@ and [image checks](https://techround.co.uk/news/starling-bank-ai-scams-spot-how)
 [FALKIN](https://tech.eu/2025/11/11/falkin-raises-2m-to-protect-bank-customers-from-ai-powered-scams/).
 "Not stated" means the articles do not say.
 
-**The core difference: a victim coached to lie does not ask an assistant for help.** HoldOn starts from
+**The core difference: a victim coached to lie does not ask an assistant for help.** Second Thought starts from
 the held transfer. Say plainly that conversational scam checks are proven abroad. Kakao Bank (Korea)
 reportedly uses an AI callbot for flagged transfers, but
 [the article](https://mbiz.heraldcorp.com/article/10926876) blocked us; verify before citing. Two
@@ -101,7 +101,7 @@ searches found no Vietnamese bank doing this. That is weak evidence, so ask bank
 
 - **Buyer:** the bank's fraud or digital-banking head. **Channel:** VNPT AI's existing bank customers,
   as an add-on to its voice and chatbot products.
-- **Price logic:** a platform fee plus a fee per conversation. Set numbers after interviews.
+- **Price logic:** a platform fee plus a fee per conversation. Numbers are assumptions until a bank pilot.
 - **Pilot:** shadow mode first. The agent advises, staff decide, no write access to core banking.
 - **Why buy now:** the 01/03/2027 deadline creates a waiting screen that every bank must design.
 
@@ -120,7 +120,7 @@ measured the earlier version of this page, not a finished proposal. It replaces 
 
 | Gap | Points at stake | Owner |
 |---|---:|---|
-| Interviews: 3 to 5 with bank fraud staff and people who met a scam | 10 | **Team** |
+| Problem evidence. No interviews (decided 25/12): use published cases, official data and research, and say so | 10 | Claude |
 | AI method in detail: dialogue design, limits, outside-AI comparison | 15 | Claude |
 | Market size (TAM-SAM-SOM) from sourced figures | 5 | Claude |
 | Impact estimate with stated assumptions | 5 | Claude |
@@ -136,7 +136,7 @@ built from published scam warnings. Set targets after the first baseline.
 
 | Idea | Topic | Verdict |
 |---|---|---|
-| **HoldOn** | 01 | First choice: demonstrable with standard APIs, clear deadline-driven buyer |
+| **Second Thought** | 01 | First choice: demonstrable with standard APIs, clear deadline-driven buyer |
 | Branch coordinator: camera metadata spots queues, a robot serves by voice | 05 | **Stronger on originality** and on VNPT fit, given its [GRGBanking agreement](https://daibieunhandan.vn/vnpt-ai-va-grgbanking-hop-tac-cung-cap-phygital-banking-tai-viet-nam-10418435.html) on robots and kiosks. Second because the simulator is unseen and time is short. Choose it if the team knows robotics |
 | Tender copilot | 06 | Paying customers and a separate prize, but crowded |
 | Voice-first dossier check at the commune one-stop desk | 04 | Useful, but common and slow to sell |
@@ -164,8 +164,8 @@ No closing hours are published, so each deadline is treated as the start of that
 
 | Date | Track 1 | Track 2 |
 |---|---|---|
-| 25/12 | Register both tracks. Interviews. Draft, translate, review. **Ready by evening** | Get the kit and key. Run the samples end to end |
-| 26/12 | Submit at the latest, first thing | Baseline harness, first full batch |
+| 25/12 | Register both tracks. Draft, translate, review. **Ready by evening** | Waits for Track 1 |
+| 26/12 | Submit at the latest, first thing | Then: get the kit and key, run the samples, build a baseline |
 | 27–28/12 | Demo screens and synthetic test set; no VNPT API until round 2 unless confirmed | Fix failures by category; repeat runs for stability |
 | 29/12 | Top 20 announced. Get APIs, measure voice delay the same day | **Final package and 5-page report ready** |
 | 30/12 | MVP core flow | Buffer; round 1 documents are due within 24 hours of closing |
@@ -178,9 +178,10 @@ No closing hours are published, so each deadline is treated as the start of that
 The core must run on VNPT AI products alone. Outside AI needs the organisers' permission in round 2, so
 every outside component in the proposal is optional and has a VNPT or rule-based substitute.
 
-## Needed from the team
+## Needed from the owner
+
+This is a one-person entry, so the round 2 scope is built in layers that each work without the next
+(`docs/design.md`).
 
 - Registration, which needs personal ID details, and the portal login.
-- Team members and their skills. The list is locked after confirmation.
 - The Track 2 kit and API key, kept outside git.
-- The interviews above. They cannot be invented.
