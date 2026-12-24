@@ -44,12 +44,12 @@ Thời điểm cũng phù hợp, vì hai quy định mới cùng tạo ra nhu c�
 
 **Bên mua** là khối quản trị gian lận và khối ngân hàng số của ngân hàng. **Người dùng** gồm bốn nhóm, mỗi nhóm được rút ra từ vụ việc hoặc quy định có thật:
 
-| Nhóm người dùng | Bằng chứng | Điều họ cần |
-|---|---|---|
-| **Khách lớn tuổi bị mớm lời** | Ba vụ giả danh công an nhắm vào khách sinh năm 1953, khách sinh năm 1962 và khách 65 tuổi, từ 260 đến 921 triệu đồng [S7][S8][S13] | Được nghe chính câu kẻ gian đã dặn, bằng lời lẽ tôn trọng; nút bấm to, ít bước |
-| **Người trẻ bị cô lập** | Nạn nhân sinh năm 2008 bị giữ một mình trong khách sạn qua Zoom [S18]; một nạn nhân cùng tuổi mất hơn 1,98 tỷ đồng [S24] | Trả lời bằng cách bấm nút, không thành tiếng, để kẻ gian không nghe thấy |
-| **Khách chuyển tiền thật** | Ai chuyển từ 400 triệu đồng cho người nhận mới cũng có thể phải chờ [S1] | Trả lời nhanh, không bị nghi ngờ, và lệnh chuyển vẫn chạy theo lịch |
-| **Chuyên viên gian lận, giao dịch viên** | 5,8 triệu cảnh báo trong một năm [S2]; trách nhiệm xem lại quyết định của máy [S5] | Đủ bằng chứng trên một trang để quyết định nhanh và giải trình được |
+| | Nhóm người dùng | Bằng chứng | Điều họ cần |
+|---|---|---|---|
+| ![](../icons/elder.svg) | **Khách lớn tuổi bị mớm lời** | Ba vụ giả danh công an nhắm vào khách sinh năm 1953, khách sinh năm 1962 và khách 65 tuổi, từ 260 đến 921 triệu đồng [S7][S8][S13] | Được nghe chính câu kẻ gian đã dặn, bằng lời lẽ tôn trọng; nút bấm to, ít bước |
+| ![](../icons/isolate.svg) | **Người trẻ bị cô lập** | Nạn nhân sinh năm 2008 bị giữ một mình trong khách sạn qua Zoom [S18]; một nạn nhân cùng tuổi mất hơn 1,98 tỷ đồng [S24] | Trả lời bằng cách bấm nút, không thành tiếng, để kẻ gian không nghe thấy |
+| ![](../icons/match.svg) | **Khách chuyển tiền thật** | Ai chuyển từ 400 triệu đồng cho người nhận mới cũng có thể phải chờ [S1] | Trả lời nhanh, không bị nghi ngờ, và lệnh chuyển vẫn chạy theo lịch |
+| ![](../icons/specialist.svg) | **Chuyên viên gian lận, giao dịch viên** | 5,8 triệu cảnh báo trong một năm [S2]; trách nhiệm xem lại quyết định của máy [S5] | Đủ bằng chứng trên một trang để quyết định nhanh và giải trình được |
 
 Vòng 1 **không có phỏng vấn hay thử nghiệm người dùng**. Đây là bước đầu tiên khi làm việc với một ngân hàng: thử giao diện với khách lớn tuổi, thử trang bằng chứng với chuyên viên, rồi mới chạy song song với quy trình hiện có.
 
@@ -67,23 +67,23 @@ Vòng 1 **không có phỏng vấn hay thử nghiệm người dùng**. Đây l�
 
 Từ các vụ đã công bố, chúng tôi chia một kịch bản lừa đảo thành năm hồi. Đây là mô hình riêng để thiết kế sản phẩm, không phải cách phân loại của cơ quan công an.
 
-| Hồi | Kẻ gian làm gì | Giao dịch thật có giống không? |
-|---|---|---|
-| 1. Mồi nhử | Giả công an, hứa lãi cao, việc nhẹ, người yêu qua mạng, người thân gặp nạn | Đôi khi giống |
-| 2. Áp lực | "Trong một giờ", dọa bắt, sợ mất cơ hội | Đôi khi giống |
-| 3. Cô lập | Giữ bí mật, không được tắt máy, phải ở một mình | Hiếm |
-| 4. Lời che đậy | Dặn sẵn cách trả lời khi ngân hàng hỏi | **Hầu như không** |
-| 5. Lách luồng | Chia nhỏ tiền, tắt thời gian chờ, tất toán sổ tiết kiệm, ra quầy | Hiếm khi có cùng lúc |
+| | Hồi | Kẻ gian làm gì | Giao dịch thật có giống không? |
+|---|---|---|---|
+| ![](../icons/hook.svg) | 1. Mồi nhử | Giả công an, hứa lãi cao, việc nhẹ, người yêu qua mạng, người thân gặp nạn | Đôi khi giống |
+| ![](../icons/pressure.svg) | 2. Áp lực | "Trong một giờ", dọa bắt, sợ mất cơ hội | Đôi khi giống |
+| ![](../icons/isolate.svg) | 3. Cô lập | Giữ bí mật, không được tắt máy, phải ở một mình | Hiếm |
+| ![](../icons/cover.svg) | 4. Kịch bản che đậy | Dặn sẵn cách trả lời khi ngân hàng hỏi | **Hầu như không** |
+| ![](../icons/route.svg) | 5. Đường đi của tiền | Chia nhỏ tiền, tắt thời gian chờ, tất toán sổ tiết kiệm, ra quầy | Hiếm khi có cùng lúc |
 
 Hỏi mục đích chuyển tiền là kiểm tra đúng hồi 4, chỗ kẻ gian đã chuẩn bị kỹ nhất. Second Thought kiểm tra cả năm hồi.
 
 **Nguyên nhân gốc thứ hai: thời gian chờ có ba lối đi vòng.** Đọc kỹ quy định, chúng tôi thấy kẻ gian có thể hướng dẫn nạn nhân đi vòng theo ba cách:
 
-| Lối đi vòng | Vì sao có | Second Thought xử lý |
-|---|---|---|
-| Chia nhỏ số tiền | Hạn mức tính theo từng giao dịch và từng tài khoản [S17]. Các vụ thật có nhiều lệnh liên tiếp [S23][S24] | Cộng dồn mọi lệnh tới người nhận mới trong 24 giờ |
-| Tắt thời gian chờ hoặc nâng hạn mức | Khách có quyền tự thay đổi [S1] | Mở hội thoại ngay khi khách đổi cài đặt |
-| Ra quầy | Thời gian chờ áp dụng cho chuyển khoản trực tuyến [S17] | Giao dịch viên mở tiếp đúng hồ sơ đó |
+| | Lối đi vòng | Vì sao có | Second Thought xử lý |
+|---|---|---|---|
+| ![](../icons/route.svg) | Chia nhỏ số tiền | Hạn mức tính theo từng giao dịch và từng tài khoản [S17]. Các vụ thật có nhiều lệnh liên tiếp [S23][S24] | Cộng dồn mọi lệnh tới người nhận mới trong 24 giờ |
+| ![](../icons/switchoff.svg) | Tắt thời gian chờ hoặc nâng hạn mức | Khách có quyền tự thay đổi [S1] | Mở hội thoại ngay khi khách đổi cài đặt |
+| ![](../icons/counter.svg) | Ra quầy | Thời gian chờ áp dụng cho chuyển khoản trực tuyến [S17] | Giao dịch viên mở tiếp đúng hồ sơ đó |
 
 ---
 
@@ -122,7 +122,7 @@ Doanh thu 1,32 tỷ đồng gồm 1 tỷ đồng phí nền tảng và 40.000 h�
 
 ### 2.3. Tác động dự kiến, điểm hòa vốn và giả định (5 điểm)
 
-**Ngăn thêm khoảng 3 vụ mỗi năm là đủ bù chi phí.** Ở mức trung bình, một ngân hàng trả 1,32 tỷ đồng mỗi năm. Nếu một vụ bị mớm lời trung bình là 0,45 tỷ đồng thì 1,32 ÷ 0,45 = 2,93, tức khoảng 3 vụ. Con số 0,45 tỷ là giả định, tham chiếu hạn mức 400 triệu đồng [S1] và ba vụ đã công bố ở mức 260, 400 và 921 triệu đồng [S7][S8][S13]. Với kịch bản thấp, điểm hòa vốn vẫn là 3 vụ; với kịch bản cao là 4 vụ.
+**Ngăn thêm khoảng 3 vụ mỗi năm, tiền giữ lại cho khách đã bằng phí dịch vụ.** Ở mức trung bình, một ngân hàng trả 1,32 tỷ đồng mỗi năm. Nếu một vụ bị mớm lời trung bình là 0,45 tỷ đồng thì 1,32 ÷ 0,45 = 2,93, tức khoảng 3 vụ. Con số 0,45 tỷ là giả định, tham chiếu hạn mức 400 triệu đồng [S1] và ba vụ đã công bố ở mức 260, 400 và 921 triệu đồng [S7][S8][S13]. Với kịch bản thấp, điểm hòa vốn vẫn là 3 vụ; với kịch bản cao là 4 vụ.
 
 Cần nói rõ: **số tiền giữ lại là của khách hàng, không phải doanh thu của ngân hàng.** Phần ngân hàng nhận được là ít tranh chấp hơn, giữ được niềm tin và tiết kiệm thời gian xử lý hồ sơ.
 
@@ -217,13 +217,13 @@ Hội thoại dự kiến dài 3 đến 5 lượt và không bao giờ hỏi "b�
 
 Các sản phẩm dưới đây **chưa được kết nối ở Vòng 1**. Bảng này là thiết kế cho Vòng 2.
 
-| Sản phẩm | Vai trò | Giới hạn phải tính trước | Khi gặp sự cố |
-|---|---|---|---|
-| **SmartBot** | Hiểu lời nói tự do, điền 18 dấu hiệu kèm câu trích | Có thể hiểu sai câu phủ định hoặc bịa | Bỏ mọi dấu hiệu không có câu trích thật; quay về luật từ khóa |
-| **SmartVoice** | Chuyển giọng nói thành chữ, đọc câu hỏi, tóm tắt | Tiếng ồn, giọng vùng miền, giọng người lớn tuổi; chưa đo độ trễ | Chuyển sang nút bấm |
-| **SmartReader** | Đọc chữ trên ảnh "lệnh bắt", thông báo nộp phí | Đọc được chữ nhưng không giám định ảnh giả | Mời chụp lại, hoặc bỏ qua bước này |
-| **SmartUX** (tùy chọn) | Giao diện tự điều chỉnh cho người lớn tuổi | Chỉ có bộ công cụ nhúng, không có API | Dùng giao diện chữ lớn sẵn có |
-| **GenAI Robot** (mở rộng) | Đón khách tại quầy và mở tiếp hồ sơ, trên trình mô phỏng | Thử tối đa nửa ngày | Bỏ qua, giao dịch viên mở hồ sơ |
+| | Sản phẩm | Vai trò | Giới hạn phải tính trước | Khi gặp sự cố |
+|---|---|---|---|---|
+| ![](../icons/bot.svg) | **SmartBot** | Hiểu lời nói tự do, điền 18 dấu hiệu kèm câu trích | Có thể hiểu sai câu phủ định hoặc bịa | Bỏ mọi dấu hiệu không có câu trích thật; quay về luật từ khóa |
+| ![](../icons/voice.svg) | **SmartVoice** | Chuyển giọng nói thành chữ, đọc câu hỏi, tóm tắt | Tiếng ồn, giọng vùng miền, giọng người lớn tuổi; chưa đo độ trễ | Chuyển sang nút bấm |
+| ![](../icons/scan.svg) | **SmartReader** | Đọc chữ trên ảnh "lệnh bắt", thông báo nộp phí | Đọc được chữ nhưng không giám định ảnh giả | Mời chụp lại, hoặc bỏ qua bước này |
+| ![](../icons/tap.svg) | **SmartUX** (tùy chọn) | Giao diện tự điều chỉnh cho người lớn tuổi | Chỉ có bộ công cụ nhúng, không có API | Dùng giao diện chữ lớn sẵn có |
+| ![](../icons/robot.svg) | **GenAI Robot** (mở rộng) | Đón khách tại quầy và mở tiếp hồ sơ, trên trình mô phỏng | Thử tối đa nửa ngày | Bỏ qua, giao dịch viên mở hồ sơ |
 
 Chúng tôi **không dùng** eKYC, vnFace, SmartVision và Camera AI. Người chuyển tiền chính là chủ tài khoản, nên nhận diện khuôn mặt không giúp phát hiện thao túng. Phần lõi được thiết kế để chạy hoàn toàn bằng VNPT AI và luật cố định. Mô hình bên ngoài chỉ được thêm khi Ban Tổ chức cho phép, và luôn tháo ra được.
 

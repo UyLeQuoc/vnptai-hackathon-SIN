@@ -2214,17 +2214,17 @@
       };
 
       const ACT_LABELS = {
-        hook: 'Màn 1: Mồi nhử',
-        pressure: 'Màn 2: Áp lực',
-        isolation: 'Màn 3: Cô lập',
-        cover: 'Màn 4: Kịch bản che đậy',
-        route: 'Màn 5: Đường đi giao dịch'
+        hook: 'Hồi 1: Mồi nhử',
+        pressure: 'Hồi 2: Áp lực',
+        isolation: 'Hồi 3: Cô lập',
+        cover: 'Hồi 4: Kịch bản che đậy',
+        route: 'Hồi 5: Đường đi của tiền'
       };
 
       const LEVEL_LABELS = {
         hard: 'Cờ cứng',
-        strong: 'Tín hiệu mạnh',
-        weak: 'Tín hiệu yếu'
+        strong: 'Dấu hiệu mạnh',
+        weak: 'Dấu hiệu yếu'
       };
 
       const SOURCE_LABELS = {
@@ -2296,7 +2296,7 @@
           shortLabel: 'Chuyên viên Minh',
           durationSec: 20,
           beatSec: 10,
-          cue: '00:54–01:14 — Chuyên viên Minh nhận trọn 1 trang bằng chứng do bộ luật tổng hợp: tín hiệu theo màn, trích dẫn, thẻ kịch bản và tự chọn 1 trong 3 quyết định.'
+          cue: '00:54–01:14 — Chuyên viên Minh nhận trọn 1 trang bằng chứng do bộ luật tổng hợp: dấu hiệu theo hồi, trích dẫn, thẻ kịch bản và tự chọn 1 trong 3 quyết định.'
         },
         {
           id: 'story-5',
@@ -2443,7 +2443,7 @@
               expectedSignals: ['payee_mismatch'],
               expectedLabel: resultText('offer_extend') + ' + thẻ kịch bản',
               checkExtra: (st) => E.scriptCard(st).id === 'cover_story',
-              note: 'Tên người nhận lệch với lời kể → ghi 1 tín hiệu mạnh và hiện thẻ kịch bản.'
+              note: 'Tên người nhận lệch với lời kể → ghi 1 dấu hiệu mạnh và hiện thẻ kịch bản.'
             },
             {
               code: 'E2',
@@ -2479,18 +2479,18 @@
               expectedResult: 'keep_waiting',
               expectedSignals: ['no_answer'],
               expectedLabel: resultText('keep_waiting'),
-              note: 'Không quy chụp khách; chỉ ghi 1 tín hiệu yếu và tiếp tục chờ bình thường.'
+              note: 'Không quy chụp khách; chỉ ghi 1 dấu hiệu yếu và tiếp tục chờ bình thường.'
             },
             {
               code: 'E5',
               title: 'Đang giữ cuộc gọi trong lúc giao dịch',
-              inputDesc: 'Đang có cuộc gọi song song (không có tín hiệu nào khác)',
+              inputDesc: 'Đang có cuộc gọi song song (không có dấu hiệu nào khác)',
               facts: { ...BASE_EDGE_FACTS, onCall: true },
               events: [],
               expectedResult: 'keep_waiting',
               expectedSignals: ['on_call'],
-              expectedLabel: resultText('keep_waiting') + ' (1 tín hiệu yếu)',
-              note: 'Ghi 1 tín hiệu yếu; giao diện ưu tiên nút chạm để kẻ gian không nghe thấy.'
+              expectedLabel: resultText('keep_waiting') + ' (1 dấu hiệu yếu)',
+              note: 'Ghi 1 dấu hiệu yếu; giao diện ưu tiên nút chạm để kẻ gian không nghe thấy.'
             },
             {
               code: 'E6',
@@ -2519,7 +2519,7 @@
               expectedSignals: ['split_transfers'],
               expectedLabel: resultText('offer_extend') + ' + tự kích hoạt',
               checkExtra: (st, facts) => E.shouldStart(facts) === true,
-              note: 'Hội thoại vẫn tự mở dù từng lệnh dưới 400 triệu; ghi tín hiệu mạnh chia nhỏ giao dịch.'
+              note: 'Hội thoại vẫn tự mở dù từng lệnh dưới 400 triệu; ghi dấu hiệu mạnh chia nhỏ giao dịch.'
             },
             {
               code: 'E8',
@@ -2529,9 +2529,9 @@
               events: [{ type: 'text', text: 'Họ bảo phải giữ bí mật' }],
               expectedResult: 'handover',
               expectedSignals: ['wait_removed', 'secrecy'],
-              expectedLabel: resultText('handover') + ' (2 màn mạnh khác nhau)',
+              expectedLabel: resultText('handover') + ' (2 hồi mạnh khác nhau)',
               checkExtra: (st, facts) => E.shouldStart(facts) === true,
-              note: 'Tắt chờ tự mở hội thoại (màn 5) kết hợp giữ bí mật (màn 3) → chuyển chuyên viên.'
+              note: 'Tắt chờ tự mở hội thoại (hồi 5) kết hợp giữ bí mật (hồi 3) → chuyển chuyên viên.'
             },
             {
               code: 'E9',
@@ -2572,7 +2572,7 @@
               expectedResult: 'offer_extend',
               expectedSignals: ['guaranteed_return'],
               expectedLabel: resultText('offer_extend'),
-              note: '1 tín hiệu mạnh ở màn 1 → đề nghị chờ thêm và hiện thẻ kịch bản đầu tư.'
+              note: '1 dấu hiệu mạnh ở hồi 1 → đề nghị chờ thêm và hiện thẻ kịch bản đầu tư.'
             },
             {
               code: 'E12',
@@ -2595,7 +2595,7 @@
               expectedResult: 'offer_extend',
               expectedSignals: ['never_met'],
               expectedLabel: resultText('offer_extend'),
-              note: '1 tín hiệu mạnh chưa từng gặp mặt → đề nghị chờ thêm và hiện thẻ kịch bản.'
+              note: '1 dấu hiệu mạnh chưa từng gặp mặt → đề nghị chờ thêm và hiện thẻ kịch bản.'
             },
             {
               code: 'E14',
@@ -2655,7 +2655,7 @@
               expectedResult: 'keep_waiting',
               expectedSignals: [],
               expectedZeroSignals: true,
-              expectedLabel: resultText('keep_waiting') + ' (0 tín hiệu)',
+              expectedLabel: resultText('keep_waiting') + ' (0 dấu hiệu)',
               note: 'Không có mâu thuẫn, không ai bị quy chụp, vẫn giữ thời gian chờ bình thường.'
             },
             {
@@ -2667,7 +2667,7 @@
               expectedResult: 'keep_waiting',
               expectedSignals: ['urgency'],
               expectedLabel: resultText('keep_waiting'),
-              note: 'Chỉ có sự hối thúc (tín hiệu yếu) → chưa đủ kéo dài chờ hay chuyển người.'
+              note: 'Chỉ có sự hối thúc (dấu hiệu yếu) → chưa đủ kéo dài chờ hay chuyển người.'
             },
             {
               code: 'E17',
@@ -2678,7 +2678,7 @@
               expectedResult: 'keep_waiting',
               expectedSignals: ['authority_named'],
               expectedLabel: resultText('keep_waiting'),
-              note: 'Nhắc tên cơ quan một mình chỉ là tín hiệu yếu, không đủ chuyển chuyên viên.'
+              note: 'Nhắc tên cơ quan một mình chỉ là dấu hiệu yếu, không đủ chuyển chuyên viên.'
             },
             {
               code: 'E18',
@@ -2700,8 +2700,8 @@
               expectedResult: 'keep_waiting',
               expectedSignals: [],
               expectedZeroSignals: true,
-              expectedLabel: resultText('keep_waiting') + ' (0 tín hiệu)',
-              note: 'Mệnh đề phủ định được lọc bỏ, không tạo tín hiệu giả.'
+              expectedLabel: resultText('keep_waiting') + ' (0 dấu hiệu)',
+              note: 'Mệnh đề phủ định được lọc bỏ, không tạo dấu hiệu giả.'
             },
             {
               code: 'E25',
@@ -2712,8 +2712,8 @@
               expectedResult: 'keep_waiting',
               expectedSignals: [],
               expectedZeroSignals: true,
-              expectedLabel: resultText('keep_waiting') + ' (0 tín hiệu)',
-              note: 'Khách chỉ nhắc rằng mình biết chiêu lừa nên không bị ghi tín hiệu nhầm.'
+              expectedLabel: resultText('keep_waiting') + ' (0 dấu hiệu)',
+              note: 'Khách chỉ nhắc rằng mình biết chiêu lừa nên không bị ghi dấu hiệu nhầm.'
             },
             {
               code: 'E26c',
@@ -2724,8 +2724,8 @@
               expectedResult: 'keep_waiting',
               expectedSignals: [],
               expectedZeroSignals: true,
-              expectedLabel: resultText('keep_waiting') + ' (0 tín hiệu)',
-              note: 'Từ "gặp" không bị nhầm sang "gấp" khi bỏ dấu, tránh báo nhầm tín hiệu thúc giục.'
+              expectedLabel: resultText('keep_waiting') + ' (0 dấu hiệu)',
+              note: 'Từ "gặp" không bị nhầm sang "gấp" khi bỏ dấu, tránh báo nhầm dấu hiệu thúc giục.'
             },
             {
               code: 'E27',
@@ -2736,7 +2736,7 @@
               expectedResult: 'keep_waiting',
               expectedSignals: ['authority_named'],
               expectedLabel: resultText('keep_waiting'),
-              note: 'Nhắc hải quan chỉ là tín hiệu yếu; nếu bị đòi "phí giải phóng bưu kiện" mới thành cờ cứng.'
+              note: 'Nhắc hải quan chỉ là dấu hiệu yếu; nếu bị đòi "phí giải phóng bưu kiện" mới thành cờ cứng.'
             }
           ]
         },
@@ -2872,7 +2872,7 @@
       // ================= SHARED RENDER HELPERS =================
       function renderSignalListHtml(signals) {
         if (!signals.length) {
-          return '<div class="guardrail-strip">Chưa ghi nhận tín hiệu rủi ro nào. Quy tắc tiếp tục thời gian chờ bình thường và không kết luận giao dịch là "an toàn".</div>';
+          return '<div class="guardrail-strip">Chưa ghi nhận dấu hiệu rủi ro nào. Quy tắc tiếp tục thời gian chờ bình thường và không kết luận giao dịch là "an toàn".</div>';
         }
         return `<ul class="signal-list">${signals.map((s) => `
           <li class="signal-item signal-item--${esc(s.level)}">
@@ -2984,7 +2984,7 @@
                     <div class="p-banner p-banner--green">
                       <div class="p-banner-head"><span>Kết quả từ bộ luật</span></div>
                       <div style="font-weight:800;margin-bottom:4px;">${esc(resultText(hoa.result))}</div>
-                      <div>Số tín hiệu: ${hoa.signals.length}. Không ai bị quy chụp, thời gian chờ 24 giờ tiếp tục bình thường.</div>
+                      <div>Số dấu hiệu: ${hoa.signals.length}. Không ai bị quy chụp, thời gian chờ 24 giờ tiếp tục bình thường.</div>
                     </div>
                     <div class="p-voice-note">Mô phỏng bằng chạm hoặc gõ chữ (SmartVoice &amp; SmartBot dự kiến ở vòng 2).</div>
                   </div>
@@ -3021,7 +3021,7 @@
                     <div class="p-banner">
                       <div class="p-banner-head"><span>Kết quả từ bộ luật</span></div>
                       <div style="font-weight:800;margin-bottom:4px;">${esc(resultText(lan.result))}</div>
-                      <div>Tín hiệu: ${lan.signals.map((s) => esc(s.label)).join('; ')}.</div>
+                      <div>Dấu hiệu: ${lan.signals.map((s) => esc(s.label)).join('; ')}.</div>
                     </div>
                     <button type="button" class="p-btn p-btn-primary" data-action="goto-next">
                       Xem Second Thought đọc trước kịch bản cho Bà Lan →
@@ -3187,7 +3187,7 @@
                       </div>
                     </div>
                     <div class="warrant-footer-row">
-                      <span class="ocr-badge">OCR mô phỏng (vòng 2) → Bộ luật: ${lan.signals.length} tín hiệu</span>
+                      <span class="ocr-badge">OCR mô phỏng (vòng 2) → Bộ luật: ${lan.signals.length} dấu hiệu</span>
                       <span class="fake-stamp">DẤU MÔ PHỎNG</span>
                     </div>
                   </div>
@@ -3311,7 +3311,7 @@
               <div class="console-col">
                 <div class="panel-box">
                   <h2 class="panel-heading">
-                    <span>1. Tín hiệu từ bộ luật (${lan.signals.length})</span>
+                    <span>1. Dấu hiệu từ bộ luật (${lan.signals.length})</span>
                     <span class="panel-tag panel-tag--red">Chạy trực tiếp</span>
                   </h2>
                   ${renderSignalListHtml(lan.signals)}
@@ -3477,7 +3477,7 @@
                     <strong>"Chào bà Lan.</strong> Hồ sơ <strong>#ST-2026-0841</strong> từ ứng dụng tối qua (trạng thái: <strong>${esc(resultText(lan.result))}</strong>) đã chuyển sẵn sang đây — <strong>bà không cần kể lại từ đầu đâu ạ.</strong>"
                   </p>
                   <p>
-                    "Khoản <strong>${esc(fmtVnd(LAN_FACTS.amount))}</strong> vẫn còn nguyên trong tài khoản. Anh Minh ở <strong>Quầy 02</strong> đã nhận đủ ${lan.signals.length} tín hiệu bằng chứng và đang chờ đón bà."
+                    "Khoản <strong>${esc(fmtVnd(LAN_FACTS.amount))}</strong> vẫn còn nguyên trong tài khoản. Anh Minh ở <strong>Quầy 02</strong> đã nhận đủ ${lan.signals.length} dấu hiệu bằng chứng và đang chờ đón bà."
                   </p>
                 </div>
 
@@ -3498,7 +3498,7 @@
 
                 ${appState.storyRobotRecapOpen ? `
                   <div class="panel-box">
-                    <div style="font-weight:800;color:var(--brand);margin-bottom:8px;">Tín hiệu đồng bộ từ ứng dụng (#ST-2026-0841)</div>
+                    <div style="font-weight:800;color:var(--brand);margin-bottom:8px;">Dấu hiệu đồng bộ từ ứng dụng (#ST-2026-0841)</div>
                     ${renderSignalListHtml(lan.signals)}
                   </div>
                 ` : ''}
@@ -3566,7 +3566,7 @@
 
         const tapFallbackBanner = st.input === 'tap' ? `
           <div style="background:var(--brand-soft);border:1.5px solid var(--brand-border);color:var(--brand);border-radius:10px;padding:8px 11px;font-weight:700;font-size:14px;">
-            Chế độ dự phòng đang bật (chỉ dùng nút chạm): AI/giọng nói/OCR gặp lỗi nhưng toàn bộ tín hiệu và kết quả không hề bị hạ mức.
+            Chế độ dự phòng đang bật (chỉ dùng nút chạm): AI/giọng nói/OCR gặp lỗi nhưng toàn bộ dấu hiệu và kết quả không hề bị hạ mức.
           </div>
         ` : '';
 
@@ -3602,8 +3602,8 @@
 
               <div>
                 <h2 class="panel-heading">
-                  <span>Tín hiệu đã ghi nhận (${st.signals.length})</span>
-                  <span class="panel-tag">Màn • Mức • Trích dẫn</span>
+                  <span>Dấu hiệu đã ghi nhận (${st.signals.length})</span>
+                  <span class="panel-tag">Hồi • Mức • Trích dẫn</span>
                 </h2>
                 ${renderSignalListHtml(st.signals)}
               </div>
@@ -3626,7 +3626,7 @@
                     const addedNames = entry.added.map((id) => (E.SIGNALS[id] ? E.SIGNALS[id][2] : id));
                     return `
                     <li>
-                      <span><strong>#${idx + 1} ${esc(SOURCE_LABELS[entry.event] || entry.event)}</strong>${addedNames.length ? ' → thêm: ' + esc(addedNames.join('; ')) : ' → (không thêm tín hiệu)'}</span>
+                      <span><strong>#${idx + 1} ${esc(SOURCE_LABELS[entry.event] || entry.event)}</strong>${addedNames.length ? ' → thêm: ' + esc(addedNames.join('; ')) : ' → (không thêm dấu hiệu)'}</span>
                       <span class="result-badge result-badge--${esc(entry.result)}" style="padding:3px 9px;font-size:12.5px;">${esc(resultText(entry.result))}</span>
                     </li>
                   `;
@@ -3650,7 +3650,7 @@
           else if (ev.type === 'facts') desc = `Thay đổi lệnh chuyển: ${esc(ev._note || 'Cập nhật dữ kiện giao dịch')}`;
           else if (ev.type === 'silence') desc = 'Khách chọn không trả lời';
           else if (ev.type === 'ai_failed') desc = 'Giả lập AI / giọng nói / OCR gặp lỗi — chuyển sang nút chạm';
-          else if (ev.type === 'tap') desc = `Nút chạm tín hiệu: ${esc(E.SIGNALS[ev.signal] ? E.SIGNALS[ev.signal][2] : ev.signal)}`;
+          else if (ev.type === 'tap') desc = `Nút chạm dấu hiệu: ${esc(E.SIGNALS[ev.signal] ? E.SIGNALS[ev.signal][2] : ev.signal)}`;
           return `<li class="sandbox-log-item"><strong>#${i + 1}</strong> ${desc}</li>`;
         }).join('')}</ul>`;
       }
@@ -3852,7 +3852,7 @@
                     <span class="result-badge result-badge--${esc(evalRes.st.result)}" style="padding:3px 9px;font-size:13px;">${esc(evalRes.actualText)}</span>
                   </div>
                   <div style="font-size:12.5px;color:var(--ink-secondary);">
-                    Tín hiệu: ${evalRes.signalLabels.length ? esc(evalRes.signalLabels.join('; ')) : 'không có'}
+                    Dấu hiệu: ${evalRes.signalLabels.length ? esc(evalRes.signalLabels.join('; ')) : 'không có'}
                   </div>
                 </td>
                 <td data-label="Đối chiếu">

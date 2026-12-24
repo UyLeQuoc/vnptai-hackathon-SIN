@@ -35,6 +35,7 @@ Supported Markdown elements:
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import math
 import re
@@ -50,7 +51,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Mm, Pt, RGBColor
-from PIL import Image
+from PIL import Image, ImageFont
 
 # Brand palette (matches slides & diagrams: navy 0B2236, teal 0F4F6E, amber E6A517)
 HEX_NAVY = "0B2236"
@@ -118,17 +119,25 @@ TOC_SCORE_RE = re.compile(
 )
 DATE_RE = re.compile(r"\b(\d{2}/\d{2}/\d{4})\b")
 
+ICON_DIR = Path(__file__).resolve().parents[1] / "dist" / "icons"
+HEADING_ICONS = [
+    (r"(tóm tắt|executive summary)", "logo"), (r"1\. ", "match"), (r"2\. ", "money"), (r"3\. ", "signal"),
+    (r"4\. ", "voice"), (r"5\. ", "route"), (r"6\. ", "privacy"), (r"(tài liệu tham khảo|references)", "script"),
+    (r"(phụ lục|appendix) a", "evidence"), (r"(phụ lục|appendix) b", "bot"), (r"(phụ lục|appendix) c", "rules"),
+    (r"(phụ lục|appendix) d", "money"), (r"(phụ lục|appendix) e", "check"), (r"(phụ lục|appendix) f", "plug"),
+]
+
 LOCALE_STRINGS: Dict[str, Dict[str, str]] = {
     "vi": {
         "eyebrow": "VNPT AI HACKATHON 2026  ·  SOVEREIGN INTELLIGENCE, NOW!",
-        "subtitle": "Đề xuất Vòng 1 — Phát hiện thao túng tâm lý trong thời gian chờ chuyển khoản",
+        "subtitle": "Hội thoại giúp ngân hàng nhận ra khách đang bị kẻ gian mớm lời, ngay trong 24 giờ chờ chuyển tiền",
         "header_label": "Đề xuất Vòng 1 — VNPT AI Hackathon 2026",
-        "lbl_team": "Sản phẩm & Đội thi",
-        "val_team": 'Second Thought ("Khoan đã!") — Đội 1 thành viên',
+        "lbl_team": "Đội thi và sản phẩm",
+        "val_team": 'Second Thought (một thành viên)',
         "lbl_track": "Bảng thi",
-        "val_track": "Bảng 1 — The Dreamer",
+        "val_track": "Bảng 1: The Dreamer",
         "lbl_topic": "Chủ đề",
-        "val_topic": "Chủ đề 01 — BFSI (Quản trị rủi ro & Trải nghiệm khách hàng)",
+        "val_topic": "Chủ đề 01: Tài chính – Ngân hàng",
         "lbl_date": "Ngày lập",
         "val_date": "25/12/2026",
         "toc_title": "MỤC LỤC",
@@ -146,14 +155,14 @@ LOCALE_STRINGS: Dict[str, Dict[str, str]] = {
     },
     "en": {
         "eyebrow": "VNPT AI HACKATHON 2026  ·  SOVEREIGN INTELLIGENCE, NOW!",
-        "subtitle": "Round 1 Proposal — Detecting coached transfer scams during the waiting period",
+        "subtitle": "A conversation that helps banks notice when a scammer is coaching the customer, during the 24-hour wait on a transfer",
         "header_label": "Round 1 Proposal — VNPT AI Hackathon 2026",
-        "lbl_team": "Product & Team",
-        "val_team": 'Second Thought ("Khoan đã!") — Solo Team (1 member)',
+        "lbl_team": "Team and product",
+        "val_team": 'Second Thought (one member)',
         "lbl_track": "Track",
-        "val_track": "Track 1 — The Dreamer",
+        "val_track": "Track 1: The Dreamer",
         "lbl_topic": "Topic",
-        "val_topic": "Topic 01 — BFSI (Risk Management & Customer Experience)",
+        "val_topic": "Topic 01: Banking and finance",
         "lbl_date": "Date",
         "val_date": "25/12/2026",
         "toc_title": "TABLE OF CONTENTS",
@@ -1002,19 +1011,32 @@ def make_restarted_num_id(doc: Document) -> Optional[int]:
     if abstract_id is None:
         return None
 
+    # A new w:num on the same abstractNum continues the count in some readers (Quick Look,
+    # Google Docs), so every list gets its own copy of the abstract definition.
+    abstracts = numbering.findall(qn("w:abstractNum"))
+    source = next(a for a in abstracts if a.get(qn("w:abstractNumId")) == str(abstract_id))
+    new_abs_id = max(int(a.get(qn("w:abstractNumId"))) for a in abstracts) + 1
+    clone = copy.deepcopy(source)
+    clone.set(qn("w:abstractNumId"), str(new_abs_id))
+    for tag in ("w:nsid", "w:tmpl", "w:styleLink", "w:numStyleLink"):
+        for el in clone.findall(qn(tag)):
+            clone.remove(el)
+    for el in clone.findall(".//" + qn("w:pStyle")):
+        el.getparent().remove(el)
+    abstracts[-1].addnext(clone)
+
     new_id = max_num_id + 1
     new_num = OxmlElement("w:num")
     new_num.set(qn("w:numId"), str(new_id))
     abs_ref = OxmlElement("w:abstractNumId")
-    abs_ref.set(qn("w:val"), str(abstract_id))
+    abs_ref.set(qn("w:val"), str(new_abs_id))
     new_num.append(abs_ref)
-    for lvl in range(4):
-        ovr = OxmlElement("w:lvlOverride")
-        ovr.set(qn("w:ilvl"), str(lvl))
-        so = OxmlElement("w:startOverride")
-        so.set(qn("w:val"), "1")
-        ovr.append(so)
-        new_num.append(ovr)
+    ovr = OxmlElement("w:lvlOverride")
+    ovr.set(qn("w:ilvl"), "0")
+    so = OxmlElement("w:startOverride")
+    so.set(qn("w:val"), "1")
+    ovr.append(so)
+    new_num.append(ovr)
     numbering.append(new_num)
     return new_id
 
@@ -1090,13 +1112,75 @@ def render_inline(
             link_count += 1
         elif tok.kind == "image":
             img_path = resolve_path(md_dir, tok.url)
-            if img_path.exists():
+            if img_path.suffix == ".svg" and img_path.parent.name == "icons":
+                add_icon(paragraph, img_path.stem, 7.5)
+            elif img_path.exists():
                 w_mm, _ = fit_image_mm(img_path, max_w_mm=USABLE_WIDTH_MM * 0.6, max_h_mm=90.0)
                 paragraph.add_run().add_picture(str(img_path), width=Mm(w_mm))
             else:
                 run = paragraph.add_run(f"[Image: {tok.text or tok.url}]")
                 style_run(run, font_name, size_pt=size_pt, italic=True, color_rgb=RGB_MUTED)
     return link_count
+
+
+def icon_png(name: str, way: str = "teal") -> Path:
+    """PNG of one of our own icons (built by proposal/icons/make_icons.py --png)."""
+    return ICON_DIR / f"{name}-{way}.png"
+
+
+def add_icon(paragraph, name: str, size_mm: float, way: str = "teal", lower_pt: float = 0.0) -> bool:
+    path = icon_png(name, way)
+    if not path.exists():
+        return False
+    run = paragraph.add_run()
+    run.add_picture(str(path), height=Mm(size_mm))
+    doc_pr = run._r.find(".//" + qn("wp:docPr"))
+    if doc_pr is not None:
+        doc_pr.set("descr", "")
+    if lower_pt:
+        pos = OxmlElement("w:position")
+        pos.set(qn("w:val"), str(int(-2 * lower_pt)))
+        run._r.get_or_add_rPr().append(pos)
+    return True
+
+
+def heading_icon(text: str) -> Optional[str]:
+    low = text.lower()
+    for pattern, name in HEADING_ICONS:
+        if re.match(pattern, low):
+            return name
+    return None
+
+
+SCHEMA_ORDER = {
+    "w:tblPr": "tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW jc "
+               "tblCellSpacing tblInd tblBorders shd tblLayout tblCellMar tblLook tblCaption tblDescription",
+    "w:tcPr": "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection tcFitText vAlign hideMark",
+    "w:trPr": "cnfStyle divId gridBefore gridAfter wBefore wAfter cantSplit trHeight tblHeader tblCellSpacing jc hidden",
+    "w:pPr": "pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr suppressLineNumbers pBdr shd tabs "
+             "suppressAutoHyphens kinsoku wordWrap overflowPunct topLinePunct autoSpaceDE autoSpaceDN bidi "
+             "adjustRightInd snapToGrid spacing ind contextualSpacing mirrorIndents suppressOverlap jc textDirection "
+             "textAlignment textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange",
+    "w:rPr": "rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid "
+             "vanish webHidden color spacing w kern position sz szCs highlight u effect bdr shd fitText vertAlign rtl "
+             "cs em lang eastAsianLayout specVanish oMath",
+    "w:tcBorders": "top start left bottom end right insideH insideV tl2br tr2bl",
+    "w:tcMar": "top start left bottom end right",
+    "w:pBdr": "top left bottom right between bar",
+}
+
+
+def sort_schema_children(root) -> None:
+    """Word expects property elements in schema order; put them there before saving."""
+    for tag, names in SCHEMA_ORDER.items():
+        order = {qn("w:" + n): i for i, n in enumerate(names.split())}
+        for el in root.iter(qn(tag)):
+            kids = list(el)
+            ranked = sorted(kids, key=lambda k: order.get(k.tag, 999))
+            if ranked != kids:
+                for k in kids:
+                    el.remove(k)
+                el.extend(ranked)
 
 
 def resolve_path(md_dir: Path, raw_src: str) -> Path:
@@ -1136,66 +1220,66 @@ def fit_image_mm(
     return w_mm * scale, h_mm * scale
 
 
+ICON_COL_TWIPS = int(round(12.5 / 25.4 * 1440))
+ICON_CELL_RE = re.compile(r"^!\[[^\]]*\]\([^)]*icons/[\w-]+\.svg\)$")
+_FONT_CACHE: Dict[bool, Any] = {}
+
+
+def text_twips(text: str, size_pt: float, bold: bool = False) -> float:
+    """Printed width of a string, measured with Arial."""
+    if bold not in _FONT_CACHE:
+        name = "Arial Bold.ttf" if bold else "Arial.ttf"
+        path = Path("/System/Library/Fonts/Supplemental") / name
+        _FONT_CACHE[bold] = ImageFont.truetype(str(path), 100) if path.exists() else None
+    font = _FONT_CACHE[bold]
+    width = font.getlength(text) / 100.0 if font else len(text) * 0.56
+    return width * size_pt * 20.0
+
+
 def compute_table_col_widths(
     header: Optional[List[str]],
     rows: List[List[str]],
     usable_twips: int = USABLE_WIDTH_TWIPS,
+    size_pt: float = 9.0,
+    pad_lr: int = 95,
 ) -> List[int]:
+    """Give each column its longest word first, then share the rest by the amount of text."""
     all_rows = ([header] if header else []) + rows
     ncols = max((len(r) for r in all_rows), default=1)
     if ncols == 1:
         return [usable_twips]
-
-    weights: List[float] = []
-    min_per_col: List[int] = []
-    compact_min = int(round(8.2 / 25.4 * 1440))   # ~465 dxa for index cols (#, STT, TP)
-    normal_min = min(int(round(13.0 / 25.4 * 1440)), usable_twips // ncols)  # ~737 dxa
-
+    minimum: List[float] = []
+    wanted: List[float] = []
     for c in range(ncols):
-        lengths: List[int] = []
-        longest_word = 2
-        for r in all_rows:
-            vis = strip_markdown_visible(r[c]) if c < len(r) else ""
-            lengths.append(len(vis))
-            for tok in vis.split():
-                if len(tok) > longest_word:
-                    longest_word = min(len(tok), 20)
-        lengths.sort()
-        max_len = lengths[-1] if lengths else 2
-        p85 = lengths[int(0.85 * (len(lengths) - 1))] if lengths else 3
-        hdr_len = len(strip_markdown_visible(header[c])) if header and c < len(header) else 3
-
-        if max_len <= 4 and hdr_len <= 4:
-            min_per_col.append(min(compact_min, usable_twips // ncols))
-            score = max(hdr_len, max_len, 2) * 0.7
-        else:
-            min_per_col.append(normal_min)
-            score = max(hdr_len * 0.85, longest_word * 0.8, (max(p85, 2) ** 0.70) * 2.15)
-        weights.append(score)
-
-    total_w = sum(weights) or 1.0
-    raw = [max(min_per_col[c], int(round(usable_twips * (weights[c] / total_w)))) for c in range(ncols)]
-
-    # Normalize strictly to usable_twips so no table ever exceeds usable page width
-    diff = usable_twips - sum(raw)
-    if diff != 0:
-        order = sorted(range(ncols), key=lambda idx: raw[idx], reverse=True)
-        while diff != 0:
-            changed = False
-            for idx in order:
-                if diff == 0:
-                    break
-                if diff > 0:
-                    raw[idx] += 1
-                    diff -= 1
-                    changed = True
-                elif raw[idx] > min_per_col[idx]:
-                    raw[idx] -= 1
-                    diff += 1
-                    changed = True
-            if not changed:
-                raw[order[0]] += diff
-                diff = 0
+        cells = [r[c].strip() if c < len(r) else "" for r in all_rows]
+        body = cells[1:] if header else cells
+        if any(body) and all(ICON_CELL_RE.match(x) for x in body if x):
+            minimum.append(ICON_COL_TWIPS)
+            wanted.append(ICON_COL_TWIPS)
+            continue
+        word, full = 0.0, []
+        for r_idx, cell in enumerate(cells):
+            bold = (header is not None and r_idx == 0) or cell.startswith("**")
+            mono = 1.35 if "`" in cell else 1.0
+            vis = strip_markdown_visible(cell)
+            for tok in re.split(r"[\s/]+|(?<=\])", vis):
+                word = max(word, text_twips(tok, size_pt, bold) * mono)
+            full.append(text_twips(vis, size_pt, bold) * mono)
+        pad = 2 * pad_lr + 50
+        minimum.append(word + pad)
+        full.sort()
+        wanted.append(max(word, full[int(0.9 * (len(full) - 1))]) + pad)
+    if sum(minimum) >= usable_twips:
+        raw = [int(m * usable_twips / sum(minimum)) for m in minimum]
+    elif sum(wanted) <= usable_twips:
+        extra = usable_twips - sum(wanted)
+        text_total = sum(w for w in wanted if w != ICON_COL_TWIPS)
+        raw = [int(w if w == ICON_COL_TWIPS else w + extra * w / text_total) for w in wanted]
+    else:
+        spare = usable_twips - sum(minimum)
+        need = [max(w - m, 0.0) ** 0.75 for w, m in zip(wanted, minimum)]
+        raw = [int(m + spare * n / (sum(need) or 1.0)) for m, n in zip(minimum, need)]
+    raw[raw.index(max(raw))] += usable_twips - sum(raw)
     return raw
 
 
@@ -1320,16 +1404,20 @@ def render_cover_block(
     bcell = tbl.cell(0, 0).merge(tbl.cell(0, 1))
     set_cell_width_twips(bcell, USABLE_WIDTH_TWIPS)
     set_cell_shading(bcell, HEX_NAVY)
-    set_cell_margins(bcell, top=220, bottom=220, left=220, right=220)
+    set_cell_margins(bcell, top=340, bottom=340, left=340, right=340)
     set_cell_borders(
         bcell,
         top=(HEX_NAVY, 8),
-        bottom=(HEX_AMBER, 24),
+        bottom=(HEX_NAVY, 8),
         left=(HEX_NAVY, 8),
         right=(HEX_NAVY, 8),
     )
 
-    p_eye = bcell.paragraphs[0]
+    p_logo = bcell.paragraphs[0]
+    p_logo.paragraph_format.space_before = Pt(0)
+    p_logo.paragraph_format.space_after = Pt(8)
+    has_logo = add_icon(p_logo, "logo", 17.0, "white")
+    p_eye = bcell.add_paragraph() if has_logo else p_logo
     p_eye.paragraph_format.space_before = Pt(0)
     p_eye.paragraph_format.space_after = Pt(6)
     r_eye = p_eye.add_run(cover_info["eyebrow"])
@@ -1344,7 +1432,7 @@ def render_cover_block(
         cover_info["title"],
         md_dir,
         font_name=font_name,
-        size_pt=21.0,
+        size_pt=25.0,
         base_color=RGB_WHITE,
         link_color_hex=HEX_WHITE,
         base_bold=True,
@@ -1358,7 +1446,7 @@ def render_cover_block(
         cover_info["subtitle"],
         md_dir,
         font_name=font_name,
-        size_pt=11.0,
+        size_pt=12.0,
         base_color=RGB_LIGHT_TEXT,
         link_color_hex=HEX_WHITE,
     )
@@ -1375,9 +1463,9 @@ def render_cover_block(
         set_cell_shading(c1, bg)
         set_cell_margins(c0, top=75, bottom=75, left=160, right=100)
         set_cell_margins(c1, top=75, bottom=75, left=140, right=160)
-        b_top = (HEX_AMBER, 24) if r_idx == 0 else None
-        b_bottom = (HEX_NAVY, 8) if r_idx == len(meta_rows) - 1 else (HEX_BORDER, 4)
-        set_cell_borders(c0, top=b_top, bottom=b_bottom, left=(HEX_TEAL, 12), right=(HEX_BORDER, 4))
+        b_top = None
+        b_bottom = (HEX_BORDER, 4)
+        set_cell_borders(c0, top=b_top, bottom=b_bottom, left=(HEX_BORDER, 4), right=(HEX_BORDER, 4))
         set_cell_borders(c1, top=b_top, bottom=b_bottom, left=None, right=(HEX_BORDER, 4))
 
         p0 = c0.paragraphs[0]
@@ -1411,7 +1499,6 @@ def render_toc_block(
     p_hdr.paragraph_format.space_before = Pt(4)
     p_hdr.paragraph_format.space_after = Pt(6)
     p_hdr.paragraph_format.keep_with_next = True
-    set_paragraph_border(p_hdr, bottom_hex=HEX_AMBER, bottom_sz=10)
     rh = p_hdr.add_run(loc["toc_title"])
     style_run(rh, font_name, size_pt=11.5, bold=True, color_rgb=RGB_NAVY)
 
@@ -1546,8 +1633,6 @@ def render_table(
     if not all_rows:
         return 0, 0.0
     ncols = max(len(r) for r in all_rows)
-    col_widths = compute_table_col_widths(header, rows)
-
     if small_type:
         hdr_pt, body_pt, pad_lr, pad_tb = 8.0, 7.8, 65, 55
     elif ncols >= 7:
@@ -1556,6 +1641,8 @@ def render_table(
         hdr_pt, body_pt, pad_lr, pad_tb = 8.5, 8.3, 70, 65
     else:
         hdr_pt, body_pt, pad_lr, pad_tb = 9.2, 9.0, 95, 72
+
+    col_widths = compute_table_col_widths(header, rows, size_pt=hdr_pt, pad_lr=pad_lr)
 
     tbl = doc.add_table(rows=len(all_rows), cols=ncols)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -1595,7 +1682,7 @@ def render_table(
                 set_cell_borders(
                     cell,
                     top=(HEX_NAVY, 8),
-                    bottom=(HEX_AMBER, 14),
+                    bottom=(HEX_NAVY, 8),
                     left=None,
                     right=None,
                 )
@@ -1720,18 +1807,19 @@ def render_blocks_stream(
                 p.style = doc.styles["Heading 1"]
                 p.paragraph_format.space_before = Pt(12)
                 p.paragraph_format.space_after = Pt(6)
-                set_paragraph_border(p, bottom_hex=HEX_NAVY, bottom_sz=10)
                 stats["hyperlinks"] += render_inline(
                     p, txt, md_dir, font_name=font_name, size_pt=15.0, base_color=RGB_NAVY, base_bold=True
                 )
                 add_height(13.0)
             elif lvl == 2:
                 p.style = doc.styles["Heading 2"]
-                p.paragraph_format.space_before = Pt(13)
-                p.paragraph_format.space_after = Pt(4.5)
-                set_paragraph_border(p, bottom_hex=HEX_BORDER, bottom_sz=6)
+                p.paragraph_format.space_before = Pt(17)
+                p.paragraph_format.space_after = Pt(6)
+                icon = heading_icon(vis_txt)
+                if icon and add_icon(p, icon, 8.0, lower_pt=5.0):
+                    style_run(p.add_run("  "), font_name, size_pt=15.0)
                 stats["hyperlinks"] += render_inline(
-                    p, txt, md_dir, font_name=font_name, size_pt=13.0, base_color=RGB_NAVY, base_bold=True
+                    p, txt, md_dir, font_name=font_name, size_pt=15.0, base_color=RGB_NAVY, base_bold=True
                 )
                 add_height(11.5)
             elif lvl == 3:
@@ -2084,6 +2172,13 @@ def convert_markdown_to_docx(
 
     stats["estimated_pages"] = int(est_pages_cursor[1])
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    for part in [doc.part, doc.part.numbering_part] + [
+        s.part for sec in doc.sections for s in (sec.header, sec.footer, sec.first_page_footer)
+    ]:
+        sort_schema_children(part.element)
+    zoom = doc.settings.element.find(qn("w:zoom"))
+    if zoom is not None and zoom.get(qn("w:percent")) is None:
+        zoom.set(qn("w:percent"), "100")
     doc.save(str(out_path))
     return stats
 
