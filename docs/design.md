@@ -5,7 +5,8 @@ Facts are cited by the IDs in `proposal/brief.md`. The rules here are implemente
 
 ## The idea: scams follow a script, so read the script first
 
-Police describe 25 common scam scripts in five groups [S12]. They share five acts:
+Police describe 25 common scam scripts in five groups [S12]. From the published cases we read, we
+split a script into five acts. The five acts are our own model, not the police's:
 
 | Act | What the scammer does | Does a genuine transfer have it? |
 |---|---|---|
