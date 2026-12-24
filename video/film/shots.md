@@ -24,7 +24,23 @@ understands that it was never hers.
 | cut | | Black for half a second, then "Khoan đã!", then the prototype on the same sentence | |
 | 04 | 6 | Later, daylight. The phone lies face down. Her daughter sits beside her; Bà Lan breathes out | None |
 
-## Prompts
+## Fast version: one clip, no reference pictures
+
+One 18-second clip holds the whole opening, so there is nothing to keep consistent between clips. The lead
+cuts it into `01.mp4` to `03.mp4`. Skip clip 04; the video closes on a card instead.
+
+```text
+Horizontal 16:9, 18 seconds, 3 shots, only hard cuts, live-action drama. No subtitles, no on-screen text, no logo, no music.
+PERSON: Lan, an ordinary Vietnamese woman of 64, plain kind face, normal wrinkles, short grey-black hair, faded plain dark-green home blouse. Exactly one person in the picture, the same in all shots.
+PLACE: a small clean modern Vietnamese family kitchen. Window with soft morning light on the LEFT, doorway on the RIGHT, a wooden table with a glass of tea and a phone lying flat, screen dark. Nothing on the table moves.
+CAMERA: stands still, 50 mm lens, background slightly softer than the face. Neutral white, no filter look.
+SHOT 1, 0 to 8 s: waist shot across the table. Lan looks down at the phone and listens, mouth closed, nods once slowly. From the phone speaker a calm polite man of about 40, northern Vietnamese, says once: "Ngân hàng hỏi thì bác cứ nói chuyển cho con làm nhà nhé."
+SHOT 2, 8 to 12 s: close on her face, mouth closed. Her eyes go to the doorway, then back down, worried. The man, lower: "Đừng kể với ai trong nhà."
+SHOT 3, 12 to 18 s: waist shot. She sits up, looks past the camera and says once, quietly, like practising: "Tôi chuyển cho con làm nhà." Then her mouth closes and she stays still.
+SOUND: quiet kitchen, no music.
+```
+
+## Prompts for separate clips
 
 Make the portrait first and choose the plainest face. Attach the same portrait and the same empty kitchen
 to every clip, and keep the PERSON, PLACE and LIGHT lines word for word.
