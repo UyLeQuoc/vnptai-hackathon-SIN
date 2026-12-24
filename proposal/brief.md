@@ -107,6 +107,7 @@ Then the judge is invited to beat it: pick a script, lie, and watch the evidence
 | S27 | Chống Lừa Đảo, 04/2026: many reports of apps that fake the displayed phone number; seeing the bank's number does not mean the bank is calling | [Chống Lừa Đảo](https://chongluadao.vn/blog/2026/04/canh-giac-voi-ky-thuat-gia-mao-so-dien-thoai-hien-thi-caller-id-spoofing/) |
 | S28 | Scam Signal (UK, GSMA case study, 12/2025): mobile operators give banks a real-time network signal during a transfer. Live at Vodafone, EE and Virgin Media O2, covering 85% of mobile users; "improved detection rates of up to 40%" according to FICO, a partner in the project. In the UK, scams that start by phone are 16% of cases but 36% of losses | [GSMA](https://www.gsma.com/solutions-and-impact/industries/connected-fintech/wp-content/uploads/2026/01/Final-GSMA-Scam-Signal-Case-Study-UK.pdf) |
 | S29 | VNPT, Viettel and MobiFone joined the GSMA Open Gateway initiative against online fraud on 15/04/2025. **No source says VNPT offers Scam Signal** | [GSMA](https://www.gsma.com/newsroom/press-release/vietnams-leading-mobile-operators-mobifone-viettel-and-vnpt-collaborate-to-drive-innovation-through-gsma-open-gateway/) |
+| S30 | nTrust, free app of the National Cybersecurity Association (2024): checks phone numbers, bank accounts, links and QR codes against a database; users can report | [Hà Tĩnh portal](https://hatinh.gov.vn/vi/bai-viet/ra-mat-phan-mem-phat-hien-so-dien-thoai-tai-khoan-ngan-hang-lua-dao) |
 
 ## Main difference
 

@@ -116,7 +116,7 @@ appears. Then the judge is invited to beat it: choose any script, lie, and watch
 
 ## Call signals (pilot extension, not in round 1 or 2)
 
-A caller-ID app (Truecaller, nTrust, Chống Lừa Đảo) answers "was this number reported?". We do not build
+A number-checking app (such as nTrust, S30, or Chống Lừa Đảo, S26) answers "was this number reported?". We do not build
 one: the field is crowded, numbers can be faked (S27), scammers change SIMs and call over Zalo or Zoom, and
 we have no licensed data. Two call signals are still useful as **inputs** to the same rules:
 
