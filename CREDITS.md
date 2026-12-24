@@ -21,6 +21,10 @@ and exact claims are in [`proposal/brief.md`](proposal/brief.md). Our own assump
 
 The rule engine (`engine/`) and the prototype (`prototype/`) use no third-party library.
 
+## Icons, logo and diagrams
+
+Drawn for this project (`proposal/icons/make_icons.py`, `proposal/diagrams/`). No icon library is used.
+
 ## Data
 
 - All customers, conversations and test cases are synthetic and written with AI. No real personal data.
@@ -29,8 +33,9 @@ The rule engine (`engine/`) and the prototype (`prototype/`) use no third-party 
 
 ## AI tools used in development
 
-- Claude (Anthropic), through Claude Code: planning, research, rules, review.
-- Gemini (Google), through Antigravity: drafts, prototype, slides, test cases, video script.
+- Claude (Anthropic), through Claude Code: planning, research, rules, proposal text, slides, diagrams,
+  icons and logo, review.
+- Gemini (Google), through Antigravity: early drafts, prototype code, test cases, file and video builders.
 
 ## VNPT AI
 
@@ -41,3 +46,4 @@ would be used. The prototype does not call them yet.
 
 - macOS system voices: the macOS licence allows personal, non-commercial use only.
 - Other teams' code or ideas.
+- Scam-Shield (GitHub, MIT) is compared with ours in the proposal [S32]; none of its code is used.

@@ -26,7 +26,7 @@ spoken in the film. All other lines are the narrator.
 | 16 | F04 | Bà Lan không thiếu lời cảnh báo. Bà cần một câu hỏi đúng lúc. | Bà Lan had enough warnings. She needed one question at the right time. |
 | 17 | C, closing | Second Thought. Khoan đã! | Second Thought. Hold on! |
 
-On the closing card, silent: "Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm."
+On the closing card, silent: "AI lắng nghe. Luật chọn bước đi. Con người quyết định."
 
 ## Rules
 

@@ -17,7 +17,7 @@
 // - Line 15: large concise "Today / Round 2" card using the words from video/script.md.
 // - Line 16: 04.mp4 if it exists in --film-dir, otherwise a calm large card.
 // - Line 17: closing card ("Second Thought. Khoan đã!") with silent line:
-//   "Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm."
+//   "AI lắng nghe. Luật chọn bước đi. Con người quyết định."
 // - Optional --voice-dir <folder>: owner's own recordings for lines 04..17 (04.m4a/.wav/.mp3 .. 17.m4a).
 // - Never uses macOS System Voices. All temporary files live under os.tmpdir().
 
@@ -51,6 +51,11 @@ const STAGE_ASPECT = WIDTH / STAGE_H; // 2.24824...
 const FPS = 30;
 const READING_CHARS_PER_SEC = 13.2;
 const VOICE_EXTS = ['.m4a', '.wav', '.mp3'];
+
+// Our own logo (proposal/icons/logo.svg), white bubble for dark cards
+const LOGO_WHITE = fs
+  .readFileSync(path.join(REPO_ROOT, 'proposal', 'icons', 'logo.svg'), 'utf8')
+  .replace('fill="#0F4F6E"', 'fill="#FFFFFF"');
 
 const PERSISTENT_NOTE = 'Bản mô phỏng, dữ liệu hư cấu';
 const FILM_AI_NOTE = 'Cảnh dựng bằng AI, nhân vật hư cấu';
@@ -1033,8 +1038,9 @@ function buildClosingCardHtml() {
     <div class="card">
       <div class="spacer"></div>
       <div class="center">
+        ${LOGO_WHITE.replace('width="48" height="48"', 'width="170" height="170"')}
         <div class="brand">Second Thought. Khoan đã!</div>
-        <div class="tagline">Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm.</div>
+        <div class="tagline">AI lắng nghe. Luật chọn bước đi. Con người quyết định.</div>
       </div>
       <div class="credit">Bản mô phỏng, dữ liệu hư cấu. Không tuyên bố độ chính xác thực tế trước khi kiểm thử cùng ngân hàng.</div>
     </div>
@@ -1643,7 +1649,7 @@ async function main() {
         eyebrow: 'Quy định mới [S1] • Công văn 6190/NHNN-TT',
         heroStat: '24 giờ • 400 triệu',
         heroColor: '#7CC4E0',
-        headline: 'Thời gian chờ bắt buộc trước 01/03/2027',
+        headline: 'Ngân hàng phải có thời gian chờ trước 01/03/2027',
         bodyLine: 'Ngân hàng phải cung cấp thời gian chờ cho lệnh lớn tới người nhận mới — nhưng trong lúc chờ, <strong>kẻ gian vẫn ở đầu dây bên kia</strong>.',
         credit: 'Nguồn [S1]: Ngân hàng Nhà nước Việt Nam — Công văn 6190/NHNN-TT (20/07/2026)'
       }));

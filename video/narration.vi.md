@@ -15,7 +15,7 @@ Các dòng **01 đến 03** lấy trực tiếp lời thoại từ cảnh phim `
   node video/make_video.mjs --film-dir video/film --voice-dir <thu-muc-ghi-am>
   ```
 
-Nhịp đọc gợi ý: bình tĩnh, rõ ràng, giữ im lặng ít nhất 1 giây sau dòng 04 (**"Khoan đã!"**) và để câu trên thẻ kết thúc (*"Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm."*) đọc trong im lặng.
+Nhịp đọc gợi ý: bình tĩnh, rõ ràng, giữ im lặng ít nhất 1 giây sau dòng 04 (**"Khoan đã!"**) và để câu trên thẻ kết thúc (*"AI lắng nghe. Luật chọn bước đi. Con người quyết định."*) đọc trong im lặng.
 
 ## CUE 04 | Tệp: 04.m4a | Mục tiêu: ~2.5 giây (sau 0.5 giây nền đen, giữ im lặng trọn 1 giây sau khi đọc)
 VI: Khoan đã!
@@ -69,6 +69,6 @@ EN: The rest slipped through because keywords do not understand everything peopl
 VI: Bà Lan không thiếu lời cảnh báo. Bà cần một câu hỏi đúng lúc.
 EN: Bà Lan had enough warnings. She needed one question at the right time.
 
-## CUE 17 | Tệp: 17.m4a | Mục tiêu: ~6.5 giây — Thẻ kết thúc (câu "Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm." hiện im lặng)
+## CUE 17 | Tệp: 17.m4a | Mục tiêu: ~6.5 giây — Thẻ kết thúc (câu "AI lắng nghe. Luật chọn bước đi. Con người quyết định." hiện im lặng)
 VI: Second Thought. Khoan đã!
 EN: Second Thought. Hold on!

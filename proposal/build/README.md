@@ -1,6 +1,6 @@
 # Second Thought — Proposal, Diagram & Slide Build Tools
 
-Tools for rendering hand-crafted HTML/SVG architecture and flow diagrams at 2x, turning Markdown proposals into styled A4 `.docx` documents, building 16:9 `.pptx` decks from JSON, and rendering `.pptx` slides into PNG previews for visual inspection.
+Tools for rendering hand-crafted HTML/SVG architecture and flow diagrams at 2x, turning Markdown proposals into styled A4 `.docx` documents, and building the 16:9 slides as `.pptx` and `.pdf`.
 
 Generated outputs belong in `proposal/dist/` (kept out of git via `.gitignore`). Keep the Python virtual environment **outside** the repository (for example under `$TMPDIR`).
 
@@ -19,6 +19,15 @@ python3 -m venv "$VENV"
 ```
 
 > Note: On macOS where `/usr/bin/python3` is older or `/opt/homebrew/bin/python3` points to a very new release without wheels, use `python3.12 -m venv "$VENV"`.
+
+## Build everything
+
+```sh
+PYTHON="$VENV/bin/python" proposal/build/build_all.sh
+```
+
+This draws the icons, diagrams and prototype screenshots, then builds the four Word files and both decks.
+The market model (`proposal/model/`) and the video (`node video/make_video.mjs`) are built separately.
 
 ## Usage
 
@@ -80,7 +89,7 @@ CLI options:
 Layout and formatting features:
 
 - **A4 geometry**: 210 × 297 mm, 22 mm margins (166 mm / 9,411 twips usable width), running header on pages 2+, and `PAGE / NUMPAGES` footer.
-- **Executive cover block**: Unified full-width table (`166 mm`) combining the navy (`#0B2236`) title banner with amber (`#E6A517`) accent rule and structured metadata rows showing product/team (**Second Thought**), track, topic, and date.
+- **Executive cover block**: Unified full-width table (`166 mm`) combining the navy (`#0B2236`) title banner (logo included) with structured metadata rows showing product/team (**Second Thought**), track, topic, and date.
 - **Table of Contents**: Clean clickable internal bookmark links (`w:hyperlink w:anchor="sec_..."`) to every H1–H3 heading, omitting rubric point suffixes like `(5 điểm)` in the TOC while preserving them in headings, and omitting fake page numbers (and never showing reader notes about updating fields).
 - **Page breaks**: Uses paragraph `<w:pageBreakBefore/>` instead of `<w:br w:type="page"/>` so macOS Quick Look never draws a stray empty box character.
 - **Language-aware Mermaid replacement**: Replaces the 1st and 2nd ```` ```mermaid ```` blocks with `flow.{lang}.png` and `architecture.{lang}.png` at 16 cm printed width, paired with localized captions (or `%% title: ...` inside the block). Falls back to `diagram-N.png` or a styled code box if absent.
@@ -115,31 +124,19 @@ textutil -convert html -output "$CHK/proposal.html" proposal/dist/SecondThought_
 
 > **Important limitation — not a real Word check:** Neither `qlmanage` nor `textutil` uses Microsoft Word's layout engine. Quick Look renders shading, embedded PNGs, and clickable links accurately enough to spot layout bugs, while `textutil` strips `<w:shd>` shading, `<w:drawing>` images, `<a href>` targets, headers/footers, and pagination. Open the `.docx` once in Microsoft Word before final submission to verify true pagination and page breaks.
 
-### 3. JSON → 16:9 PowerPoint (`.pptx`)
+### 3. Slides: PowerPoint and PDF from one source
 
 ```sh
-"$VENV/bin/python" proposal/build/make_pptx.py proposal/slides/deck.vi.json proposal/dist/deck.vi.pptx
-"$VENV/bin/python" proposal/build/make_pptx.py proposal/slides/deck.en.json proposal/dist/deck.en.pptx
+"$VENV/bin/python" proposal/build/make_deck.py vi proposal/dist/SecondThought_Slides_VI
+"$VENV/bin/python" proposal/build/make_deck.py en proposal/dist/SecondThought_Slides_EN
 ```
 
-All text, labels, tables, and speaker notes live in the JSON files (`deck.vi.json` and `deck.en.json`), using the same `make_pptx.py` builder.
-
-Built-in checks run automatically after saving:
-
-- Reopens the generated `.pptx` with `python-pptx`.
-- Verifies speaker notes exist on every slide.
-- Verifies all body/title/table text runs are at least `18pt`, and bottom source lines / the full source slide are at least `10pt`.
-- Estimates line-wrapped height of every text box and table cell using Pillow TrueType metrics (`Arial`) and exits non-zero if any box is estimated to overflow.
-- Prints per-slide body word counts.
-
-### 4. Visual check: `.pptx` → PNGs
-
-```sh
-"$VENV/bin/python" proposal/build/render_pptx.py proposal/dist/deck.vi.pptx proposal/dist/slides-vi/ --contact-sheet
-"$VENV/bin/python" proposal/build/render_pptx.py proposal/dist/deck.en.pptx proposal/dist/slides-en/ --contact-sheet
-```
-
-Draws every slide (`slide-01.png` .. `slide-NN.png`, plus optional `contact-sheet.png`) directly from the reopened `.pptx` with Pillow for eye checks on hosts without PowerPoint or LibreOffice.
+- `make_deck.py` holds the text of all 18 slides in both languages, as `t(vi, en)` pairs.
+- `deckkit.py` turns each slide into native PowerPoint text, tables and a chart, and into the same page as PDF.
+- The last slide reads its sources from `proposal/{vi,en}/proposal.md`.
+- After each build it prints text that overflows its box, leaves the slide, or ends with a lone word.
+- Needs the icons (`proposal/icons/make_icons.py --png proposal/dist/icons`) and the prototype
+  screenshots (`node proposal/build/shots.mjs`).
 
 ## Pinned dependencies and licences
 
@@ -148,6 +145,6 @@ Draws every slide (`slide-01.png` .. `slide-NN.png`, plus optional `contact-shee
 | `python-docx` | `1.2.0` | MIT | Generate and inspect `.docx` files |
 | `python-pptx` | `1.0.2` | MIT | Generate and inspect `.pptx` files |
 | `lxml` | `6.2.1` | BSD-3-Clause | XML engine (dependency of `python-docx` and `python-pptx`) |
-| `pillow` | `13.0.0` | MIT-CMU | Image sizing, TrueType overflow checks, and `.pptx` PNG rendering |
+| `pillow` | `13.0.0` | MIT-CMU | Image sizing, and column-width measuring |
 | `typing_extensions` | `4.16.0` | PSF-2.0 | Typing backports (dependency of `python-docx` and `python-pptx`) |
 | `XlsxWriter` | `3.3.7` | BSD-2-Clause | Building the market model and dependency of `python-pptx` |
