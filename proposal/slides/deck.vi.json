@@ -1,0 +1,266 @@
+{
+  "language": "vi",
+  "title": "Second Thought — Khoan đã!",
+  "footer": "Second Thought · \"Khoan đã!\"",
+  "theme": {
+    "navy": "0B2235",
+    "teal": "0D4F6C",
+    "amber": "E8A317",
+    "white": "FFFFFF"
+  },
+  "slides": [
+    {
+      "layout": "cover",
+      "eyebrow": "VNPT AI HACKATHON 2026 · BẢNG 1 · CHỦ ĐỀ 01 (BFSI)",
+      "title": "Second Thought",
+      "tagline": "\"Khoan đã!\" — Đánh thức nhận thức trong 24 giờ chờ chuyển tiền",
+      "one_sentence": "Biến thời gian chờ 24 giờ từ 01/03/2027 thành cuộc trò chuyện phát hiện kẻ gian điều khiển khách hàng và giao bằng chứng cho chuyên viên.",
+      "meta": "Đội Second Thought (1 thành viên) · Đề xuất Vòng 1 · 25/12/2026",
+      "notes": "Giới thiệu Second Thought (khẩu hiệu tiếng Việt: \"Khoan đã!\"), dự thi Bảng 1, Chủ đề 01 (BFSI: quản trị rủi ro và trải nghiệm khách hàng), đội 1 thành viên. Theo Công văn 6190/NHNN-TT ngày 20/07/2026 của Ngân hàng Nhà nước [S1], trước 01/03/2027 các ngân hàng phải cung cấp tính năng hạn mức và thời gian chờ (mặc định 400 triệu đồng và tối thiểu 24 giờ cho người nhận mới trong 1 năm). Thông tư 53/2026/TT-NHNN có hiệu lực từ 15/11/2026 [S5] quy định AI không thay thế trách nhiệm con người. Lưu ý minh bạch: nhóm chưa thực hiện phỏng vấn trực tiếp người dùng ở Vòng 1; bài toán được xây dựng từ vụ việc đã công bố, số liệu chính thức và nghiên cứu khoa học."
+    },
+    {
+      "layout": "hero_stat_story",
+      "eyebrow": "02 · BỐI CẢNH THỰC TẾ",
+      "title": "Kẻ gian tập trước lời khai — chỉ hỏi lý do chuyển tiền sẽ không đủ [S13]",
+      "stat_value": "921 triệu\nđồng",
+      "stat_caption": "Hà Tĩnh, 02/11/2026\nKhách sinh 1962 [S13]",
+      "points": [
+        "Giả công an dặn giữ bí mật, khai \"cho con làm nhà\".",
+        "Agribank Nầm gọi công an kịp thời giữ lại tiền.",
+        "Trên app, câu hỏi mẫu chỉ thu lời thuộc lòng."
+      ],
+      "notes": "Vụ việc thực tế tại Hà Tĩnh ngày 02/11/2026 [S13]: khách hàng sinh năm 1962 bị kẻ giả danh cơ quan chức năng yêu cầu rút 921 triệu đồng, giữ bí mật và nếu ngân hàng hỏi thì nói chuyển cho con làm nhà; nhân viên Agribank Nầm đã báo Công an xã Tứ Mỹ ngăn chặn kịp thời. Các vụ tương tự tại quầy: LPBank Lục Nam chặn 400 triệu của khách 65 tuổi [S7], Agribank Cầu Ràm chặn 260 triệu của khách sinh 1953 [S8]. Bối cảnh rộng hơn: thiệt hại lừa đảo trực tuyến ước trên 6.000 tỷ đồng trong 11 tháng đầu 2025, giả danh công an phổ biến nhất [S3]. Theo khảo sát Hiệp hội An ninh mạng Quốc gia tháng 12/2025 trên 60.300 người dùng [S4], tỷ lệ nạn nhân đã giảm từ 0,45% xuống 0,18% (nêu thẳng xu hướng giảm), nhưng chỉ 32,12% nạn nhân trình báo. Quốc tế cũng ghi nhận xu hướng \"scam-coaching\" (ANZ 08/2026 [S14]; Which? Anh [S15]). Nhóm chưa làm phỏng vấn sơ cấp; vấn đề dựa trên nguồn công bố."
+    },
+    {
+      "layout": "table_highlight",
+      "eyebrow": "03 · MẪU SỐ CHUNG CỦA LỪA ĐẢO",
+      "title": "25 kịch bản lừa đảo đều theo 5 hồi — điểm lộ rõ nhất là lời dặn đối phó",
+      "headers": ["Hồi", "Kẻ gian làm", "Giao dịch thật?"],
+      "col_widths": [0.22, 0.54, 0.24],
+      "highlight_row": 4,
+      "table_font_size": 19,
+      "rows": [
+        ["1. Dẫn dụ", "Giả công an, lãi cao", "Đôi khi"],
+        ["2. Áp lực", "Hối gấp, đe dọa", "Đôi khi"],
+        ["3. Cô lập", "Giữ bí mật", "Hiếm"],
+        ["4. Đối phó", "Dặn cách trả lời", "Hầu như không"],
+        ["5. Né chờ", "Chia lệnh, tắt chờ", "Hiếm"]
+      ],
+      "notes": "Công an cảnh báo 25 kịch bản lừa đảo phổ biến chia thành 5 nhóm (tháng 09/2026) [S12]: giả danh cơ quan, AI/deepfake/giả giọng, đầu tư và việc làm, giao dịch trực tuyến, đánh cắp dữ liệu và chiếm quyền thiết bị. Tất cả chia chung 5 hồi. Chỉ hỏi \"chuyển tiền làm gì?\" là kiểm tra đúng hồi 4 nơi nạn nhân đã thuộc kịch bản [S13], [S14], [S15]. Second Thought làm ba việc khác: đối chiếu lời khai với dữ liệu ngân hàng sẵn có, đọc trước kịch bản lừa đảo trước khi kẻ gian kịp dẫn dắt, và theo dõi đường đi giao dịch. Thí nghiệm ngẫu nhiên trên hơn 4.000 người trưởng thành tại Mỹ (Robb & Wendel, 2023) [S16] cho thấy cho xem trước mẫu lừa đảo tăng khả năng nhận diện mà không làm giảm tin cậy với tin nhắn thật, dù hiệu ứng giảm dần và phụ thuộc kênh; nhóm chưa đo hiệu ứng này cho lừa đảo qua điện thoại tại Việt Nam."
+    },
+    {
+      "layout": "split_compare",
+      "eyebrow": "04 · TÌNH HUỐNG MÔ PHỎNG",
+      "title": "Cùng câu \"chuyển cho con làm nhà\", hai kết quả khác nhau (mô phỏng)",
+      "shared_quote": "Cùng một câu (mô phỏng): \"Chuyển cho con làm nhà\"",
+      "left": {
+        "heading": "Bác Hòa · Giao dịch thật",
+        "tone": "safe",
+        "bullets": [
+          "Chuyển 500 triệu đúng tên con trai.",
+          "Khớp dữ liệu, không quy chụp."
+        ],
+        "outcome": "Chờ bình thường"
+      },
+      "right": {
+        "heading": "Bà Lan (64 tuổi) · Bị mớm lời",
+        "tone": "alert",
+        "bullets": [
+          "Người nhận là người lạ.",
+          "Đọc trước kịch bản; quét \"lệnh bắt\"."
+        ],
+        "outcome": "Chuyển chuyên viên Minh"
+      },
+      "notes": "Lưu ý rõ với giám khảo: đây là kịch bản demo hư cấu, mô phỏng (không phải dữ liệu khách thật hay kết quả phỏng vấn). Lời thoại mẫu của Second Thought với bà Lan: \"Khoan đã bà ơi. Kẻ gian hay dặn: ngân hàng hỏi thì cứ nói chuyển cho con làm nhà. Có ai dặn bà như vậy không ạ?\" Khi bà chụp \"lệnh bắt\", SmartReader OCR văn bản và luật cứng phát hiện tên cơ quan chức năng đi kèm yêu cầu chuyển tiền. Chuyên viên Minh nhận 1 trang bằng chứng đầy đủ (tóm tắt, mâu thuẫn, trích dẫn) để quyết định. Nếu sáng hôm sau bà Lan ra quầy, Robot chi nhánh nối tiếp đúng hồ sơ này mà không hỏi lại từ đầu. Sau đó mời giám khảo tự chọn kịch bản và thử nói dối để kiểm chứng. Nguồn liên quan: [S13], [S16]."
+    },
+    {
+      "layout": "process_flow",
+      "eyebrow": "05 · CÁCH VẬN HÀNH",
+      "title": "Bốn bước trong thời gian chờ: hỏi chéo, soi giấy tờ, giao chuyên viên",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Kích hoạt",
+          "body": "Lệnh chờ, cờ gian lận, né chờ."
+        },
+        {
+          "num": "02",
+          "title": "Hỏi chéo",
+          "body": "Khớp dữ liệu, đọc trước kịch bản."
+        },
+        {
+          "num": "03",
+          "title": "Soi giấy tờ",
+          "body": "SmartReader OCR; luật bắt cờ đỏ."
+        },
+        {
+          "num": "04",
+          "title": "Giao người",
+          "body": "Trang bằng chứng cho chuyên viên."
+        }
+      ],
+      "invariant": "Không xác nhận \"an toàn\" · Không tự chuyển hay mở khóa tiền.",
+      "notes": "Quy trình 6 bước chi tiết từ proposal/brief.md gói gọn trong 4 chặng: (1) Kích hoạt hẹp vào lệnh trong thời gian chờ, người nhận có cờ gian lận, chia nhỏ lệnh cho người nhận mới, hoặc tắt chờ/nâng hạn mức (không bật trên mọi cảnh báo SIMO). (2) Hội thoại bằng giọng nói hoặc bấm chọn, hỏi chéo mục đích, người nhận, mức độ gấp, yêu cầu giữ bí mật và giấy tờ — không chỉ hỏi \"bạn có đang bị lừa không?\". (3) SmartReader OCR văn bản giấy tờ khách nhận; luật cứng bắt tổ hợp tên cơ quan chức năng + yêu cầu chuyển tiền (không phải giám định ảnh giả). (4) Luật cứng quyết định keep_waiting / offer_extend / handover; chuyên viên xem trang bằng chứng 1 mặt và quyết định; có thể cảnh báo người tin cậy đã chọn trước khi có đồng ý (phù hợp khuyến nghị chuyên gia trong [S20] về việc cảnh báo người được ủy quyền trước khi tiền rời đi, bởi cả hai nhóm rủi ro chính — tự chuyển do bị thao túng và chiếm quyền tài khoản — thường chỉ phát hiện sau khi giao dịch xong). Tuân thủ Thông tư 53/2026 [S5], chỉ chạy trong ứng dụng đã đăng nhập."
+    },
+    {
+      "layout": "three_columns",
+      "eyebrow": "06 · BỊT KẼ HỞ THỜI GIAN CHỜ",
+      "title": "Thời gian chờ 24 giờ có ba đường vòng — Second Thought chặn cả ba",
+      "columns": [
+        {
+          "num": "01",
+          "title": "Chia nhỏ lệnh",
+          "gap_label": "Kẽ hở [S17]",
+          "gap": "Tính theo từng lệnh, tài khoản.",
+          "fix_label": "Second Thought",
+          "fix": "Cộng dồn người nhận mới trong 24h."
+        },
+        {
+          "num": "02",
+          "title": "Tắt chờ / nâng mức",
+          "gap_label": "Kẽ hở [S1]",
+          "gap": "Khách được đổi hoặc tắt chờ.",
+          "fix_label": "Second Thought",
+          "fix": "Mở hội thoại ngay lúc thao tác."
+        },
+        {
+          "num": "03",
+          "title": "Ra quầy giao dịch",
+          "gap_label": "Kẽ hở [S17]",
+          "gap": "Chỉ áp dụng kênh trực tuyến.",
+          "fix_label": "Second Thought",
+          "fix": "Nối cùng hồ sơ ra quầy / Robot."
+        }
+      ],
+      "notes": "Công văn 6190/NHNN-TT [S1] cho phép khách đổi hạn mức hoặc tắt thời gian chờ; các bài giải thích chính sách [S17] nêu rõ hạn mức tính theo từng giao dịch, từng tài khoản thanh toán và áp cho kênh trực tuyến (hủy lệnh đang chờ cũng cần xác thực khách hàng). Trong thực tế kẻ gian hướng dẫn nạn nhân lách qua cả 3 khe hở, kể cả ra quầy rút tiền [S7], [S8], [S13]. Luật cộng dồn 24 giờ và kích hoạt khi tắt chờ đã có trong engine/engine.js. Mở rộng tại quầy dùng GenAI Robot của VNPT AI (liên kết định hướng phygital banking VNPT AI – GRGBanking [S10]), giới hạn thử nghiệm 0,5 ngày ở Vòng 2 và không làm phụ thuộc demo lõi."
+    },
+    {
+      "layout": "architecture_split",
+      "eyebrow": "07 · KIẾN TRÚC AI & HỆ SINH THÁI VNPT",
+      "title": "Luật cứng ra quyết định, VNPT AI lắng nghe và trích xuất tín hiệu",
+      "rules_panel": {
+        "heading": "Luật cứng quyết định",
+        "states": [
+          "keep_waiting · Chờ thường",
+          "offer_extend · Chờ thêm",
+          "handover · Chuyên viên"
+        ],
+        "footer": "Bằng chứng chỉ tăng; LLM không quyết."
+      },
+      "vnpt_headers": ["VNPT AI", "Vai trò"],
+      "vnpt_rows": [
+        {"product": "SmartVoice", "role": "Giọng nói, tóm tắt"},
+        {"product": "SmartBot", "role": "Hội thoại kịch bản"},
+        {"product": "SmartReader", "role": "OCR giấy tờ"},
+        {"product": "SmartUX, Robot", "role": "Chữ lớn; nối quầy"},
+        {"product": "Không eKYC", "role": "Chính chủ tự chuyển", "excluded": true}
+      ],
+      "notes": "Tách biệt rõ vai trò: mô hình ngôn ngữ chỉ chuyển lời nói thành danh sách tín hiệu cố định; bộ luật tất định trong engine/engine.js (đã chạy và kiểm thử bằng node --test engine/) quyết định mức keep_waiting, offer_extend hoặc handover theo nguyên tắc đơn điệu tăng. Các sản phẩm VNPT AI được dùng đúng chức năng công bố ở docs/competition.md mục 6: SmartVoice (STT/TTS/summary), SmartBot (dialogue + Q&A trên tài liệu kịch bản đã duyệt), SmartReader (OCR), SmartUX (SDK giao diện, không có API), GenAI Robot (mở rộng tại quầy, thử 0,5 ngày). Giai đoạn sau mới thêm vnSocial để chuyên viên duyệt kịch bản mới. Nêu rõ lý do không dùng eKYC, vnFace, SmartVision, Camera AI: chính chủ tài khoản là người thao tác nên xác thực sinh trắc không phát hiện thao túng tâm lý. Lõi chạy hoàn toàn trên VNPT AI (không lệ thuộc AI ngoài; mọi thành phần ngoài cần BTC cho phép ở Vòng 2). Tuân thủ [S5], [S11]."
+    },
+    {
+      "layout": "table_highlight",
+      "eyebrow": "08 · SO SÁNH KHÁC BIỆT",
+      "title": "Nạn nhân bị mớm lời không tự hỏi trợ lý — ngân hàng phải chủ động mở lời",
+      "headers": ["Tiêu chí", "Chờ 24h", "Starling [S9]", "FALKIN [S9c]", "Second Thought"],
+      "col_widths": [0.24, 0.15, 0.19, 0.19, 0.23],
+      "highlight_col": 4,
+      "table_font_size": 18,
+      "rows": [
+        ["Khởi phát", "Ngân hàng", "Khách hỏi", "Nhúng", "Lệnh chờ"],
+        ["Chống mớm lời", "Không", "Không nêu", "Không nêu", "Có"],
+        ["Giấy tờ", "Không", "Ảnh", "Tin nhắn", "OCR, luật"],
+        ["AI tại VN", "—", "Gemini", "Không nêu", "VNPT AI"],
+        ["Chuyên viên", "Không", "Không nêu", "Không nêu", "Có, nối quầy"]
+      ],
+      "notes": "Nêu thẳng kiểm tra gian lận qua hội thoại đã có ở nước ngoài: Starling Bank (Anh, 5 triệu khách, >10 loại lừa đảo) để khách chủ động khởi tạo kiểm tra và dùng Google Gemini cho kiểm tra ảnh [S9], [S9b]; FALKIN (Anh) bán lớp nhúng kiểm tra tin nhắn, tin rao và yêu cầu thanh toán [S9c]. \"Không nêu\" nghĩa là các bài báo công khai không đề cập. Điểm khác biệt cốt lõi: nạn nhân đang bị kẻ gian mớm lời sẽ không tự mở trợ lý hỏi; Second Thought chủ động khởi phát từ lệnh chuyển tiền bị giữ trong khung chờ 24 giờ của Việt Nam, chạy AI trong nước (VNPT AI) và bàn giao bằng chứng cho chuyên viên. Về thị trường trong nước: nhóm chưa tìm thấy ngân hàng Việt Nam nào triển khai mô hình này trên nguồn công khai tính đến 25/12/2026 (không khẳng định tuyệt đối chưa có). Cũng cần lưu ý hệ thống SIMO đã gửi 5,8 triệu cảnh báo trong 1 năm, gần 1,9 triệu giao dịch dừng/hủy trị giá gần 7.200 tỷ đồng [S2] — không suy diễn phần còn lại đều là lừa đảo."
+    },
+    {
+      "layout": "grid_2x2",
+      "eyebrow": "09 · TÌNH HUỐNG BIÊN & THẤT BẠI AN TOÀN",
+      "title": "Thiết kế cho 24 tình huống biên và thất bại an toàn khi AI gặp sự cố",
+      "cards": [
+        {
+          "title": "Khách thật (E15–E19)",
+          "tone": "teal",
+          "body": "Phủ định hay đặt cọc nhà không bị đẩy nhầm."
+        },
+        {
+          "title": "Bắt cóc online (E5–E6, S18)",
+          "tone": "amber",
+          "body": "Đang giữ máy → bấm chọn; cô lập → gọi 113."
+        },
+        {
+          "title": "Lỗi AI & tiêm lệnh (E20–E24)",
+          "tone": "navy",
+          "body": "Mất API → bấm chọn; lệnh ẩn bị bỏ qua."
+        },
+        {
+          "title": "Giới hạn minh bạch",
+          "tone": "amber",
+          "body": "Nói dối nhất quán dưới hạn mức vẫn có thể lọt."
+        }
+      ],
+      "notes": "Tất cả 24 tình huống biên (E1–E24) được đặc tả trong docs/design.md và kiểm thử tự động trong engine/. Điểm nhấn: (1) Khách thật: E15 chuyển cho con thật, E16 đặt cọc nhà (áp lực đơn lẻ chỉ là tín hiệu yếu), E17 nộp án phí/thuế, E19 phủ định (\"không có công an nào gọi\") bị loại mệnh đề phủ định. (2) Bắt cóc online: vụ 23/10/2026 tại TP.HCM nạn nhân sinh 2008 bị ép vào khách sạn mở Zoom [S18] -> chuyển khẩn, gợi ý gọi gia đình/113; E5 đang có cuộc gọi -> chuyển chế độ bấm chọn để kẻ gian không nghe thấy. (3) Thiết bị bị điều khiển từ xa (E14) phối hợp lớp kiểm soát ứng dụng theo Thông tư 77/2025 hiệu lực 01/03/2026 [S19]. (4) Lỗi API/OCR không làm tụt mức rủi ro (E20); văn bản là dữ liệu nên prompt injection vô hiệu (E21); chỉ chạy trong app đã đăng nhập, không bao giờ hỏi OTP/mật khẩu (E23). Tuân thủ Luật 91/2025/QH15 và Nghị định 356/2025 về dữ liệu cá nhân [S11] (thay thế NĐ 13/2023 từ 01/01/2026) và Thông tư 53/2026 [S5]. Nêu thẳng giới hạn hệ thống."
+    },
+    {
+      "layout": "two_panels",
+      "eyebrow": "10 · THỊ TRƯỜNG & GO-TO-MARKET",
+      "title": "Bán qua tệp ngân hàng của VNPT AI, thí điểm shadow trước 01/03/2027",
+      "left": {
+        "heading": "Người mua, kênh bán & thí điểm",
+        "items": [
+          {"label": "Người mua", "text": "Khối gian lận, NH số."},
+          {"label": "Kênh", "text": "Add-on tệp VNPT AI."},
+          {"label": "Thí điểm", "text": "Chế độ shadow, không ghi core."}
+        ]
+      },
+      "right": {
+        "heading": "Công thức quy mô & giá (giả định)",
+        "items": [
+          {"label": "Giá (giả định)", "text": "Phí nền tảng + phí/lượt."},
+          {"label": "TAM (giả định)", "text": "Số NH × Phí/năm [CẦN NGUỒN]."},
+          {"label": "Bối cảnh", "text": ">15 tỷ GD 6T/2026 [S6]."}
+        ]
+      },
+      "notes": "Mọi công thức định giá và quy mô thị trường đều đánh dấu rõ là \"giả định\" và \"[CẦN NGUỒN]\" do không bịa số liệu thị trường chưa có nguồn kiểm chứng. Động lực mua ngay: hạn chót 01/03/2027 của Công văn 6190/NHNN-TT [S1] buộc mọi ngân hàng phải thiết kế màn hình chờ chuyển tiền. Số liệu quy mô có nguồn kiểm chứng: trên 15 tỷ giao dịch không tiền mặt trong 6 tháng đầu 2026, tăng 34,28% về số lượng [S6]; gần 256,7 triệu tài khoản thanh toán cá nhân cuối tháng 06/2026 (một người có thể giữ nhiều tài khoản) [S21]; trên 154,5 triệu hồ sơ khách hàng cá nhân đã đối chiếu sinh trắc học tính đến 24/04/2026 và gần 89% người từ 15 tuổi trở lên có tài khoản ngân hàng [S22]. Mục tiêu chất lượng (tỷ lệ bắt kịch bản mớm lời, cảnh báo nhầm khách thật, độ trễ mỗi lượt, tỷ lệ chuyển chuyên viên) sẽ chốt sau lần đo baseline đầu tiên; không đưa ra con số tiết kiệm hay độ chính xác chưa đo đạc. Chưa có phỏng vấn khách hàng ở Vòng 1 — kiểm thử người dùng cùng ngân hàng đối tác là bước đầu tiên của Vòng 2."
+    },
+    {
+      "layout": "layers_stack",
+      "eyebrow": "11 · KIẾN TRÚC 4 LỚP & KẾ HOẠCH VÒNG 2",
+      "title": "Xây theo 4 lớp giúp 1 người luôn có bản demo chạy trọn vẹn ở Vòng 2",
+      "layers": [
+        {
+          "badge": "Lớp 0 · Có sẵn",
+          "body": "Luật cứng, bấm chọn, trang bằng chứng (offline)."
+        },
+        {
+          "badge": "Lớp 1 · Vòng 2",
+          "body": "SmartBot hội thoại, trích xuất tín hiệu."
+        },
+        {
+          "badge": "Lớp 2 · Vòng 2",
+          "body": "SmartVoice hai chiều, SmartReader OCR."
+        },
+        {
+          "badge": "Lớp 3 · Thử 0,5 ngày",
+          "body": "GenAI Robot nối hồ sơ tại quầy."
+        }
+      ],
+      "milestone": "Mất lớp trên vẫn đủ demo · Nộp Vòng 2 ngày 01/01 (02/01 dự phòng).",
+      "notes": "Thiết kế phân tầng cho đội 1 người (docs/design.md, docs/strategy.md). Lớp 0 đã hoạt động ngay trong repository này (engine/engine.js và kiểm thử tự động). Lộ trình Vòng 2: 27–28/12 hoàn thiện giao diện demo và bộ kiểm thử tổng hợp (ghi rõ dữ liệu tổng hợp, không thay thế độ chính xác thực tế); 29/12 nhận API VNPT AI và đo ngay độ trễ giọng nói trong ngày; 30/12 nối xong luồng lõi MVP; 31/12–01/01 hoàn thiện đánh giá, bảo mật, nộp tối 01/01 để giữ 02/01 làm ngày dự phòng. Kiểm thử người dùng với ngân hàng là ưu tiên đầu tiên khi có đối tác ở Vòng 2."
+    },
+    {
+      "layout": "closing_sources",
+      "eyebrow": "12 · KẾT LUẬN & NGUỒN TRÍCH DẪN",
+      "title": "\"Khoan đã!\" — giúp người dân nghe kịch bản lừa đảo trước khi kịp chuyển tiền",
+      "closing_line": "24 giờ chờ không nên trôi trong im lặng. Mời giám khảo thử đóng vai nạn nhân để kiểm chứng.",
+      "sources_heading": "Nguồn kiểm chứng (liên kết đầy đủ trong ghi chú diễn giả)",
+      "sources_lines": [
+        "Pháp lý: [S1], [S5], [S11], [S17], [S19]",
+        "Vụ việc & Số liệu: [S2–S4], [S6–S8], [S12–S16], [S18], [S20–S22]",
+        "Quốc tế & VNPT: [S9–S9c], [S10]"
+      ],
+      "notes": "Danh mục đầy đủ nguồn từ proposal/brief.md:\n[S1] NHNN Công văn 6190/NHNN-TT (20/07/2026): https://sbv.gov.vn/en/w/-kh%C3%A1ch-h%C3%A0ng-ch%E1%BB%A7-%C4%91%E1%BB%99ng-l%E1%BB%B1a-ch%E1%BB%8Dn-h%E1%BA%A1n-m%E1%BB%A9c-giao-d%E1%BB%8Bch-v%C3%A0-th%E1%BB%9Di-gian-ch%E1%BB%9D-ph%C3%B9-h%E1%BB%A3p-\n[S2] SIMO 1 năm (06/11/2026, SGGP): https://www.sggp.org.vn/ngan-lua-dao-thoi-ai-them-la-chan-tang-canh-giac-post880459.html\n[S3] Thiệt hại >6.000 tỷ đồng 11T/2025 (Bộ Công an, SGGP): https://www.sggp.org.vn/nam-2025-thiet-hai-do-lua-dao-truc-tuyen-o-viet-nam-uoc-tinh-tren-6000-ty-dong-post832336.html\n[S4] Khảo sát NCA 60.300 người dùng 12/2025 (VietNamNet): https://vietnamnet.vn/chi-32-12-nan-nhan-bi-lua-dao-truc-tuyen-co-bao-co-quan-chuc-nang-2479618.html\n[S5] Thông tư 53/2026/TT-NHNN hiệu lực 15/11/2026 (CafeF): https://cafef.vn/ai-trong-ngan-hang-phai-tuan-thu-nhung-quy-dinh-gi-188261116174446259.chn\n[S6] >15 tỷ GD không tiền mặt 6T/2026 (Thị trường Tài chính Tiền tệ): https://thitruongtaichinhtiente.vn/gia-tri-thanh-toan-khong-dung-tien-mat-va-chuyen-doi-so-thuoc-do-hieu-qua-ky-nguyen-kinh-te-so-85043.html\n[S7] LPBank Lục Nam 400 triệu (VNBA): https://vnba.org.vn/vi/lpbank-lien-tiep-ngan-chan-cac-vu-lua-dao-chiem-doat-tai-san-19719.htm\n[S8] Agribank Cầu Ràm 260 triệu: https://thitruongtaichinhtiente.vn/nhan-dien-duoc-dau-hieu-gia-mao-lua-dao-de-ho-tro-khach-hang-cua-nhan-vien-ngan-hang-hanh-dong-nho-mang-y-nghia-lon-69337.html\n[S9] Starling Bank (The Paypers): https://thepaypers.com/fraud-and-fincrime/news/starling-bank-adds-ai-agent-to-detect-romance-and-investment-fraud\n[S9b] Starling Gemini (SecurityBrief, TechRound): https://securitybrief.co.uk/story/starling-launches-ai-scam-checker-for-five-million | https://techround.co.uk/news/starling-bank-ai-scams-spot-how\n[S9c] FALKIN (Tech.eu): https://tech.eu/2025/11/11/falkin-raises-2m-to-protect-bank-customers-from-ai-powered-scams/\n[S10] VNPT AI & GRGBanking (Đại biểu Nhân dân): https://daibieunhandan.vn/vnpt-ai-va-grgbanking-hop-tac-cung-cap-phygital-banking-tai-viet-nam-10418435.html\n[S11] Luật 91/2025/QH15 & NĐ 356/2025 (LuatVietnam): https://luatvietnam.vn/legal-updates/the-latest-law-on-personal-data-protection-and-the-guiding-documents-892-106778-article.html\n[S12] 25 kịch bản lừa đảo 09/2026 (CafeF): https://cafef.vn/nhan-dien-25-kich-ban-lua-dao-tren-khong-gian-mang-nam-2026-188260912081234057.chn\n[S13] Vụ Hà Tĩnh 921 triệu 02/11/2026 (CafeF): https://cafef.vn/cong-an-xac-minh-ngan-chan-giao-dich-chuyen-tien-nhu-sau-188261104055012807.chn\n[S14] ANZ scam-coaching 08/2026: https://www.anz.com.au/newsroom/media/2026/august/anz-warns-of-troubling-scam-coaching-trend/\n[S15] Which? UK: https://www.which.co.uk/policy-and-insight/article/the-psychology-of-scams-aizJj8F0E4rY\n[S16] Robb & Wendel (2023): https://ideas.repec.org/a/kap/jcopol/v46y2023i1d10.1007_s10603-022-09531-6.html\n[S17] Quy định hạn mức & thời gian chờ (Luật sư VN, VOV): https://lsvn.vn/tu-400-trieu-dong-giao-dich-chuyen-tien-co-the-phai-cho-24-gio-a176001.html | https://vov.vn/kinh-te/chuyen-tien-tren-400-trieu-phai-cho-24-gio-ngan-hang-nha-nuoc-noi-gi-post1318391.vov\n[S18] Bắt cóc online TP.HCM 23/10/2026 (Luật sư VN): https://lsvn.vn/canh-bao-thu-doan-lua-dao-bat-coc-online-nham-vao-nguoi-tre-a181921.html\n[S19] Thông tư 77/2025 từ 01/03/2026 (Cổng TTĐT Hà Tĩnh): https://hatinh.gov.vn/vi/bai-viet/tu-13-cac-loai-dien-thoai-nay-se-khong-chay-duoc-ung-dung-ngan-hang\n[S20] Vụ Thanh toán NHNN: 2 nhóm rủi ro chính & đề xuất cảnh báo người ủy quyền (07/2026, CafeF): https://cafef.vn/ngan-hang-gia-co-la-chan-bao-ve-khach-hang-trong-thanh-toan-so-188260728233536936.chn\n[S21] Gần 256,7 triệu tài khoản thanh toán cá nhân cuối 06/2026 (VnBusiness): https://vnbusiness.vn/tai-khoan-lap-ky-luc-nhung-tien-gui-thanh-toan-sut-giam-nguoi-dan-chuyen-huong-tim-kiem-lai-suat.html\n[S22] >154,5 triệu hồ sơ đối chiếu sinh trắc học & ~89% người từ 15 tuổi có TK (Thanh tra): https://thanhtra.com.vn/tai-chinh-701717FFD/ty-le-nguoi-dan-co-tai-khoan-ngan-hang-dat-gan-89-thanh-toan-so-ngan-hang-but-pha-manh-49ad318e5.html"
+    }
+  ]
+}
