@@ -51,6 +51,7 @@ test('payee name: a given name is enough, a different family name is not', () =>
   assert.equal(name('NGUYEN VAN NAM', 'Nam'), 0);
   assert.equal(name('NGUYEN VAN NAM', 'nguyễn văn nam'), 0);
   assert.equal(name('TRAN MINH NAM', 'Nguyễn Văn Nam'), 1);
+  assert.equal(name('NGUYEN THI HONG NHUNG', 'Nguyễn Thị Hồng Nhung'), 0);
 });
 
 test('E6 is urgent', () => assert.ok(run({}, say('Công an bảo tôi thuê khách sạn ở một mình')).urgent));

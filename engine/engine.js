@@ -62,8 +62,8 @@
   // "gấp" (urgent) and "gặp" (meet) also collide without accents, so urgency gets its own word first.
   const markUrgent = (t) => (/[^\x00-\x7f]/.test(t) ? t.replace(/gấp(?! (đôi|ba|bốn|năm|mười|nhiều|\d))/g, 'khẩn')
     : t.replace(/(chua( \S+){0,2} )?\bgap\b(?! (doi|ba|muoi|nhieu|mat|ngoai|\d))/g, (m, notYet) => (notYet ? m : 'khan')));
-  const norm = (s) => SPOKEN.reduce((t, [from, to]) => t.replace(from, to), markUrgent(String(s || '').toLowerCase().normalize('NFC')))
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+  const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+  const norm = (s) => plain(SPOKEN.reduce((t, [from, to]) => t.replace(from, to), markUrgent(String(s || '').toLowerCase().normalize('NFC'))));
 
   const AUTHORITY = /\b(cong an|canh sat|vien kiem sat|kiem sat vien|toa an|co quan (dieu tra|chuc nang)|bo cong an|thanh tra|lenh bat|hai quan|cuc thue|bao hiem xa hoi)\b/;
   const CHECK = /(xac minh|dieu tra|chung minh (minh )?(trong sach|vo toi)|chung minh tai san|phi dieu tra|bao lanh|tai khoan (an toan|tam giu)|rua tien|kiem tra (dong|nguon) tien)/;
@@ -115,7 +115,8 @@
   function payeeMismatch(claimedName, payeeName) {
     if (!claimedName || !payeeName) return false;
     // "Nam" matches NGUYEN VAN NAM; "Nguyễn Văn Nam" does not match TRAN MINH NAM.
-    const a = norm(claimedName).split(' '), b = norm(payeeName).split(' ');
+    // Names skip the spoken-word mapping, or HONG (Hồng) would become "không".
+    const [a, b] = [claimedName, payeeName].map((name) => plain(name.toLowerCase()).split(' '));
     return a[a.length - 1] !== b[b.length - 1] || a.some((word) => !b.includes(word));
   }
 

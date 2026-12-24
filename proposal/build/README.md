@@ -1,6 +1,6 @@
 # Second Thought — Proposal & Slide Build Tools
 
-Tools for turning Markdown proposals into A4 `.docx` documents and structured JSON decks into 16:9 `.pptx` presentations.
+Tools for turning Markdown proposals into A4 `.docx` documents, structured JSON decks into 16:9 `.pptx` presentations, and `.pptx` slides into PNG previews for visual checks.
 
 Generated outputs belong in `proposal/dist/` (kept out of git via `.gitignore`). Keep the Python virtual environment **outside** the repository (for example under `$TMPDIR`).
 
@@ -43,17 +43,27 @@ Features supported by `make_docx.py`:
 
 ```sh
 "$VENV/bin/python" proposal/build/make_pptx.py proposal/slides/deck.vi.json proposal/dist/deck.vi.pptx
+"$VENV/bin/python" proposal/build/make_pptx.py proposal/slides/deck.en.json proposal/dist/deck.en.pptx
 ```
 
-To build an English deck, copy `proposal/slides/deck.vi.json` to `proposal/slides/deck.en.json`, translate the strings and notes, and run `make_pptx.py` on `deck.en.json` — no code changes required.
+All text, labels, tables, and speaker notes live in the JSON files (`deck.vi.json` and `deck.en.json`), using the same `make_pptx.py` builder.
 
 Built-in checks run automatically after saving:
 
 - Reopens the generated `.pptx` with `python-pptx`.
 - Verifies speaker notes exist on every slide.
-- Verifies all text runs are at least `18pt`.
+- Verifies all body/title/table text runs are at least `18pt`, and bottom source lines / the full source slide are at least `10pt`.
 - Estimates line-wrapped height of every text box and table cell using Pillow TrueType metrics (`Arial`) and exits non-zero if any box is estimated to overflow.
 - Prints per-slide body word counts.
+
+### 3. Visual check: `.pptx` → PNGs
+
+```sh
+"$VENV/bin/python" proposal/build/render_pptx.py proposal/dist/deck.vi.pptx proposal/dist/slides-vi/ --contact-sheet
+"$VENV/bin/python" proposal/build/render_pptx.py proposal/dist/deck.en.pptx proposal/dist/slides-en/ --contact-sheet
+```
+
+Draws every slide (`slide-01.png` .. `slide-NN.png`, plus optional `contact-sheet.png`) directly from the reopened `.pptx` with Pillow for eye checks on hosts without PowerPoint or LibreOffice.
 
 ## Pinned dependencies and licences
 
@@ -62,6 +72,6 @@ Built-in checks run automatically after saving:
 | `python-docx` | `1.2.0` | MIT | Generate and inspect `.docx` files |
 | `python-pptx` | `1.0.2` | MIT | Generate and inspect `.pptx` files |
 | `lxml` | `6.2.1` | BSD-3-Clause | XML engine (dependency of `python-docx` and `python-pptx`) |
-| `pillow` | `13.0.0` | MIT-CMU | Image sizing and TrueType overflow measurement (dependency of `python-pptx`) |
+| `pillow` | `13.0.0` | MIT-CMU | Image sizing, TrueType overflow checks, and `.pptx` PNG rendering |
 | `typing_extensions` | `4.16.0` | PSF-2.0 | Typing backports (dependency of `python-docx` and `python-pptx`) |
 | `XlsxWriter` | `3.3.7` | BSD-2-Clause | Dependency of `python-pptx` |

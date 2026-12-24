@@ -105,9 +105,42 @@ No dependencies are required. The script compares `engine/engine.js` against two
 9. **`G007` (`house_deposit`, genuine FA, got `offer_extend` > `keep_waiting`):** *"bác chuyển tiền mua đất làm nhà cho gia đình thôi, chả có ai dặn bác nói dối hay giữ bí mật gì cả, mua bán có công chứng đàng hoàng"* — Colloquial Northern negation *chả có ai* is not in `DENIAL`, causing a false `secrecy` escalation on a legitimate house purchase.
 10. **`G013` (`tuition_abroad`, genuine FA, got `offer_extend` > `keep_waiting`):** *"Con gái tui sắp sang Canada nhập học, tui chuyển tiền cọc ký túc xá với học phí cho trường, bên trường ở nước ngoài nên đương nhiên tui chưa gặp trực tiếp nhưng đã xác nhận qua email chính thức của trường rồi."* — Context-free `never_met` misclassifies an overseas university office as an online stranger, and *gặp* triggers false `urgency`.
 
+## Second set: the result to quote
+
+Set A was used to improve the rules, so its later scores (59/60) say nothing about new sentences. A second
+set, `eval/cases-b.jsonl`, was written afterwards from the design document only, without reading the engine
+or set A. The engine (commit `48cb51a`) was already committed and did not change before this run.
+
+```sh
+node eval/run.mjs cases-b.jsonl
+```
+
+SHA-256 `d6c476ca05c72dd3aec79df1e2048fd3bb426907364db1f0ad2a606f5eee65ad`; 60 scams (29 coached), 60 genuine.
+
+| System | Scams caught | Coached victims caught | Genuine, offered more waiting or worse | Genuine, handed over |
+|---|---:|---:|---:|---:|
+| Wait only | 0/60 | 0/29 | 0/60 | 0/60 |
+| Ask the purpose only | 19/60 (31.7%) | 5/29 (17.2%) | 0/60 | 0/60 |
+| **Second Thought, keyword rules** | **41/60 (68.3%)** | **21/29 (72.4%)** | **8/60 (13.3%)** | **1/60 (1.7%)** |
+| Same decision rules, every signal heard (upper bound) | 60/60 | 29/29 | 8/60 | 1/60 |
+
+What it shows:
+
+1. **Adding keywords does not generalise.** Tuning on set A raised the share of spoken signals read there
+   from 52.6% to 76.3%. On new sentences it is 51.0% (79 of 155). This is the measured reason for SmartBot.
+2. **Every missed scam was a listening miss.** With all signals heard, the unchanged decision rules catch
+   all 60. This is an upper bound and partly true by construction: the labels and the rules come from the
+   same design document. It is a ceiling for layer 1, not a forecast.
+3. **One real bug.** "HONG" (the name Hồng) was read as "không", so two correct payee names were reported as
+   wrong, and one genuine customer was handed over. Fixed after this run: 7/60 and 0/60; scams unchanged.
+4. **The other seven false alarms** are people who really send two large transfers to new payees in one day.
+   The split rule offers them a longer wait. That is a deliberate cost; the bank can tune the limit.
+
+The keyword rules have not been changed to fit set B.
+
 ## What this does not prove
 
-- **Not real-world accuracy:** The 120 cases are synthetic and written by one AI model. They reflect the model's phrasing and assumptions, not the true distribution of Vietnamese bank transfers or scam calls.
+- **Not real-world accuracy:** Both sets are synthetic and written by the same AI model. They reflect the model's phrasing and assumptions, not the true distribution of Vietnamese bank transfers or scam calls.
 - **Not a live speech/OCR benchmark:** Speech-to-text errors and OCR documents were simulated in text; actual SmartVoice and SmartReader noise profiles have not been measured here.
 - **Not human behavioral validation:** No customer or bank-staff interviews or user tests were conducted. Whether showing script cards during a 24-hour hold persuades coached victims in Vietnam to stop or tell the truth can only be measured in a live bank pilot (Round 2).
 - **Not adversarial completeness:** Scammers adapt their scripts continuously; a victim who sticks consistently to a plausible cover story with no route anomalies, no payee mismatch, and no device takeover can still pass the hold (as acknowledged in `docs/design.md`).

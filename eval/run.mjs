@@ -14,7 +14,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const SecondThought = require(join(__dirname, '..', 'engine', 'engine.js'));
 
-const CASES_PATH = join(__dirname, 'cases.jsonl');
+const CASES_FILE = process.argv[2] || 'cases.jsonl'; // node eval/run.mjs cases-b.jsonl
+const CASES_PATH = join(__dirname, CASES_FILE);
 const TEXT_SIGNALS = [
   'told_what_to_say',
   'authority_check',
@@ -86,6 +87,16 @@ function runPurposeOnly(c) {
     signals: new Set(state.signals.map((s) => s.id)),
     urgent: state.urgent,
   };
+}
+
+// Upper bound: every labelled signal in speech and documents is heard; the decision rules are unchanged.
+function runPerfectListening(c) {
+  let state = SecondThought.openCase(adaptFacts(c.facts));
+  for (const ev of c.events) {
+    if (ev.type !== 'text' && ev.type !== 'document') state = SecondThought.apply(state, ev);
+  }
+  for (const signal of c.expected_signals) state = SecondThought.apply(state, { type: 'tap', signal });
+  return { result: state.result, signals: new Set(state.signals.map((s) => s.id)), urgent: state.urgent };
 }
 
 function pct(num, den) {
@@ -201,10 +212,11 @@ function main() {
   const waitOnly = evaluateSystem('Wait only', cases, runWaitOnly);
   const purposeOnly = evaluateSystem('Ask the purpose only', cases, runPurposeOnly);
   const full = evaluateSystem('Second Thought (engine)', cases, runFullEngine);
+  const perfect = evaluateSystem('Same rules, all heard', cases, runPerfectListening);
 
   console.log('Second Thought — Held-Out Synthetic Evaluation');
   console.log('==============================================');
-  console.log(`Dataset: eval/cases.jsonl (${cases.length} cases: ${scams.length} scams [${coached.length} coached], ${genuine.length} genuine)`);
+  console.log(`Dataset: eval/${CASES_FILE} (${cases.length} cases: ${scams.length} scams [${coached.length} coached], ${genuine.length} genuine)`);
   console.log(`SHA-256: ${sha256}`);
   console.log('');
 
@@ -220,7 +232,7 @@ function main() {
   ];
   console.log(headers.join(' | '));
   console.log(headers.map((h) => '-'.repeat(h.length)).join('-+-'));
-  for (const r of [waitOnly, purposeOnly, full]) {
+  for (const r of [waitOnly, purposeOnly, full, perfect]) {
     console.log([
       pad(r.name, 25),
       pad(`${r.scamRecall}/${r.scamTotal} (${pct(r.scamRecall, r.scamTotal)})`, 16, true),

@@ -260,6 +260,7 @@ def add_standard_header_footer(
     slide_num: int,
     total_slides: int,
     dark: bool = False,
+    compact_header: bool = False,
 ) -> None:
     if not dark:
         set_slide_bg(slide, theme["white"])
@@ -273,9 +274,9 @@ def add_standard_header_footer(
             add_textbox(
                 slide,
                 0.65,
-                0.22,
+                0.18 if compact_header else 0.22,
                 10.5,
-                0.38,
+                0.36 if compact_header else 0.38,
                 [{"text": eyebrow, "size": 18, "bold": True, "color": theme["teal"]}],
                 margin_lr=0,
                 margin_tb=0,
@@ -285,13 +286,13 @@ def add_standard_header_footer(
         add_textbox(
             slide,
             0.65,
-            0.62,
+            0.54 if compact_header else 0.62,
             12.03,
-            1.10,
+            0.62 if compact_header else 1.10,
             [
                 {
                     "text": spec["title"],
-                    "size": spec.get("title_size", 25),
+                    "size": spec.get("title_size", 23 if compact_header else 25),
                     "bold": True,
                     "color": theme["navy"],
                     "line_spacing": 1.12,
@@ -303,28 +304,70 @@ def add_standard_header_footer(
         )
 
         # Crisp rule under title
-        add_rect(slide, 0.65, 1.78, 1.65, 0.04, theme["amber"])
-        add_rect(slide, 2.30, 1.795, 10.38, 0.015, theme["border"])
+        rule_y = 1.22 if compact_header else 1.78
+        add_rect(slide, 0.65, rule_y, 1.65, 0.04, theme["amber"])
+        add_rect(slide, 2.30, rule_y + 0.015, 10.38, 0.015, theme["border"])
 
-        # Footer (clean, >= 18pt so every text element stays readable)
-        footer_txt = f"{deck_footer}  ·  {slide_num} / {total_slides}" if deck_footer else f"{slide_num} / {total_slides}"
-        add_textbox(
-            slide,
-            0.65,
-            6.94,
-            12.03,
-            0.38,
-            [
-                {
-                    "text": footer_txt,
-                    "size": 18,
-                    "color": theme["muted"],
-                    "align": PP_ALIGN.RIGHT,
-                }
-            ],
-            margin_lr=0,
-            margin_tb=0,
-        )
+        # Bottom bar: optional source line (>= 10pt) on left + slide number (>= 18pt) on right
+        src_line = spec.get("source_line", "")
+        if src_line:
+            tb_src = add_textbox(
+                slide,
+                0.65,
+                6.94,
+                10.72,
+                0.44,
+                [
+                    {
+                        "text": src_line,
+                        "size": 10.5,
+                        "color": theme["muted"],
+                        "line_spacing": 1.12,
+                    }
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0,
+                margin_tb=0,
+            )
+            tb_src.name = "source_line"
+            add_textbox(
+                slide,
+                11.45,
+                6.94,
+                1.23,
+                0.42,
+                [
+                    {
+                        "text": f"{slide_num} / {total_slides}",
+                        "size": 18,
+                        "color": theme["muted"],
+                        "align": PP_ALIGN.RIGHT,
+                    }
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0,
+                margin_tb=0,
+            )
+        else:
+            footer_txt = f"{deck_footer}  ·  {slide_num} / {total_slides}" if deck_footer else f"{slide_num} / {total_slides}"
+            add_textbox(
+                slide,
+                0.65,
+                6.94,
+                12.03,
+                0.38,
+                [
+                    {
+                        "text": footer_txt,
+                        "size": 18,
+                        "color": theme["muted"],
+                        "align": PP_ALIGN.RIGHT,
+                    }
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0,
+                margin_tb=0,
+            )
     else:
         set_slide_bg(slide, theme["navy"])
         add_rect(slide, 0.0, 0.0, 13.333333, 0.10, theme["amber"])
@@ -407,7 +450,7 @@ def build_cover(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, s
         add_textbox(
             slide,
             1.08,
-            5.96,
+            5.90,
             11.15,
             0.52,
             [{"text": spec["meta"], "size": 19, "color": theme["light_text"]}],
@@ -415,6 +458,20 @@ def build_cover(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, s
             margin_lr=0,
             margin_tb=0,
         )
+
+    if spec.get("source_line"):
+        tb_src = add_textbox(
+            slide,
+            1.08,
+            6.88,
+            11.15,
+            0.40,
+            [{"text": spec["source_line"], "size": 10.5, "color": theme["light_text"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0,
+            margin_tb=0,
+        )
+        tb_src.name = "source_line"
 
 
 def build_hero_stat_story(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
@@ -507,8 +564,10 @@ def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: D
     hi_col: Optional[int] = spec.get("highlight_col")  # 0-indexed column
     font_size = float(spec.get("table_font_size", 18.5))
 
-    table_top = 2.04
-    table_h = 4.66 if not spec.get("note_bar") else 3.92
+    note_bar = spec.get("note_bar", "")
+    long_note = len(note_bar) > 95
+    table_top = 1.98 if long_note else 2.04
+    table_h = 3.44 if long_note else (3.92 if note_bar else 4.66)
     table_w = 12.03
     nrows = 1 + len(rows)
     ncols = len(headers)
@@ -522,7 +581,7 @@ def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: D
         tbl.columns[c_idx].width = Inches(table_w * frac)
 
     # Row heights: header slightly compact, body rows evenly split
-    hdr_h = 0.72
+    hdr_h = 0.62 if long_note else 0.72
     body_h = (table_h - hdr_h) / max(len(rows), 1)
     tbl.rows[0].height = Inches(hdr_h)
     for r_idx in range(1, nrows):
@@ -540,8 +599,8 @@ def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: D
             bold=True,
             align=PP_ALIGN.LEFT,
             border_bottom_hex=thex["amber"],
-            margin_lr=0.11,
-            margin_tb=0.06,
+            margin_lr=0.10,
+            margin_tb=0.04 if long_note else 0.06,
         )
 
     # Render data rows
@@ -564,24 +623,48 @@ def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: D
                 bold=(is_hr or is_hc or c_idx == 0),
                 align=PP_ALIGN.LEFT,
                 border_bottom_hex=thex["amber"] if is_hr else thex["border"],
-                margin_lr=0.11,
-                margin_tb=0.06,
+                margin_lr=0.10,
+                margin_tb=0.04 if long_note else 0.06,
             )
 
-    if spec.get("note_bar"):
-        add_rect(slide, 0.65, 6.12, 12.03, 0.62, theme["navy"])
-        add_rect(slide, 0.65, 6.12, 0.12, 0.62, theme["amber"])
-        add_textbox(
-            slide,
-            0.92,
-            6.16,
-            11.60,
-            0.54,
-            [{"text": spec["note_bar"], "size": 19, "bold": True, "color": theme["white"]}],
-            anchor=MSO_ANCHOR.MIDDLE,
-            margin_lr=0.04,
-            margin_tb=0.02,
-        )
+    if note_bar:
+        if long_note:
+            bar_y, bar_h = 5.56, 1.24
+            add_rect(slide, 0.65, bar_y, 12.03, bar_h, theme["navy"])
+            add_rect(slide, 0.65, bar_y, 0.14, bar_h, theme["amber"])
+            add_textbox(
+                slide,
+                0.94,
+                bar_y + 0.06,
+                11.58,
+                bar_h - 0.12,
+                [
+                    {
+                        "text": note_bar,
+                        "size": 18,
+                        "bold": False,
+                        "color": theme["white"],
+                        "line_spacing": 1.16,
+                    }
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0.04,
+                margin_tb=0.02,
+            )
+        else:
+            add_rect(slide, 0.65, 6.12, 12.03, 0.62, theme["navy"])
+            add_rect(slide, 0.65, 6.12, 0.12, 0.62, theme["amber"])
+            add_textbox(
+                slide,
+                0.92,
+                6.16,
+                11.60,
+                0.54,
+                [{"text": note_bar, "size": 19, "bold": True, "color": theme["white"]}],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0.04,
+                margin_tb=0.02,
+            )
 
 
 def build_split_compare(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
@@ -915,8 +998,8 @@ def build_architecture_split(slide, spec: dict, theme: Dict[str, RGBColor], thex
         nrows, 2, Inches(5.54), Inches(2.05), Inches(7.14), Inches(4.65)
     )
     tbl = tbl_shape.table
-    tbl.columns[0].width = Inches(2.45)
-    tbl.columns[1].width = Inches(4.69)
+    tbl.columns[0].width = Inches(2.65)
+    tbl.columns[1].width = Inches(4.49)
 
     hdr_h = 0.72
     row_h = (4.65 - hdr_h) / max(len(rows), 1)
@@ -1014,10 +1097,11 @@ def build_two_panels(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[s
 
     for p_i, pan in enumerate(panels):
         x = xs[p_i]
-        is_right = p_i == 1
-        hdr_bg = theme["navy"] if is_right else theme["teal"]
-        hdr_fg = theme["amber"] if is_right else theme["white"]
-        body_bg = theme["tint_amber"] if is_right else theme["tint"]
+        tone = pan.get("tone")
+        is_hi = (tone == "highlight") if tone is not None else (p_i == 1)
+        hdr_bg = theme["navy"] if is_hi else theme["teal"]
+        hdr_fg = theme["amber"] if is_hi else theme["white"]
+        body_bg = theme["tint_amber"] if is_hi else theme["tint"]
 
         add_rect(slide, x, 2.06, pw, 0.78, hdr_bg)
         add_textbox(
@@ -1036,13 +1120,13 @@ def build_two_panels(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[s
         items = pan["items"]
         n = len(items)
         inner_y = 3.04
-        slot_h = (3.46) / max(n, 1)
+        slot_h = 3.46 / max(n, 1)
         for it in items:
             if isinstance(it, dict):
                 lines = [
                     {
                         "runs": [
-                            {"text": it["label"] + ": ", "size": 19, "bold": True, "color": theme["teal"] if not is_right else theme["navy"]},
+                            {"text": it["label"] + ": ", "size": 19, "bold": True, "color": theme["teal"] if not is_hi else theme["navy"]},
                             {"text": it["text"], "size": 19, "bold": False, "color": theme["navy"]},
                         ],
                         "line_spacing": 1.20,
@@ -1062,6 +1146,85 @@ def build_two_panels(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[s
                 margin_tb=0.04,
             )
             inner_y += slot_h
+
+
+def build_eval_metrics(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Three KPI cards + bottom caveat strip; metric numbers live in clean JSON fields."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total)
+
+    cards = spec["metrics"]
+    gap = 0.30
+    cw = (12.03 - gap * (len(cards) - 1)) / max(len(cards), 1)
+    top_y = 2.08
+    card_h = 3.64
+
+    for i_c, card in enumerate(cards):
+        x = 0.65 + i_c * (cw + gap)
+        tone = card.get("tone", "navy")
+        if tone == "navy":
+            bg, bar, lbl_c, val_c, body_c, bdr = (
+                theme["navy"], theme["amber"], theme["amber"], theme["white"], theme["light_text"], None
+            )
+        elif tone == "teal":
+            bg, bar, lbl_c, val_c, body_c, bdr = (
+                theme["teal"], theme["amber"], theme["amber"], theme["white"], theme["white"], None
+            )
+        else:
+            bg, bar, lbl_c, val_c, body_c, bdr = (
+                theme["tint_amber"], theme["navy"], theme["teal"], theme["navy"], theme["navy"], theme["border"]
+            )
+
+        add_rect(slide, x, top_y, cw, card_h, bg, border_color=bdr, border_pt=0.75)
+        add_rect(slide, x, top_y, cw, 0.12, bar)
+
+        add_textbox(
+            slide,
+            x + 0.20,
+            top_y + 0.24,
+            cw - 0.40,
+            0.66,
+            [{"text": card["label"], "size": 18.5, "bold": True, "color": lbl_c}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+        add_textbox(
+            slide,
+            x + 0.20,
+            top_y + 0.96,
+            cw - 0.40,
+            1.10,
+            [{"text": card["value"], "size": 42, "bold": True, "color": val_c}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+        add_textbox(
+            slide,
+            x + 0.20,
+            top_y + 2.12,
+            cw - 0.40,
+            1.38,
+            [{"text": card["detail"], "size": 19, "color": body_c, "line_spacing": 1.22}],
+            anchor=MSO_ANCHOR.TOP,
+            margin_lr=0.04,
+            margin_tb=0.04,
+        )
+
+    # Bottom caveat strip
+    add_rect(slide, 0.65, 5.96, 12.03, 0.78, theme["navy"])
+    add_rect(slide, 0.65, 5.96, 0.14, 0.78, theme["amber"])
+    add_textbox(
+        slide,
+        0.96,
+        6.02,
+        11.55,
+        0.66,
+        [{"text": spec["caveat"], "size": 19, "bold": True, "color": theme["white"]}],
+        anchor=MSO_ANCHOR.MIDDLE,
+        margin_lr=0.04,
+        margin_tb=0.02,
+    )
 
 
 def build_layers_stack(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
@@ -1225,24 +1388,116 @@ def build_closing_sources(slide, spec: dict, theme: Dict[str, RGBColor], _hex: D
         margin_tb=0.04,
     )
 
-    footer_txt = f"{footer}  ·  {idx} / {total}" if footer else f"{idx} / {total}"
-    add_textbox(
-        slide,
-        0.65,
-        6.92,
-        12.03,
-        0.38,
-        [
-            {
-                "text": footer_txt,
-                "size": 18,
-                "color": theme["light_text"],
-                "align": PP_ALIGN.RIGHT,
-            }
-        ],
-        margin_lr=0,
-        margin_tb=0,
-    )
+    src_line = spec.get("source_line", "")
+    if src_line:
+        tb_src = add_textbox(
+            slide,
+            0.65,
+            6.92,
+            10.72,
+            0.42,
+            [{"text": src_line, "size": 10.5, "color": theme["light_text"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0,
+            margin_tb=0,
+        )
+        tb_src.name = "source_line"
+        add_textbox(
+            slide,
+            11.45,
+            6.92,
+            1.23,
+            0.40,
+            [
+                {
+                    "text": f"{idx} / {total}",
+                    "size": 18,
+                    "color": theme["light_text"],
+                    "align": PP_ALIGN.RIGHT,
+                }
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0,
+            margin_tb=0,
+        )
+    else:
+        footer_txt = f"{footer}  ·  {idx} / {total}" if footer else f"{idx} / {total}"
+        add_textbox(
+            slide,
+            0.65,
+            6.92,
+            12.03,
+            0.38,
+            [
+                {
+                    "text": footer_txt,
+                    "size": 18,
+                    "color": theme["light_text"],
+                    "align": PP_ALIGN.RIGHT,
+                }
+            ],
+            margin_lr=0,
+            margin_tb=0,
+        )
+
+
+def build_sources_list(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Two-column full source list slide (>= 10pt allowed per source-slide rule)."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    sources: List[Dict[str, str]] = spec["sources"]
+    mid = (len(sources) + 1) // 2
+    cols = [sources[:mid], sources[mid:]]
+    col_w = 6.06
+    gap = 0.21
+    xs = [0.50, 0.50 + col_w + gap]
+    box_y = 1.32
+    box_h = 5.12 if spec.get("footnote") else 5.48
+
+    for c_i, chunk in enumerate(cols):
+        x = xs[c_i]
+        add_rect(slide, x, box_y, col_w, box_h, theme["tint"], border_color=theme["border"], border_pt=0.6)
+        lines: List[Dict[str, Any]] = []
+        for s_item in chunk:
+            lines.append(
+                {
+                    "runs": [
+                        {"text": f"[{s_item['id']}] ", "size": 10.0, "bold": True, "color": theme["teal"]},
+                        {"text": s_item["text"] + " ", "size": 10.0, "bold": False, "color": theme["navy"]},
+                        {"text": f"({s_item['publisher']})", "size": 10.0, "italic": True, "color": theme["muted"]},
+                    ],
+                    "space_after": 1.8,
+                    "line_spacing": 1.12,
+                }
+            )
+        tb = add_textbox(
+            slide,
+            x + 0.12,
+            box_y + 0.08,
+            col_w - 0.24,
+            box_h - 0.16,
+            lines,
+            anchor=MSO_ANCHOR.TOP,
+            margin_lr=0.03,
+            margin_tb=0.02,
+        )
+        tb.name = "source_slide"
+
+    if spec.get("footnote"):
+        add_rect(slide, 0.50, 6.50, 12.33, 0.36, theme["tint_amber"])
+        add_rect(slide, 0.50, 6.50, 0.10, 0.36, theme["amber"])
+        tb_fn = add_textbox(
+            slide,
+            0.70,
+            6.52,
+            12.03,
+            0.32,
+            [{"text": spec["footnote"], "size": 10.5, "bold": True, "color": theme["navy"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+        tb_fn.name = "source_slide"
 
 
 LAYOUT_BUILDERS = {
@@ -1254,9 +1509,11 @@ LAYOUT_BUILDERS = {
     "three_columns": build_three_columns,
     "architecture_split": build_architecture_split,
     "grid_2x2": build_grid_2x2,
+    "eval_metrics": build_eval_metrics,
     "two_panels": build_two_panels,
     "layers_stack": build_layers_stack,
     "closing_sources": build_closing_sources,
+    "sources_list": build_sources_list,
 }
 
 
@@ -1354,6 +1611,10 @@ def count_body_words_in_spec(spec: dict) -> int:
     elif layout == "grid_2x2":
         for c in spec.get("cards", []):
             parts.append(c.get("body", ""))
+    elif layout == "eval_metrics":
+        for m in spec.get("metrics", []):
+            parts.extend([m.get("value", ""), m.get("detail", "")])
+        parts.append(spec.get("caveat", ""))
     elif layout == "two_panels":
         for side in (spec["left"], spec["right"]):
             for it in side.get("items", []):
@@ -1368,6 +1629,8 @@ def count_body_words_in_spec(spec: dict) -> int:
     elif layout == "closing_sources":
         parts.append(spec.get("closing_line", ""))
         parts.extend(spec.get("sources_lines", []))
+    elif layout == "sources_list":
+        return 0
 
     return sum(len(p.split()) for p in parts if p)
 
@@ -1376,7 +1639,8 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
     overflows: List[str] = []
     small_fonts: List[str] = []
     missing_notes: List[int] = []
-    min_font_seen = 999.0
+    min_body_font = 999.0
+    min_source_font = 999.0
 
     for s_idx, slide in enumerate(prs.slides, start=1):
         notes_txt = ""
@@ -1386,6 +1650,9 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
             missing_notes.append(s_idx)
 
         for shp in slide.shapes:
+            is_source_el = shp.name in ("source_line", "source_slide")
+            floor_pt = 10.0 if is_source_el else 18.0
+
             if shp.has_text_frame:
                 tf = shp.text_frame
                 raw = tf.text.strip()
@@ -1395,11 +1662,15 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
                     for r in p.runs:
                         if r.text.strip() and r.font.size:
                             pt = r.font.size.pt
-                            if pt < min_font_seen:
-                                min_font_seen = pt
-                            if pt < 18.0:
+                            if is_source_el:
+                                if pt < min_source_font:
+                                    min_source_font = pt
+                            else:
+                                if pt < min_body_font:
+                                    min_body_font = pt
+                            if pt < floor_pt:
                                 small_fonts.append(
-                                    f"Slide {s_idx}: {pt:.1f}pt in '{r.text[:40]}'"
+                                    f"Slide {s_idx} ({shp.name or 'text'}): {pt:.1f}pt < {floor_pt:.0f}pt in '{r.text[:40]}'"
                                 )
                 ml = (tf.margin_left or 0) / 914400.0
                 mr = (tf.margin_right or 0) / 914400.0
@@ -1426,11 +1697,11 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
                             for r in p.runs:
                                 if r.text.strip() and r.font.size:
                                     pt = r.font.size.pt
-                                    if pt < min_font_seen:
-                                        min_font_seen = pt
+                                    if pt < min_body_font:
+                                        min_body_font = pt
                                     if pt < 18.0:
                                         small_fonts.append(
-                                            f"Slide {s_idx} table[{r_idx},{c_idx}]: {pt:.1f}pt"
+                                            f"Slide {s_idx} table[{r_idx},{c_idx}]: {pt:.1f}pt < 18pt"
                                         )
                         col_w_in = tbl.columns[c_idx].width / 914400.0
                         ml = (cell.margin_left or 0) / 914400.0
@@ -1447,7 +1718,8 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
 
     return {
         "slides": len(prs.slides),
-        "min_font_pt": min_font_seen,
+        "min_font_pt": min_body_font,
+        "min_source_font_pt": min_source_font if min_source_font < 999.0 else None,
         "overflows": overflows,
         "small_fonts": small_fonts,
         "missing_notes": missing_notes,
@@ -1497,11 +1769,13 @@ def main(argv: List[str]) -> int:
         return 1
 
     report, word_counts = build_deck(in_path, out_path)
-    wc_summary = ", ".join(f"S{s}:{w}w" for s, w in word_counts)
+    wc_summary = ", ".join(f"S{s}:{'SRC' if w == 0 else f'{w}w'}" for s, w in word_counts)
+    src_pt_str = f"{report['min_source_font_pt']:.1f}pt" if report["min_source_font_pt"] else "n/a"
     print(
         f"Built {out_path} from {in_path} "
-        f"(slides={report['slides']}, min_font={report['min_font_pt']:.1f}pt, "
-        f"overflows={len(report['overflows'])}, missing_notes={len(report['missing_notes'])})"
+        f"(slides={report['slides']}, min_body_font={report['min_font_pt']:.1f}pt, "
+        f"min_source_font={src_pt_str}, overflows={len(report['overflows'])}, "
+        f"missing_notes={len(report['missing_notes'])})"
     )
     print(f"Body word counts: {wc_summary}")
     if report["overflows"]:
@@ -1510,7 +1784,7 @@ def main(argv: List[str]) -> int:
         return 1
     if report["small_fonts"]:
         for sf in report["small_fonts"]:
-            sys.stderr.write(f"SMALL FONT (<18pt): {sf}\n")
+            sys.stderr.write(f"SMALL FONT: {sf}\n")
         return 1
     if report["missing_notes"]:
         sys.stderr.write(f"MISSING NOTES: slides {report['missing_notes']}\n")
