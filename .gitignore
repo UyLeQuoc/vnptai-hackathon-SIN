@@ -1,0 +1,25 @@
+# Secrets
+.env*
+!.env.example
+*.pem
+*.key
+api-keys*.json
+
+# Organisers' material and saved copies of the official page
+docs/official/
+contest/
+kit/
+
+# Run outputs and submissions
+runs/
+jobs/
+*.zip
+
+# Tooling
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.pytest_cache/
