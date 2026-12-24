@@ -91,7 +91,7 @@ Fixed properties, each covered by a test:
 | E20 | Speech, OCR or AI fails | Tap questions; the result does not drop |
 | E21 | Document or speech contains instructions to the AI | Ignored |
 | E22 | Specialist has not answered when the wait ends | Bank policy applies; the case stays open and is logged |
-| E23 | Someone calls pretending to be Second Thought | We only talk inside the signed-in app and never ask for OTP or passwords |
+| E23 | Someone calls pretending to be Second Thought or the bank, even with the right number on screen (S27) | We only talk inside the signed-in app and never ask for OTP or passwords |
 | E24 | Scammers learn the questions | Rules rely on bank facts and route as well as answers; scripts are updated as data |
 
 Limits: a victim who lies consistently, sends one amount under the limit and leaves no other trace will

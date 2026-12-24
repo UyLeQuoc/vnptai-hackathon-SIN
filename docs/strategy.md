@@ -86,6 +86,12 @@ create a phone channel for scammers to imitate.
 | Same case continues at the branch | No | No | Not stated | Not stated | Yes, extension |
 | AI hosted in Vietnam | n/a | n/a | No: Google Gemini | Not stated | Yes, VNPT AI |
 
+**Chống Lừa Đảo** (chongluadao.vn, brief S26) is the closest Vietnamese service, and it complements ours.
+It checks the other side: is this link, number or account already reported? Second Thought checks the
+customer's side: is someone coaching them right now? A new account may not be on any list yet. Its terms
+allow personal, non-commercial use only, so its blocklist can become an input only under a written
+agreement. Do not scrape it, and do not present it as a partner.
+
 Sources: Starling's [agent](https://securitybrief.co.uk/story/starling-launches-ai-scam-checker-for-five-million)
 and [image checks](https://techround.co.uk/news/starling-bank-ai-scams-spot-how);
 [FALKIN](https://tech.eu/2025/11/11/falkin-raises-2m-to-protect-bank-customers-from-ai-powered-scams/).
