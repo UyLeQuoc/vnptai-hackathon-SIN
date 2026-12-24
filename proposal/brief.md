@@ -19,6 +19,8 @@ finds out whether a scammer is directing the customer, and gives a human special
 Scammers rehearse victims for the bank's questions. In Hà Tĩnh on 02/11/2026 a customer born in 1962
 was told by a fake official to withdraw 921 million đồng and, if the bank asked, to say it was for her
 child to build a house. Staff at Agribank Nầm called the local police and the money was saved [S13].
+Victims who send transfers themselves have nobody to stop them: in Dĩ An on 21/10/2026 a victim born in
+2008 lost over 1.98 tỷ đồng through many transfers, on the day of the call [S24].
 In an app there is no teller, and asking "what is this for?" only collects the rehearsed answer.
 
 Second Thought gives that attention to transfers in the app: it checks the answer against facts the
@@ -84,7 +86,7 @@ Then the judge is invited to beat it: pick a script, lie, and watch the evidence
 | S9 | Starling Bank (UK): in-app agent asks targeted questions before risky payments; over ten fraud types, five million customers | [The Paypers](https://thepaypers.com/fraud-and-fincrime/news/starling-bank-adds-ai-agent-to-detect-romance-and-investment-fraud) |
 | S9b | Starling's image check runs on Google Gemini; the customer starts the check | [SecurityBrief](https://securitybrief.co.uk/story/starling-launches-ai-scam-checker-for-five-million), [TechRound](https://techround.co.uk/news/starling-bank-ai-scams-spot-how) |
 | S9c | FALKIN (UK) sells banks an embedded layer that looks for manipulation in messages, listings and payment requests | [Tech.eu](https://tech.eu/2025/11/11/falkin-raises-2m-to-protect-bank-customers-from-ai-powered-scams/) |
-| S10 | VNPT AI and GRGBanking agreement (26/05) on AI Teller, Kiosk AI, Robot AI for banks | [Đại biểu Nhân dân](https://daibieunhandan.vn/vnpt-ai-va-grgbanking-hop-tac-cung-cap-phygital-banking-tai-viet-nam-10418435.html) |
+| S10 | VNPT AI and GRGBanking agreement (26/05/2026) on AI Teller, Kiosk AI, Robot AI for banks | [Đại biểu Nhân dân](https://daibieunhandan.vn/vnpt-ai-va-grgbanking-hop-tac-cung-cap-phygital-banking-tai-viet-nam-10418435.html) |
 | S11 | Law 91/2025/QH15 and Decree 356/2025 on personal data replaced Decree 13/2023 from 01/01/2026 | [LuatVietnam](https://luatvietnam.vn/legal-updates/the-latest-law-on-personal-data-protection-and-the-guiding-documents-892-106778-article.html) |
 
 | S12 | Police warn of 25 common online scam scripts in five groups: impersonating agencies; AI, deepfake and voice cloning; investment and jobs; online trading; data theft and device takeover (09/2026) | [CafeF](https://cafef.vn/nhan-dien-25-kich-ban-lua-dao-tren-khong-gian-mang-nam-2026-188260912081234057.chn) |
@@ -98,6 +100,9 @@ Then the judge is invited to beat it: pick a script, lie, and watch the evidence
 | S20 | Head of the State Bank's Payment Department names two main risk groups in online fraud: customers manipulated into making the transfer themselves, and account takeover; in both, the loss is usually found only after the transfer completes. An expert in the same article suggests alerting a person the customer has authorised in advance (07/2026) | [CafeF](https://cafef.vn/ngan-hang-gia-co-la-chan-bao-ve-khach-hang-trong-thanh-toan-so-188260728233536936.chn) |
 | S21 | Nearly 256.7 million personal payment accounts at the end of June 2026; one person may hold several | [VnBusiness](https://vnbusiness.vn/tai-khoan-lap-ky-luc-nhung-tien-gui-thanh-toan-sut-giam-nguoi-dan-chuyen-huong-tim-kiem-lai-suat.html) |
 | S22 | Over 154.5 million personal customer records checked against biometrics by 24/04/2026; nearly 89% of people aged 15 and over have a bank account | [Thanh tra](https://thanhtra.com.vn/tai-chinh-701717FFD/ty-le-nguoi-dan-co-tai-khoan-ngan-hang-dat-gan-89-thanh-toan-so-ngan-hang-but-pha-manh-49ad318e5.html) |
+| S23 | Ho Chi Minh City, 01/06/2026: a caller posing as social insurance staff guided a woman through **many transfers** to "complete a public service"; nearly 600 million đồng lost within a short time. Lai Châu police later arrested 40 suspects. The article does not name the channel | [VTC News](https://vtcnews.vn/la-thu-cam-on-cua-nan-nhan-bi-lua-dao-gan-600-trieu-dong-gui-cong-an-lai-chau-ar1032958.html) |
+| S24 | Dĩ An, 21/10/2026: a victim born in 2008, called at about 09:00 by fake police, sold family valuables and made **many transfers** to accounts they named; over 1.98 tỷ đồng lost, reported the same day. The article does not name the channel | [Luật sư Việt Nam](https://lsvn.vn/canh-bao-thu-doan-lua-dao-bat-coc-online-nham-vao-nguoi-tre-a181921.html) |
+| S25 | Minh Hòa police, Phú Thọ (2026), asked banks to watch for five transfer reasons ("verify the account", "prove assets", "investigation fee", "safe account", "serve the investigation") and for customers who are anxious, constantly on the phone or following someone's instructions, in a hurry, or withdrawing most of their savings for an unfamiliar account. These match our signals | [Người Quan Sát](https://nguoiquansat.vn/cong-an-yeu-cau-ngan-hang-trinh-bao-neu-nguoi-dan-chuyen-khoan-5-noi-dung-sau-315597.html) |
 
 ## Main difference
 

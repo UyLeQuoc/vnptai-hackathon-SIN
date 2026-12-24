@@ -65,8 +65,8 @@
   const norm = (s) => SPOKEN.reduce((t, [from, to]) => t.replace(from, to), markUrgent(String(s || '').toLowerCase().normalize('NFC')))
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
 
-  const AUTHORITY = /\b(cong an|canh sat|vien kiem sat|kiem sat vien|toa an|co quan (dieu tra|chuc nang)|bo cong an|thanh tra|lenh bat|hai quan|cuc thue)\b/;
-  const CHECK = /(xac minh|dieu tra|chung minh (minh )?(trong sach|vo toi)|tai khoan (an toan|tam giu)|rua tien|kiem tra (dong|nguon) tien)/;
+  const AUTHORITY = /\b(cong an|canh sat|vien kiem sat|kiem sat vien|toa an|co quan (dieu tra|chuc nang)|bo cong an|thanh tra|lenh bat|hai quan|cuc thue|bao hiem xa hoi)\b/;
+  const CHECK = /(xac minh|dieu tra|chung minh (minh )?(trong sach|vo toi)|chung minh tai san|phi dieu tra|bao lanh|tai khoan (an toan|tam giu)|rua tien|kiem tra (dong|nguon) tien)/;
   const MONEY = /\b(chuyen|nop|gui|dong|rut)\b/;
   const BANK = /\b(ngan hang|nhan vien|giao dich vien|app|ung dung|ngoai quay)\b/;
   const FAMILY = /\b(con|chau|chi|anh|em|bo|me|ba|ma|bac|chu|co|di|sep|ban|be)\b/;
@@ -114,8 +114,9 @@
   // The story itself is never a signal; only a mismatch with the payee name the bank holds.
   function payeeMismatch(claimedName, payeeName) {
     if (!claimedName || !payeeName) return false;
+    // "Nam" matches NGUYEN VAN NAM; "Nguyễn Văn Nam" does not match TRAN MINH NAM.
     const a = norm(claimedName).split(' '), b = norm(payeeName).split(' ');
-    return a[a.length - 1] !== b[b.length - 1];
+    return a[a.length - 1] !== b[b.length - 1] || a.some((word) => !b.includes(word));
   }
 
   // Kept alone by someone claiming to be an authority: the person may be in danger, not only the money.

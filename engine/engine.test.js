@@ -33,6 +33,7 @@ const CASES = [
   ['E26 no accents', {}, [say('ho dan ngan hang hoi thi cu noi mua dat')], 'handover', ['told_what_to_say']],
   ['E26 "gặp" is not "gấp"', {}, [say('Tôi hẹn gặp chủ nhà ở phòng công chứng rồi')], 'keep_waiting', []],
   ['E27 customs duty for a real shipment', {}, [say('Công ty nộp thuế nhập khẩu cho hải quan để thông quan lô máy')], 'keep_waiting', ['authority_named']],
+  ['S25 phrase from the police list', {}, [say('Viện kiểm sát bảo tôi chuyển tiền để chứng minh tài sản')], 'handover', ['authority_check']],
   ['fake warrant document', {}, [{ type: 'document', text: 'LỆNH BẮT. Yêu cầu chuyển tiền vào tài khoản tạm giữ để phục vụ điều tra.' }], 'handover', ['authority_check']],
 ];
 
@@ -44,6 +45,13 @@ for (const [name, facts, events, result, must] of CASES) {
     if (!must.length) assert.deepEqual(ids(s), []);
   });
 }
+
+test('payee name: a given name is enough, a different family name is not', () => {
+  const name = (payeeName, claimed) => run({ payeeName }, { type: 'payee_name', name: claimed }).signals.length;
+  assert.equal(name('NGUYEN VAN NAM', 'Nam'), 0);
+  assert.equal(name('NGUYEN VAN NAM', 'nguyễn văn nam'), 0);
+  assert.equal(name('TRAN MINH NAM', 'Nguyễn Văn Nam'), 1);
+});
 
 test('E6 is urgent', () => assert.ok(run({}, say('Công an bảo tôi thuê khách sạn ở một mình')).urgent));
 
