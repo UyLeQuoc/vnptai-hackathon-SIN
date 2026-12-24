@@ -104,10 +104,14 @@
     return a[a.length - 1] !== b[b.length - 1];
   }
 
+  // Kept alone by someone claiming to be an authority: the person may be in danger, not only the money.
+  const isUrgent = (ids) => ids.includes('kept_apart')
+    && (ids.includes('authority_check') || ids.includes('authority_named'));
+
   function decide(ids) {
     const level = (l) => ids.filter((id) => SIGNALS[id][1] === l);
     const strong = level('strong');
-    if (level('hard').length) return 'handover';
+    if (level('hard').length || isUrgent(ids)) return 'handover';
     if (new Set(strong.map((id) => SIGNALS[id][0])).size >= 2) return 'handover';
     if (strong.length || level('weak').length >= 3) return 'offer_extend';
     return 'keep_waiting';
@@ -144,7 +148,7 @@
     const ids = signals.map((s) => s.id);
     const next = decide(ids);
     const result = RESULTS[Math.max(RESULTS.indexOf(state.result), RESULTS.indexOf(next))];
-    const urgent = state.urgent || (ids.includes('kept_apart') && (ids.includes('authority_check') || ids.includes('authority_named')));
+    const urgent = state.urgent || isUrgent(ids);
     return { facts, signals, result, urgent, input, log: [...state.log, { event: event.type, added: added.map((s) => s.id), result }] };
   }
 

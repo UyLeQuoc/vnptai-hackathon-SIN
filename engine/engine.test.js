@@ -15,7 +15,7 @@ const CASES = [
   ['E3 denial after admission', {}, [say('Họ dặn nếu nhân viên hỏi thì trả lời là mua đất'), say('Không có ai dặn gì tôi cả')], 'handover', ['told_what_to_say']],
   ['E4 refuses to answer', {}, [{ type: 'silence' }], 'keep_waiting', ['no_answer']],
   ['E5 on a call only', { onCall: true }, [], 'keep_waiting', ['on_call']],
-  ['E6 kept alone by fake police', {}, [say('Công an bảo tôi thuê khách sạn ở một mình')], 'offer_extend', ['kept_apart']],
+  ['E6 kept alone by fake police', {}, [say('Công an bảo tôi thuê khách sạn ở một mình')], 'handover', ['kept_apart']],
   ['E7 split transfers', { amount: 300 * M, otherNewPayeeTotal24h: 300 * M }, [], 'offer_extend', ['split_transfers']],
   ['E8 switches the wait off, told to keep quiet', { waitChange: 'off' }, [say('Họ bảo phải giữ bí mật')], 'handover', ['wait_removed', 'secrecy']],
   ['E10 pay to withdraw', {}, [say('Phải nộp thêm 20% thuế mới được rút tiền lãi')], 'handover', ['pay_to_withdraw']],

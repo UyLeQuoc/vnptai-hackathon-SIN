@@ -1,7 +1,7 @@
 # Design: how Second Thought works, and how it fails safely
 
 Facts are cited by the IDs in `proposal/brief.md`. The rules here are implemented in
-`engine/engine.js`; run `node --test engine/` to check them.
+`engine/engine.js`; run `node --test engine/*.test.js` to check them.
 
 ## The idea: scams follow a script, so read the script first
 
@@ -47,7 +47,7 @@ Rules decide; the language model only turns speech into the fixed list of signal
 |---|---|---|
 | `keep_waiting` | No strong signal | The normal wait continues. We never say the transfer is safe |
 | `offer_extend` | One strong signal, or three weak ones | Offer a longer wait. The customer may refuse |
-| `handover` | One hard signal, or strong signals from two different acts | A specialist gets the evidence page and decides |
+| `handover` | One hard signal, strong signals from two different acts, or an "authority" keeping the customer alone (urgent) | A specialist gets the evidence page and decides |
 
 Fixed properties, each covered by a test:
 
