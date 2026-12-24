@@ -8,6 +8,13 @@ Read first:
 - `docs/competition.md`: rules, deadlines, scoring, resources. Check it before any design decision.
 - `docs/strategy.md`: which tracks, which idea, schedule.
 - `docs/landscape.md`: who won similar competitions and why.
+- `proposal/brief.md`: the only facts allowed in deliverables, with sources.
+- `docs/design.md`: how the product works, decision rules, edge cases, layers.
+
+The product and the one-person team are both called **Second Thought**. Track 1 comes first; Track 2
+starts once Track 1 is submitted. No interviews were done, so never imply otherwise.
+
+Check the decision rules with `node --test engine/*.test.js`.
 
 ## Git
 

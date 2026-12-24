@@ -23,3 +23,6 @@ __pycache__/
 node_modules/
 dist/
 .pytest_cache/
+
+# Generated submission files
+proposal/dist/
