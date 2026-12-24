@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Second Thought — Four-Layer Architecture and Data Flow</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 900px;
+    height: 710px;
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  }
+  svg { display: block; width: 900px; height: 710px; }
+  text { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 710" width="900" height="710">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0B2236"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F4F6E"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#C4870A"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <clipPath id="outer-clip">
+      <rect x="8" y="8" width="884" height="694" rx="10" ry="10"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer card frame -->
+  <rect x="8" y="8" width="884" height="694" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Top Header Banner -->
+  <g clip-path="url(#outer-clip)">
+    <rect x="8" y="8" width="884" height="60" fill="#0B2236"/>
+    <rect x="8" y="65" width="884" height="3.5" fill="#E6A517"/>
+  </g>
+  <text x="26" y="33" fill="#FFFFFF" font-size="18" font-weight="700" letter-spacing="0.2">DIAGRAM 2. FOUR-LAYER INDEPENDENT ARCHITECTURE &amp; VIETNAM DATA FLOW</text>
+  <text x="26" y="54" fill="#D6E2EC" font-size="13.5">Read-only bank facts · Domestic Second Thought core · 100% VNPT AI hosted in Vietnam [S5][S11]</text>
+
+  <!-- Status Legend Strip -->
+  <rect x="22" y="76" width="856" height="28" rx="6" fill="#F4F7FA" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="34" y="83" width="16" height="14" rx="3" fill="#0F4F6E"/>
+  <text x="56" y="94.5" fill="#0B2236" font-size="13" font-weight="700">Layer 0: Runs today (offline)</text>
+
+  <rect x="280" y="83" width="16" height="14" rx="3" fill="#FDF6E4" stroke="#E6A517" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="302" y="94.5" fill="#0B2236" font-size="13" font-weight="700">Layers 1–2: VNPT AI APIs (Round 2)</text>
+
+  <rect x="572" y="83" width="16" height="14" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 2"/>
+  <text x="594" y="94.5" fill="#334155" font-size="13" font-weight="700">Layer 3 / Simulated (optional Round 2)</text>
+
+  <!-- ==================== ZONE A: BANK INFRASTRUCTURE ==================== -->
+  <rect x="22" y="112" width="252" height="442" rx="8" fill="#F8FAFC" stroke="#0B2236" stroke-width="1.5"/>
+  <rect x="22" y="112" width="252" height="28" rx="8" fill="#0B2236"/>
+  <rect x="22" y="128" width="252" height="12" fill="#0B2236"/>
+  <text x="148" y="131" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">BANK INFRASTRUCTURE</text>
+
+  <!-- A1: Signed-in App -->
+  <rect x="32" y="148" width="232" height="88" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="40" y="155" width="30" height="18" rx="4" fill="#0F4F6E"/>
+  <text x="55" y="168" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">L0</text>
+  <rect x="74" y="155" width="30" height="18" rx="4" fill="#E6A517"/>
+  <text x="89" y="168" fill="#0B2236" font-size="11" font-weight="700" text-anchor="middle">L2</text>
+  <text x="110" y="169" fill="#0B2236" font-size="13.5" font-weight="700">Signed-in Bank App</text>
+  <text x="40" y="191" fill="#1E293B" font-size="12.5">• Silent tap (L0) &amp; Voice/Photo (L2)</text>
+  <text x="40" y="209" fill="#1E293B" font-size="12.5">• SmartUX SDK large text (opt. R2)</text>
+  <text x="40" y="227" fill="#475569" font-size="12">In-app only; no outbound calls [S27]</text>
+
+  <!-- A2: Core Banking & SIMO -->
+  <rect x="32" y="248" width="232" height="88" rx="7" fill="#FFFFFF" stroke="#0B2236" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="40" y="268" fill="#0B2236" font-size="13.5" font-weight="700">Core Banking &amp; SIMO</text>
+  <rect x="188" y="254" width="68" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="222" y="266.5" fill="#0B2236" font-size="10.2" font-weight="700" text-anchor="middle">READ-ONLY</text>
+  <text x="40" y="290" fill="#1E293B" font-size="12.5">• Limits, payee name, wait off [S1]</text>
+  <text x="40" y="308" fill="#1E293B" font-size="12.5">• Fraud &amp; remote-app flags [S19]</text>
+  <text x="40" y="326" fill="#475569" font-size="12">Simulated in R2 · Never moves money</text>
+
+  <!-- A3: Specialist Portal -->
+  <rect x="32" y="348" width="232" height="90" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="40" y="355" width="98" height="18" rx="4" fill="#0F4F6E"/>
+  <text x="89" y="368" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L0 · RUNS TODAY</text>
+  <text x="40" y="391" fill="#0B2236" font-size="14" font-weight="700">Specialist Portal</text>
+  <text x="40" y="410" fill="#1E293B" font-size="12.6">• 1-page evidence &amp; contradictions</text>
+  <text x="40" y="428" fill="#1E293B" font-size="12.6">• Human reviews &amp; decides [S5]</text>
+
+  <!-- A4: Branch / GenAI Robot -->
+  <rect x="32" y="450" width="232" height="92" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="40" y="457" width="126" height="18" rx="4" fill="#475569"/>
+  <text x="103" y="470" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L3 · ½-DAY R2 TRIAL</text>
+  <text x="40" y="493" fill="#0B2236" font-size="14" font-weight="700">Branch / GenAI Robot</text>
+  <text x="40" y="512" fill="#1E293B" font-size="12.6">• Continues same case ID at counter</text>
+  <text x="40" y="530" fill="#475569" font-size="12">Optional: app core complete without it</text>
+
+  <!-- ==================== ZONE B: SECOND THOUGHT CORE ==================== -->
+  <rect x="330" y="112" width="270" height="442" rx="8" fill="#F4F9FC" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="330" y="112" width="270" height="28" rx="8" fill="#0F4F6E"/>
+  <rect x="330" y="128" width="270" height="12" fill="#0F4F6E"/>
+  <text x="465" y="131" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">SECOND THOUGHT CORE (VIETNAM)</text>
+
+  <!-- B1: PII Masking -->
+  <rect x="340" y="148" width="250" height="76" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <text x="350" y="168" fill="#0B2236" font-size="14" font-weight="700">PII Masking Pre-AI</text>
+  <rect x="518" y="154" width="64" height="18" rx="4" fill="#E6A517"/>
+  <text x="550" y="167" fill="#0B2236" font-size="10.5" font-weight="700" text-anchor="middle">ROUND 2</text>
+  <text x="350" y="191" fill="#1E293B" font-size="12.6">• Strips name/phone/acct [S11]</text>
+  <text x="350" y="210" fill="#1E293B" font-size="12.6">• Explicit consent · Short retention</text>
+
+  <!-- B2: Schema Guard -->
+  <rect x="340" y="238" width="250" height="76" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <text x="350" y="258" fill="#0B2236" font-size="14" font-weight="700">Schema &amp; Quote Guard</text>
+  <rect x="518" y="244" width="64" height="18" rx="4" fill="#E6A517"/>
+  <text x="550" y="257" fill="#0B2236" font-size="10.5" font-weight="700" text-anchor="middle">L1 · R2</text>
+  <text x="350" y="281" fill="#1E293B" font-size="12.6">• Allows only 18 cited signal IDs</text>
+  <text x="350" y="300" fill="#1E293B" font-size="12.6">• Drops prompt injection (E21)</text>
+
+  <!-- Arrow B2 -> B3 -->
+  <line x1="465" y1="314" x2="465" y2="328" stroke="#C4870A" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-amber)"/>
+
+  <!-- B3: Rule Engine (Runs today - hero) -->
+  <rect x="340" y="331" width="250" height="100" rx="7" fill="#0B2236"/>
+  <rect x="340" y="331" width="6" height="100" rx="2" fill="#E6A517"/>
+  <rect x="354" y="339" width="112" height="18" rx="4" fill="#0F4F6E" stroke="#67A4BE" stroke-width="0.8"/>
+  <text x="410" y="352" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L0 · RUNS TODAY</text>
+  <text x="354" y="375" fill="#FFFFFF" font-size="14.5" font-weight="700">Fixed Rule Engine engine/</text>
+  <text x="354" y="396" fill="#D6E2EC" font-size="12.6">• 18 signals · 5 "Khoan đã!" cards</text>
+  <text x="354" y="416" fill="#D6E2EC" font-size="12.6">• Monotonic · Never says "safe"</text>
+
+  <!-- Arrow B3 -> B4 -->
+  <line x1="465" y1="431" x2="465" y2="447" stroke="#0F4F6E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- B4: Case Store & Audit Log -->
+  <rect x="340" y="450" width="250" height="92" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="350" y="457" width="112" height="18" rx="4" fill="#0F4F6E"/>
+  <text x="406" y="470" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L0 · RUNS TODAY</text>
+  <text x="350" y="493" fill="#0B2236" font-size="14" font-weight="700">Case Store &amp; Audit Log</text>
+  <text x="350" y="512" fill="#1E293B" font-size="12.6">• Shared case ID (App ↔ Branch)</text>
+  <text x="350" y="530" fill="#1E293B" font-size="12.6">• Circular 53 log &amp; kill switch [S5]</text>
+
+  <!-- ==================== ZONE C: VNPT AI IN VIETNAM ==================== -->
+  <rect x="654" y="112" width="224" height="442" rx="8" fill="#FFFDF6" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <rect x="654" y="112" width="224" height="28" rx="8" fill="#E6A517"/>
+  <rect x="654" y="128" width="224" height="12" fill="#E6A517"/>
+  <text x="766" y="131" fill="#0B2236" font-size="13" font-weight="700" text-anchor="middle">VNPT AI IN VIETNAM (R2)</text>
+
+  <!-- C1: SmartVoice -->
+  <rect x="664" y="148" width="204" height="80" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="672" y="155" width="84" height="18" rx="4" fill="#E6A517"/>
+  <text x="714" y="168" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">L2 · ROUND 2</text>
+  <text x="672" y="190" fill="#0B2236" font-size="14" font-weight="700">SmartVoice</text>
+  <text x="672" y="210" fill="#1E293B" font-size="12.5">Two-way STT/TTS &amp; summary</text>
+
+  <!-- Arrow C1 -> C2 -->
+  <line x1="766" y1="228" x2="766" y2="244" stroke="#C4870A" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-amber)"/>
+
+  <!-- C2: SmartBot -->
+  <rect x="664" y="247" width="204" height="82" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="672" y="254" width="84" height="18" rx="4" fill="#E6A517"/>
+  <text x="714" y="267" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">L1 · ROUND 2</text>
+  <text x="672" y="289" fill="#0B2236" font-size="14" font-weight="700">SmartBot</text>
+  <text x="672" y="308" fill="#1E293B" font-size="12.5">Dialogue &amp; 18-signal tagging</text>
+  <text x="672" y="323" fill="#475569" font-size="11.8">(over approved pattern docs)</text>
+
+  <!-- C3: SmartReader -->
+  <rect x="664" y="344" width="204" height="84" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="672" y="351" width="84" height="18" rx="4" fill="#E6A517"/>
+  <text x="714" y="364" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">L2 · ROUND 2</text>
+  <text x="672" y="386" fill="#0B2236" font-size="14" font-weight="700">SmartReader</text>
+  <text x="672" y="405" fill="#1E293B" font-size="12.5">Document scan / photo OCR</text>
+  <text x="672" y="420" fill="#475569" font-size="11.8">(no image forgery forensics)</text>
+
+  <!-- C4: Outside core / Not used -->
+  <rect x="664" y="444" width="204" height="98" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="672" y="463" fill="#334155" font-size="12.5" font-weight="700">Outside Round 2 core:</text>
+  <text x="672" y="481" fill="#475569" font-size="12">• vnSocial: later (analyst feed)</text>
+  <text x="672" y="502" fill="#334155" font-size="12.5" font-weight="700">Not used (real holder acts):</text>
+  <text x="672" y="519" fill="#475569" font-size="11.8">eKYC, vnFace, SmartVision,</text>
+  <text x="672" y="534" fill="#475569" font-size="11.8">Camera AI</text>
+
+  <!-- ==================== DATA FLOW ARROWS ==================== -->
+  <!-- Left Channel -->
+  <line x1="264" y1="176" x2="337" y2="176" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="302" y="168" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">Voice/Img</text>
+
+  <path d="M 267 216 L 296 216 L 296 356 L 337 356" fill="none" stroke="#0F4F6E" stroke-width="2" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="276" y="220" width="44" height="16" rx="3" fill="#FFFFFF"/>
+  <text x="298" y="232" fill="#0F4F6E" font-size="10.8" font-weight="700" text-anchor="middle">L0 tap</text>
+
+  <path d="M 264 296 L 314 296 L 314 388 L 337 388" fill="none" stroke="#0B2236" stroke-width="2" marker-end="url(#arr-navy)"/>
+  <rect x="274" y="281" width="52" height="14" rx="2" fill="#FFFFFF"/>
+  <text x="300" y="292" fill="#0B2236" font-size="10.5" font-weight="700" text-anchor="middle">Read-only</text>
+
+  <path d="M 340 472 L 300 472 L 300 404 L 267 404" fill="none" stroke="#0F4F6E" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <rect x="275" y="424" width="50" height="16" rx="3" fill="#FFFFFF"/>
+  <text x="300" y="436" fill="#0F4F6E" font-size="10.8" font-weight="700" text-anchor="middle">Evidence</text>
+
+  <line x1="340" y1="504" x2="267" y2="504" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <rect x="275" y="488" width="52" height="14" rx="2" fill="#FFFFFF"/>
+  <text x="301" y="499" fill="#475569" font-size="10.5" font-weight="700" text-anchor="middle">Same ID</text>
+
+  <!-- Right Channel -->
+  <line x1="590" y1="176" x2="661" y2="176" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="627" y="168" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">Audio</text>
+
+  <line x1="664" y1="278" x2="593" y2="278" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="627" y="270" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">18 IDs</text>
+
+  <path d="M 590 206 L 632 206 L 632 368 L 661 368" fill="none" stroke="#C4870A" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <rect x="608" y="330" width="42" height="16" rx="3" fill="#FFFFFF"/>
+  <text x="629" y="342" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">Photo</text>
+
+  <line x1="664" y1="398" x2="593" y2="398" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="627" y="391" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">OCR</text>
+
+  <!-- ==================== BOTTOM STRIP: 4 INDEPENDENT LAYERS ==================== -->
+  <rect x="22" y="566" width="856" height="122" rx="8" fill="#F4F7FA" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="586" fill="#0B2236" font-size="13" font-weight="700">FOUR INDEPENDENT LAYERS (SOLO BUILDER) — SAFE FALLBACK IF ANY UPPER LAYER FAILS (←)</text>
+
+  <!-- Layer 0 card -->
+  <rect x="34" y="596" width="194" height="80" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="2"/>
+  <rect x="34" y="596" width="194" height="23" rx="6" fill="#0F4F6E"/>
+  <rect x="34" y="611" width="194" height="8" fill="#0F4F6E"/>
+  <text x="131" y="612" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">LAYER 0 · RUNS TODAY</text>
+  <text x="44" y="638" fill="#0B2236" font-size="12.6" font-weight="700">engine/, tap UI, 5 cards</text>
+  <text x="44" y="655" fill="#1E293B" font-size="12.2">Evidence page · Works offline</text>
+  <text x="44" y="670" fill="#0F4F6E" font-size="11.5" font-weight="700">Complete demo &amp; 27 edge cases</text>
+
+  <line x1="248" y1="636" x2="231" y2="636" stroke="#0F4F6E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- Layer 1 card -->
+  <rect x="250" y="596" width="194" height="80" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <rect x="250" y="596" width="194" height="23" rx="6" fill="#E6A517"/>
+  <rect x="250" y="611" width="194" height="8" fill="#E6A517"/>
+  <text x="347" y="612" fill="#0B2236" font-size="12" font-weight="700" text-anchor="middle">LAYER 1 · ROUND 2</text>
+  <text x="260" y="638" fill="#0B2236" font-size="12.6" font-weight="700">SmartBot free dialogue</text>
+  <text x="260" y="655" fill="#1E293B" font-size="12.2">Fills the 18 fixed signal IDs</text>
+  <text x="260" y="670" fill="#8C5F00" font-size="11.5" font-weight="700">API fail → falls back to L0</text>
+
+  <line x1="464" y1="636" x2="447" y2="636" stroke="#C4870A" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <!-- Layer 2 card -->
+  <rect x="466" y="596" width="194" height="80" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <rect x="466" y="596" width="194" height="23" rx="6" fill="#E6A517"/>
+  <rect x="466" y="611" width="194" height="8" fill="#E6A517"/>
+  <text x="563" y="612" fill="#0B2236" font-size="12" font-weight="700" text-anchor="middle">LAYER 2 · ROUND 2</text>
+  <text x="476" y="638" fill="#0B2236" font-size="12.6" font-weight="700">SmartVoice &amp; SmartReader</text>
+  <text x="476" y="655" fill="#1E293B" font-size="12.2">Two-way voice &amp; doc OCR</text>
+  <text x="476" y="670" fill="#8C5F00" font-size="11.5" font-weight="700">Delay / fail → L1 or L0</text>
+
+  <line x1="680" y1="636" x2="663" y2="636" stroke="#64748B" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-slate)"/>
+
+  <!-- Layer 3 card -->
+  <rect x="682" y="596" width="184" height="80" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="682" y="596" width="184" height="23" rx="6" fill="#475569"/>
+  <rect x="682" y="611" width="184" height="8" fill="#475569"/>
+  <text x="774" y="612" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">LAYER 3 · OPTIONAL</text>
+  <text x="692" y="638" fill="#0B2236" font-size="12.6" font-weight="700">Branch GenAI Robot</text>
+  <text x="692" y="655" fill="#1E293B" font-size="12.2">Time-boxed ½-day R2 trial</text>
+  <text x="692" y="670" fill="#475569" font-size="11.5" font-weight="700">App core 100% complete alone</text>
+</svg>
+</body>
+</html>

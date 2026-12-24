@@ -11,6 +11,7 @@ without PowerPoint or LibreOffice.
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -229,6 +230,151 @@ def draw_text_frame(
         cy += lh_px + extra_bot
 
 
+def draw_chart_shape(
+    draw: ImageDraw.ImageDraw,
+    chart,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    dpi: int,
+) -> None:
+    """Render a native PowerPoint column/bar chart directly from its XML & data."""
+    navy = (11, 34, 53)
+    muted = (74, 96, 115)
+    grid_col = (203, 213, 225)
+    default_bars = [(148, 163, 184), (13, 79, 108), (232, 163, 23)]
+
+    pad_x = 0.14 * dpi
+    pad_top = 0.08 * dpi
+    title_h = 0.0
+
+    # Chart title
+    if chart.has_title and chart.chart_title.has_text_frame:
+        t_txt = chart.chart_title.text_frame.text.strip()
+        if t_txt:
+            t_pt = 18.0
+            try:
+                for p in chart.chart_title.text_frame.paragraphs:
+                    for r in p.runs:
+                        if r.font.size:
+                            t_pt = r.font.size.pt
+                            break
+            except Exception:
+                pass
+            tfnt = load_font(t_pt, bold=True, dpi=dpi)
+            tw = float(tfnt.getlength(t_txt))
+            draw.text((x + (w - tw) / 2.0, y + pad_top), t_txt, font=tfnt, fill=navy)
+            title_h = t_pt * (dpi / 72.0) * 1.45
+
+    plot = chart.plots[0]
+    cats = [str(c) for c in plot.categories]
+    series = plot.series[0]
+    vals = [float(v) if v is not None else 0.0 for v in series.values]
+
+    # Axis max
+    max_val = 30.0
+    major_unit = 10.0
+    try:
+        if chart.value_axis.maximum_scale:
+            max_val = float(chart.value_axis.maximum_scale)
+        else:
+            max_val = max(vals + [1.0]) * 1.2
+        if chart.value_axis.major_unit:
+            major_unit = float(chart.value_axis.major_unit)
+    except Exception:
+        max_val = max(vals + [1.0]) * 1.2
+
+    # Per-point bar colors from XML
+    bar_cols = []
+    for i in range(len(vals)):
+        col = default_bars[i % len(default_bars)]
+        try:
+            pt_fill = series.points[i].format.fill
+            c_read = get_solid_fill(pt_fill)
+            if c_read is not None:
+                col = c_read
+        except Exception:
+            pass
+        bar_cols.append(col)
+
+    axis_fnt = load_font(18.0, bold=False, dpi=dpi)
+    cat_fnt = load_font(18.0, bold=True, dpi=dpi)
+    lbl_fnt = load_font(18.0, bold=True, dpi=dpi)
+
+    y_lbl_w = max(float(axis_fnt.getlength(str(int(round(max_val))))), 36.0) + 12.0
+    plot_l = x + pad_x + y_lbl_w
+    plot_r = x + w - pad_x
+    plot_t = y + pad_top + title_h + 0.34 * dpi  # headroom for top data labels
+    # Bottom headroom for up to 2 wrapped lines of category labels
+    cat_lh = 18.0 * (dpi / 72.0) * 1.18
+    plot_b = y + h - (cat_lh * 2.15 + 0.10 * dpi)
+    plot_w = max(plot_r - plot_l, 40.0)
+    plot_h = max(plot_b - plot_t, 40.0)
+
+    # Horizontal gridlines + Y ticks
+    v = 0.0
+    ticks = []
+    while v <= max_val + 1e-6:
+        ticks.append(v)
+        v += major_unit
+    if max_val not in ticks and abs(max_val - ticks[-1]) > 0.01:
+        ticks.append(max_val)
+
+    for tv in ticks:
+        frac = tv / max(max_val, 1e-6)
+        gy = plot_b - frac * plot_h
+        is_zero = abs(tv) < 1e-6
+        draw.line([(plot_l, gy), (plot_r, gy)], fill=muted if is_zero else grid_col, width=max(1, int(round(dpi / 96.0))))
+        t_str = str(int(round(tv)))
+        tw = float(axis_fnt.getlength(t_str))
+        draw.text((plot_l - tw - 8.0, gy - (18.0 * dpi / 72.0) * 0.55), t_str, font=axis_fnt, fill=muted)
+
+    # Bars, data labels, category labels
+    n = max(len(vals), 1)
+    slot_w = plot_w / n
+    bar_w = slot_w * 0.52
+
+    for i, val in enumerate(vals):
+        cx = plot_l + (i + 0.5) * slot_w
+        bx0 = cx - bar_w / 2.0
+        bx1 = cx + bar_w / 2.0
+        bh = (val / max(max_val, 1e-6)) * plot_h
+        by0 = plot_b - bh
+        if bh >= 2.0:
+            draw.rectangle([bx0, by0, bx1, plot_b], fill=bar_cols[i])
+        else:
+            # Draw crisp baseline indicator for 0 value
+            draw.rectangle([bx0, plot_b - 3, bx1, plot_b], fill=bar_cols[i])
+
+        # Data label above bar
+        val_str = str(int(round(val))) if abs(val - round(val)) < 1e-6 else f"{val:.1f}"
+        vw = float(lbl_fnt.getlength(val_str))
+        draw.text((cx - vw / 2.0, by0 - 18.0 * (dpi / 72.0) * 1.25), val_str, font=lbl_fnt, fill=navy)
+
+        # Category label below axis (supporting explicit \n or wrapping)
+        cat_txt = cats[i] if i < len(cats) else ""
+        lines = []
+        for hard in cat_txt.split("\n"):
+            words = hard.split()
+            if not words:
+                continue
+            cur = words[0]
+            for wd in words[1:]:
+                cand = cur + " " + wd
+                if float(cat_fnt.getlength(cand)) <= slot_w * 0.96:
+                    cur = cand
+                else:
+                    lines.append(cur)
+                    cur = wd
+            lines.append(cur)
+        cy = plot_b + 0.08 * dpi
+        for ln in lines:
+            lw = float(cat_fnt.getlength(ln))
+            draw.text((cx - lw / 2.0, cy), ln, font=cat_fnt, fill=navy)
+            cy += cat_lh
+
+
 def render_slide(slide, sw_px: int, sh_px: int, dpi: int) -> Image.Image:
     bg = get_solid_fill(slide.background.fill) or (255, 255, 255)
     im = Image.new("RGB", (sw_px, sh_px), bg)
@@ -239,6 +385,22 @@ def render_slide(slide, sw_px: int, sh_px: int, dpi: int) -> Image.Image:
         y = shp.top / 914400.0 * dpi
         w = shp.width / 914400.0 * dpi
         h = shp.height / 914400.0 * dpi
+
+        if shp.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            try:
+                pic_im = Image.open(io.BytesIO(shp.image.blob)).convert("RGBA")
+                tw = max(1, int(round(w)))
+                th = max(1, int(round(h)))
+                pic_resized = pic_im.resize((tw, th), Image.Resampling.LANCZOS)
+                im.paste(pic_resized, (int(round(x)), int(round(y))), pic_resized)
+            except Exception as exc:
+                draw.rectangle([x, y, x + w, y + h], fill=(240, 240, 240), outline=(180, 0, 0), width=2)
+                draw.text((x + 8, y + 8), f"IMG ERR: {exc}", fill=(180, 0, 0))
+            continue
+
+        if shp.has_chart:
+            draw_chart_shape(draw, shp.chart, x, y, w, h, dpi)
+            continue
 
         if shp.has_table:
             tbl = shp.table

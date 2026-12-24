@@ -1,6 +1,6 @@
-# Second Thought — Proposal & Slide Build Tools
+# Second Thought — Proposal, Diagram & Slide Build Tools
 
-Tools for turning Markdown proposals into A4 `.docx` documents, structured JSON decks into 16:9 `.pptx` presentations, and `.pptx` slides into PNG previews for visual checks.
+Tools for rendering hand-crafted HTML/SVG architecture and flow diagrams at 2x, turning Markdown proposals into styled A4 `.docx` documents, building 16:9 `.pptx` decks from JSON, and rendering `.pptx` slides into PNG previews for visual inspection.
 
 Generated outputs belong in `proposal/dist/` (kept out of git via `.gitignore`). Keep the Python virtual environment **outside** the repository (for example under `$TMPDIR`).
 
@@ -22,24 +22,94 @@ python3 -m venv "$VENV"
 
 ## Usage
 
-### 1. Markdown → A4 Word (`.docx`)
+### 1. Hand-crafted Diagrams → 2x PNG (`proposal/diagrams/`)
+
+The two proposal diagrams (business & decision flow; four-layer independent architecture & Vietnam data flow) are authored as self-contained HTML/SVG files using only local system `Arial` (no web fonts or network downloads) in the slide palette (`#0B2236` navy, `#0F4F6E` teal, `#E6A517` amber), explicitly marking what runs today (Layer 0) against planned Round 2 VNPT AI APIs and optional extensions:
+
+- `proposal/diagrams/flow.vi.html` → `proposal/diagrams/flow.vi.png` (`1800×1300` px at 2x, printed 16 cm wide)
+- `proposal/diagrams/flow.en.html` → `proposal/diagrams/flow.en.png` (`1800×1300` px at 2x, printed 16 cm wide)
+- `proposal/diagrams/architecture.vi.html` → `proposal/diagrams/architecture.vi.png` (`1800×1420` px at 2x, printed 16 cm wide)
+- `proposal/diagrams/architecture.en.html` → `proposal/diagrams/architecture.en.png` (`1800×1420` px at 2x, printed 16 cm wide)
+
+Re-render all four PNGs with local headless Chrome:
 
 ```sh
-"$VENV/bin/python" proposal/build/make_docx.py proposal/brief.md proposal/dist/brief.docx
+python3 proposal/diagrams/render.py
 ```
 
-Features supported by `make_docx.py`:
+Set `CHROME_BIN=/path/to/chrome` if Chrome is installed in a non-standard location.
 
-- **A4 layout** (210 × 297 mm, 22 mm margins, usable width 166 mm) with running header (pages 2+) and `PAGE / NUMPAGES` footer.
-- **Title block** from optional YAML frontmatter (`title`, `subtitle`, `eyebrow`, `meta`) or the leading `# Heading 1`.
-- **Vietnamese font**: `Arial` set explicitly across `ascii`, `hAnsi`, `cs`, and `eastAsia` font slots (plus `Courier New` for code).
-- **Formatting**: headings (`#`–`######`), paragraphs, `**bold**`, `*italic*`, `` `code` ``, external clickable hyperlinks `[label](url)` and `<https://...>`, blockquotes, horizontal rules, bullet lists, numbered lists (restarting at 1 per list, with wrapped continuation lines and nesting).
-- **Tables**: fitted strictly to A4 usable width (`fixed` layout + proportional column widths), `<w:tblHeader/>` repeated header rows, `<w:cantSplit/>` on rows, inline links and formatting inside cells.
-- **Images**: `![alt](path)` resolved relative to the Markdown file and proportionally scaled to fit A4.
-- **Mermaid diagrams**: each ```` ```mermaid ```` block is numbered in order (`1, 2, ...`) and replaced by `diagram-1.png`, `diagram-2.png`, ... if present next to the Markdown file (or in a `diagrams/` subfolder next to it). If missing, the Mermaid source is rendered in a styled code box.
-- **Page breaks**: `<!-- pagebreak -->`, `\pagebreak`, `\newpage`, `<div style="page-break-after: always;"></div>`, or form-feed `\f`.
+### 2. Markdown → A4 Word (`.docx`)
 
-### 2. JSON → 16:9 PowerPoint (`.pptx`)
+Build the Vietnamese proposal:
+
+```sh
+"$VENV/bin/python" proposal/build/make_docx.py \
+  proposal/vi/proposal.md \
+  proposal/dist/SecondThought_DeXuat_VI.docx
+```
+
+Build with the technical appendix appended after a page break (and included in the Table of Contents):
+
+```sh
+"$VENV/bin/python" proposal/build/make_docx.py \
+  proposal/vi/proposal.md \
+  proposal/dist/SecondThought_DeXuat_VI_Full.docx \
+  --append proposal/vi/appendix.md
+```
+
+Build an English version (uses `flow.en.png` / `architecture.en.png` and English cover/TOC/captions):
+
+```sh
+"$VENV/bin/python" proposal/build/make_docx.py \
+  proposal/en/proposal.md \
+  proposal/dist/SecondThought_Proposal_EN.docx \
+  --lang en
+```
+
+CLI options:
+
+- `--lang {vi,en}`: Override automatic language detection (path/frontmatter/diacritics).
+- `--diagrams-dir DIR`: Explicit folder for `flow.{lang}.png` and `architecture.{lang}.png` (auto-discovers `proposal/diagrams/`).
+- `--append FILE`: Append one or more appendix Markdown files after a page break, including their headings in the TOC.
+- `--font NAME`: Body font (`"Arial"` default, or `"Times New Roman"`). Theme font overrides (`asciiTheme`, `hAnsiTheme`, etc.) are stripped so Word does not revert to Calibri/Cambria.
+- `--title`, `--subtitle`, `--team`, `--track`, `--topic`, `--date`: Override cover block metadata (also readable from optional YAML frontmatter).
+- `--no-toc`: Omit the Table of Contents.
+- `--no-verify`: Skip the automatic post-save `python-docx` verification pass.
+
+Layout and formatting features:
+
+- **A4 geometry**: 210 × 297 mm, 22 mm margins (166 mm / 9,411 twips usable width), running header on pages 2+, and `PAGE / NUMPAGES` footer.
+- **Executive cover block**: Navy (`#0B2236`) title banner with amber (`#E6A517`) rule plus structured metadata grid showing product/team (**Second Thought**), track, topic, and date.
+- **Table of Contents**: Native Word `TOC \o "1-3" \h \z \u` field with `<w:updateFields w:val="true"/>` in `word/settings.xml`, pre-populated with clickable internal bookmark links (`w:hyperlink w:anchor="sec_..."`) to every H1–H3 heading.
+- **Language-aware Mermaid replacement**: Replaces the 1st and 2nd ```` ```mermaid ```` blocks with `flow.{lang}.png` and `architecture.{lang}.png` at 16 cm printed width, paired with localized captions (or `%% title: ...` inside the block). Falls back to `diagram-N.png` or a styled code box if absent.
+- **Tables**: Strictly fitted to A4 usable width (`w:tblLayout="fixed"`, `sum(gridCol) <= 9411 twips`), repeated header rows (`<w:tblHeader/>`), row split protection (`<w:cantSplit/>`), compact column sizing for dense 6–8 column tables, and clickable links inside cells.
+- **Small-type source list**: Headings matching References / *Tài liệu tham khảo* automatically switch list items and entries to compact `8.2 pt` hanging-indent typography, resetting to normal body size if an appendix follows.
+- **Clickable links**: Markdown links `[label](url)`, `<https://...>`, and bare URLs become external `RT.HYPERLINK` relationships.
+
+#### Verification without Microsoft Word or LibreOffice
+
+`make_docx.py` automatically reopens the saved `.docx` with `python-docx` and checks:
+
+- All data tables have `<w:tblHeader/>` and total width `<= 166.0 mm` (`oversized=0`).
+- All external hyperlinks resolve to valid `http(s)://` package relationships.
+- Embedded diagram dimensions (`160.0 mm` wide) and zero missing Mermaid fallbacks.
+- `PAGE`/`NUMPAGES` footer fields, native `TOC` field, `updateFields=true`, bookmarks, small-type reference font size, and zero style theme-font leaks.
+
+For a secondary visual sanity check on macOS without Word or LibreOffice:
+
+```sh
+CHK="${TMPDIR:-/tmp}/st-docx-check"
+mkdir -p "$CHK"
+textutil -convert html -output "$CHK/proposal.html" proposal/dist/SecondThought_DeXuat_VI.docx
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --window-size=900,1400 \
+  --screenshot="$CHK/preview.png" "file://$CHK/proposal.html"
+```
+
+> **Important limitation — not a real Word check:** macOS `textutil -convert html` only checks text flow, headings, TOC outline, bold/italic markup, and table structure. It strips `<w:shd>` cell shading (so white text on navy headers appears white-on-white), drops `<w:drawing>` embedded PNGs, omits external `<a href>` targets, and ignores page headers/footers and real Word pagination. Open the `.docx` in Microsoft Word (and press `F9` / Update Field on the TOC) before final submission to verify true page breaks, shading, images, and clickable links.
+
+### 3. JSON → 16:9 PowerPoint (`.pptx`)
 
 ```sh
 "$VENV/bin/python" proposal/build/make_pptx.py proposal/slides/deck.vi.json proposal/dist/deck.vi.pptx
@@ -56,7 +126,7 @@ Built-in checks run automatically after saving:
 - Estimates line-wrapped height of every text box and table cell using Pillow TrueType metrics (`Arial`) and exits non-zero if any box is estimated to overflow.
 - Prints per-slide body word counts.
 
-### 3. Visual check: `.pptx` → PNGs
+### 4. Visual check: `.pptx` → PNGs
 
 ```sh
 "$VENV/bin/python" proposal/build/render_pptx.py proposal/dist/deck.vi.pptx proposal/dist/slides-vi/ --contact-sheet
@@ -74,4 +144,4 @@ Draws every slide (`slide-01.png` .. `slide-NN.png`, plus optional `contact-shee
 | `lxml` | `6.2.1` | BSD-3-Clause | XML engine (dependency of `python-docx` and `python-pptx`) |
 | `pillow` | `13.0.0` | MIT-CMU | Image sizing, TrueType overflow checks, and `.pptx` PNG rendering |
 | `typing_extensions` | `4.16.0` | PSF-2.0 | Typing backports (dependency of `python-docx` and `python-pptx`) |
-| `XlsxWriter` | `3.3.7` | BSD-2-Clause | Dependency of `python-pptx` |
+| `XlsxWriter` | `3.3.7` | BSD-2-Clause | Building the market model and dependency of `python-pptx` |

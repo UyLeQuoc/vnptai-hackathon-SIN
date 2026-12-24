@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Second Thought — Luồng nghiệp vụ và ra quyết định</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 900px;
+    height: 650px;
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  }
+  svg { display: block; width: 900px; height: 650px; }
+  text { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" width="900" height="650">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0B2236"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F4F6E"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#C4870A"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <clipPath id="outer-clip">
+      <rect x="8" y="8" width="884" height="634" rx="10" ry="10"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer card frame -->
+  <rect x="8" y="8" width="884" height="634" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Top Header Banner -->
+  <g clip-path="url(#outer-clip)">
+    <rect x="8" y="8" width="884" height="60" fill="#0B2236"/>
+    <rect x="8" y="65" width="884" height="3.5" fill="#E6A517"/>
+  </g>
+  <text x="26" y="33" fill="#FFFFFF" font-size="18" font-weight="700" letter-spacing="0.2">SƠ ĐỒ 1. LUỒNG NGHIỆP VỤ &amp; RA QUYẾT ĐỊNH — SECOND THOUGHT ("KHOAN ĐÃ!")</text>
+  <text x="26" y="54" fill="#D6E2EC" font-size="13.5">Kích hoạt hẹp trong thời gian chờ 24 giờ [S1]  ·  AI chỉ lắng nghe &amp; trích tín hiệu, luật cố định quyết định [S5]</text>
+
+  <!-- Status Legend Strip -->
+  <rect x="24" y="76" width="852" height="28" rx="6" fill="#F4F7FA" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="36" y="83" width="16" height="14" rx="3" fill="#0F4F6E"/>
+  <text x="58" y="94.5" fill="#0B2236" font-size="13" font-weight="700">Chạy hôm nay (Tầng 0: engine/, nút chạm, bằng chứng)</text>
+
+  <rect x="424" y="83" width="16" height="14" rx="3" fill="#FDF6E4" stroke="#E6A517" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="446" y="94.5" fill="#0B2236" font-size="13" font-weight="700">Vòng 2 (API VNPT AI)</text>
+
+  <rect x="606" y="83" width="16" height="14" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 2"/>
+  <text x="628" y="94.5" fill="#334155" font-size="13" font-weight="700">Mô phỏng / Mở rộng tùy chọn Vòng 2</text>
+
+  <!-- STAGE 1: NARROW TRIGGERS -->
+  <rect x="24" y="112" width="852" height="78" rx="8" fill="#F8FAFC" stroke="#0B2236" stroke-width="1.5"/>
+  <rect x="34" y="120" width="22" height="20" rx="4" fill="#0B2236"/>
+  <text x="45" y="135" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">1</text>
+  <text x="64" y="135" fill="#0B2236" font-size="14.5" font-weight="700">KÍCH HOẠT HẸP — Dữ kiện ngân hàng chỉ đọc</text>
+  <rect x="708" y="119" width="158" height="21" rx="10" fill="#E2E8F0"/>
+  <text x="787" y="133.5" fill="#334155" font-size="11.5" font-weight="700" text-anchor="middle">MÔ PHỎNG VÒNG 2</text>
+
+  <!-- 4 Trigger Pills -->
+  <rect x="36" y="146" width="201" height="35" rx="6" fill="#FFFFFF" stroke="#0F4F6E" stroke-width="1.2"/>
+  <text x="136.5" y="168" fill="#0B2236" font-size="13.5" font-weight="700" text-anchor="middle">Chờ 24h ≥ 400tr (mới) [S1]</text>
+
+  <rect x="246" y="146" width="194" height="35" rx="6" fill="#FFFFFF" stroke="#0F4F6E" stroke-width="1.2"/>
+  <text x="343" y="168" fill="#0B2236" font-size="13.5" font-weight="700" text-anchor="middle">TK nhận có cờ (SIMO)</text>
+
+  <rect x="449" y="146" width="203" height="35" rx="6" fill="#FFFFFF" stroke="#0F4F6E" stroke-width="1.2"/>
+  <text x="550.5" y="168" fill="#0B2236" font-size="13.5" font-weight="700" text-anchor="middle">Chia nhỏ lệnh 24h [S17]</text>
+
+  <rect x="661" y="146" width="203" height="35" rx="6" fill="#FFFFFF" stroke="#0F4F6E" stroke-width="1.2"/>
+  <text x="762.5" y="168" fill="#0B2236" font-size="13.5" font-weight="700" text-anchor="middle">Tắt chờ / nâng hạn mức [S1]</text>
+
+  <!-- Arrows Stage 1 -> Stage 2 -->
+  <line x1="158" y1="190" x2="158" y2="215" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <line x1="472" y1="190" x2="472" y2="215" stroke="#0F4F6E" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- STAGE 2: INTERACTION & DOCUMENT OCR -->
+  <!-- Box 2A: Voice + Free dialogue (Round 2) -->
+  <rect x="24" y="218" width="268" height="122" rx="8" fill="#FDF6E4" stroke="#E6A517" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="34" y="227" width="154" height="21" rx="10" fill="#E6A517"/>
+  <text x="111" y="241.5" fill="#0B2236" font-size="11.5" font-weight="700" text-anchor="middle">VÒNG 2 · API VNPT AI</text>
+  <text x="34" y="268" fill="#0B2236" font-size="15.5" font-weight="700">2a. Hội thoại thoại &amp; tự do</text>
+  <text x="34" y="289" fill="#1E293B" font-size="13.5">• SmartVoice: STT / TTS hai chiều</text>
+  <text x="34" y="308" fill="#1E293B" font-size="13.5">• SmartBot: trích 18 mã tín hiệu</text>
+  <text x="34" y="327" fill="#1E293B" font-size="13.5">• Chặn prompt injection (E21)</text>
+
+  <!-- Fallback arrow 2A -> 2B -->
+  <line x1="292" y1="286" x2="328" y2="286" stroke="#0F4F6E" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-teal)"/>
+  <text x="311" y="264" fill="#0F4F6E" font-size="11.5" font-weight="700" text-anchor="middle">Gọi /</text>
+  <text x="311" y="278" fill="#0F4F6E" font-size="11.5" font-weight="700" text-anchor="middle">lỗi AI</text>
+
+  <!-- Box 2B: Silent tap & 5 cards (Runs today) -->
+  <rect x="331" y="218" width="286" height="122" rx="8" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="2"/>
+  <rect x="341" y="227" width="166" height="21" rx="10" fill="#0F4F6E"/>
+  <text x="424" y="241.5" fill="#FFFFFF" font-size="11.5" font-weight="700" text-anchor="middle">CHẠY HÔM NAY · TẦNG 0</text>
+  <text x="341" y="268" fill="#0B2236" font-size="15.5" font-weight="700">2b. Nút chạm &amp; 5 thẻ "Khoan đã!"</text>
+  <text x="341" y="289" fill="#1E293B" font-size="13.5">• Đọc trước câu kẻ gian hay dặn</text>
+  <text x="341" y="308" fill="#1E293B" font-size="13.5">• Đối chiếu tên TK nhận (E1 / E15)</text>
+  <text x="341" y="327" fill="#1E293B" font-size="13.5">• Im lặng khi đang gọi (E5) / lỗi (E20)</text>
+
+  <!-- Arrow 2B -> 2C (optional photo) -->
+  <line x1="617" y1="286" x2="646" y2="286" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="632" y="278" fill="#8C5F00" font-size="11.5" font-weight="700" text-anchor="middle">Ảnh</text>
+
+  <!-- Box 2C: SmartReader OCR (Round 2) -->
+  <rect x="649" y="218" width="227" height="122" rx="8" fill="#FDF6E4" stroke="#E6A517" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="659" y="227" width="124" height="21" rx="10" fill="#E6A517"/>
+  <text x="721" y="241.5" fill="#0B2236" font-size="11.5" font-weight="700" text-anchor="middle">VÒNG 2 · OCR</text>
+  <text x="659" y="268" fill="#0B2236" font-size="15.5" font-weight="700">3. Đọc ảnh giấy tờ</text>
+  <text x="659" y="289" fill="#1E293B" font-size="13.5">• SmartReader OCR giấy tờ</text>
+  <text x="659" y="308" fill="#1E293B" font-size="13.5">• Tìm lệnh bắt / đòi nộp phí</text>
+  <text x="659" y="327" fill="#475569" font-size="13">(không giám định ảnh giả)</text>
+
+  <!-- Arrows Stage 2 -> Stage 3 -->
+  <line x1="158" y1="340" x2="158" y2="365" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <line x1="474" y1="340" x2="474" y2="365" stroke="#0F4F6E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <line x1="762" y1="340" x2="762" y2="365" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+
+  <!-- STAGE 3: DETERMINISTIC RULE ENGINE -->
+  <rect x="24" y="368" width="852" height="68" rx="8" fill="#0B2236"/>
+  <rect x="24" y="368" width="7" height="68" rx="3" fill="#E6A517"/>
+  <rect x="654" y="376" width="210" height="22" rx="11" fill="#0F4F6E" stroke="#67A4BE" stroke-width="1"/>
+  <text x="759" y="391" fill="#FFFFFF" font-size="11.5" font-weight="700" text-anchor="middle">CHẠY HÔM NAY · ĐÃ KIỂM THỬ</text>
+  <text x="44" y="393" fill="#FFFFFF" font-size="16" font-weight="700">4. BỘ LUẬT CỐ ĐỊNH engine/ — AI KHÔNG RA QUYẾT ĐỊNH [S5]</text>
+  <text x="44" y="419" fill="#D6E2EC" font-size="13.5">18 tín hiệu (5 cứng · 8 mạnh · 5 yếu)  ·  Kết quả chỉ tăng (E3)  ·  Không trạng thái "an toàn"  ·  Không chuyển tiền</text>
+
+  <!-- Arrows Stage 3 -> Stage 4 (Outcomes) -->
+  <line x1="154" y1="436" x2="154" y2="466" stroke="#0F4F6E" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <rect x="74" y="440" width="160" height="19" rx="4" fill="#FFFFFF"/>
+  <text x="154" y="454" fill="#0F4F6E" font-size="12.5" font-weight="700" text-anchor="middle">Không tín hiệu mạnh</text>
+
+  <line x1="434" y1="436" x2="434" y2="466" stroke="#C4870A" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <rect x="352" y="440" width="164" height="19" rx="4" fill="#FFFFFF"/>
+  <text x="434" y="454" fill="#8C5F00" font-size="12.5" font-weight="700" text-anchor="middle">1 mạnh hoặc ≥ 3 yếu</text>
+
+  <line x1="730" y1="436" x2="730" y2="466" stroke="#0B2236" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+  <rect x="598" y="440" width="264" height="19" rx="4" fill="#FFFFFF"/>
+  <text x="730" y="454" fill="#0B2236" font-size="12.5" font-weight="700" text-anchor="middle">≥ 1 cứng / ≥ 2 mạnh khác hồi / khẩn</text>
+
+  <!-- STAGE 4: THREE OUTCOMES -->
+  <!-- Outcome 1: keep_waiting -->
+  <rect x="24" y="469" width="260" height="72" rx="8" fill="#F4F7FA" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="34" y="478" width="112" height="22" rx="4" fill="#0F4F6E"/>
+  <text x="90" y="493" fill="#FFFFFF" font-size="12.5" font-weight="700" text-anchor="middle">keep_waiting</text>
+  <text x="34" y="516" fill="#0B2236" font-size="14" font-weight="700">Chờ thường 24 giờ</text>
+  <text x="34" y="533" fill="#475569" font-size="13">Không bao giờ nói "an toàn"</text>
+
+  <!-- Outcome 2: offer_extend -->
+  <rect x="302" y="469" width="264" height="72" rx="8" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8"/>
+  <rect x="312" y="478" width="112" height="22" rx="4" fill="#E6A517"/>
+  <text x="368" y="493" fill="#0B2236" font-size="12.5" font-weight="700" text-anchor="middle">offer_extend</text>
+  <text x="312" y="516" fill="#0B2236" font-size="14" font-weight="700">Đề xuất kéo dài thời gian chờ</text>
+  <text x="312" y="533" fill="#475569" font-size="13">Khách hàng có quyền từ chối</text>
+
+  <!-- Outcome 3: handover -->
+  <rect x="584" y="469" width="292" height="72" rx="8" fill="#FFF8EB" stroke="#0B2236" stroke-width="2"/>
+  <rect x="584" y="469" width="6" height="72" rx="2" fill="#E6A517"/>
+  <rect x="598" y="478" width="90" height="22" rx="4" fill="#0B2236"/>
+  <text x="643" y="493" fill="#FFFFFF" font-size="12.5" font-weight="700" text-anchor="middle">handover</text>
+  <rect x="696" y="478" width="168" height="22" rx="4" fill="#FDE6B0"/>
+  <text x="780" y="493" fill="#0B2236" font-size="12" font-weight="700" text-anchor="middle">Khẩn cấp: ca E6 [S18]</text>
+  <text x="598" y="516" fill="#0B2236" font-size="14" font-weight="700">Trang bằng chứng 1 màn hình</text>
+  <text x="598" y="533" fill="#475569" font-size="13">Tóm tắt, mâu thuẫn, trích dẫn</text>
+
+  <!-- Connectors Stage 4 -> Stage 5 (clean white label pills) -->
+  <path d="M 154 541 L 154 571" fill="none" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <path d="M 380 541 L 380 556 L 220 556 L 220 571" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <rect x="236" y="547" width="124" height="16" rx="4" fill="#FFFFFF"/>
+  <text x="298" y="559" fill="#475569" font-size="11.5" font-weight="700" text-anchor="middle">Nếu khách ra quầy</text>
+
+  <path d="M 624 541 L 624 556 L 448 556 L 448 571" fill="none" stroke="#0F4F6E" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-teal)"/>
+  <rect x="484" y="547" width="104" height="16" rx="4" fill="#FFFFFF"/>
+  <text x="536" y="559" fill="#0F4F6E" font-size="11.5" font-weight="700" text-anchor="middle">Có đồng thuận</text>
+
+  <line x1="730" y1="541" x2="730" y2="571" stroke="#0B2236" stroke-width="2.2" marker-end="url(#arr-navy)"/>
+
+  <!-- STAGE 5: HUMAN ACTION & CONTINUITY -->
+  <!-- Left: Branch / GenAI Robot -->
+  <rect x="24" y="574" width="284" height="58" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="35" y="594" fill="#0B2236" font-size="13.5" font-weight="700">Quầy / GenAI Robot</text>
+  <rect x="178" y="580" width="120" height="19" rx="9" fill="#E2E8F0"/>
+  <text x="238" y="593" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TÙY CHỌN · ½ NGÀY</text>
+  <text x="35" y="616" fill="#475569" font-size="12.5">Nối tiếp cùng mã hồ sơ nếu ra quầy (E9)</text>
+
+  <!-- Middle: Trusted contact -->
+  <rect x="322" y="574" width="248" height="58" rx="8" fill="#F4F7FA" stroke="#0F4F6E" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="333" y="594" fill="#0B2236" font-size="13" font-weight="700">Báo người tin cậy [S20]</text>
+  <rect x="492" y="580" width="70" height="19" rx="9" fill="#E2E8F0"/>
+  <text x="527" y="593" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">MÔ PHỎNG</text>
+  <text x="333" y="616" fill="#475569" font-size="12.5">Người ủy quyền trước, có đồng thuận</text>
+
+  <!-- Right: Human specialist decides (Runs today: evidence UI) -->
+  <rect x="584" y="574" width="292" height="58" rx="8" fill="#EAF3F7" stroke="#0B2236" stroke-width="2"/>
+  <text x="595" y="594" fill="#0B2236" font-size="13.2" font-weight="700">5. Chuyên viên quyết định [S5]</text>
+  <rect x="786" y="580" width="82" height="19" rx="9" fill="#0F4F6E"/>
+  <text x="827" y="593" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">CHẠY HÔM NAY</text>
+  <text x="595" y="616" fill="#1E293B" font-size="12.5">Rà soát bằng chứng &amp; xử lý theo quy trình NH</text>
+</svg>
+</body>
+</html>

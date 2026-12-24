@@ -1,75 +1,74 @@
-# Kịch bản đọc thuyết minh (tiếng Việt) — Second Thought ("Khoan đã!")
+# Kịch bản thu âm thuyết minh (tiếng Việt) — Second Thought ("Khoan đã!")
 
-Mặc định, `node video/make_video.mjs` xuất video hoàn chỉnh có phụ đề tiếng Việt lớn, phụ đề tiếng Anh nhỏ bên dưới và rãnh âm thanh im lặng (AAC).  
-Khi tác giả tự thu giọng, đặt từng tệp theo số thứ tự (`01.m4a`, `02.m4a`, ... — hỗ trợ `.m4a`, `.wav`, `.mp3`) vào một thư mục rồi chạy:
+Tệp này dựng đúng theo từng dòng của [`video/script.md`](script.md) (chỉ gồm các dòng **04 đến 17** để tác giả đọc thuyết minh).  
+Các dòng **01 đến 03** lấy trực tiếp lời thoại từ cảnh phim `01.mp4`–`03.mp4` khi có sẵn (nếu chưa có cảnh phim, video hiện ba thẻ chữ trắng trên nền đen).
 
-```sh
-node video/make_video.mjs --voice-dir <thu-muc-ghi-am>
-```
+## Cách dựng video
 
-Nhãn hiển thị xuyên suốt video: **Bản mô phỏng, dữ liệu hư cấu.**  
-Nhịp đọc gợi ý: bình tĩnh, rõ ràng, mỗi câu ngắn vừa khít thời lượng mục tiêu bên dưới (~14 ký tự/giây).
+- **Mặc định** (không cần thu âm, dùng phụ đề Việt–Anh cùng rãnh âm thanh im lặng AAC):
+  ```sh
+  node video/make_video.mjs
+  ```
+- **Ghép cảnh phim AI** (`--film-dir`, mặc định `video/film`): nếu có đủ `01.mp4` đến `03.mp4`, chúng thay ba thẻ chữ mở đầu và giữ âm thanh gốc, gắn nhãn **"Cảnh dựng bằng AI, nhân vật hư cấu"** cùng phụ đề Việt–Anh. Nếu có `04.mp4`, clip xuất hiện ở dòng 16 ngay trước thẻ kết thúc.
+- **Ghép giọng đọc của tác giả** (`--voice-dir`): đặt từng tệp theo đúng số dòng bên dưới (`04.m4a` đến `17.m4a` — hỗ trợ `.m4a`, `.wav`, `.mp3`). Không dùng giọng hệ thống macOS.
+  ```sh
+  node video/make_video.mjs --film-dir video/film --voice-dir <thu-muc-ghi-am>
+  ```
 
-## CUE 01 | Tệp: 01.m4a | Mục tiêu: ~7.7 giây — Mở đầu: Vụ việc Hà Tĩnh [S13] (Thẻ 1)
-VI: Tháng 11 năm 2026 tại Hà Tĩnh, một khách hàng sinh năm 1962 mang rút 921 triệu đồng do bị giả danh cơ quan.
-EN: In November 2026 in Ha Tinh, a customer born in 1962 tried to withdraw 921M VND after fake-official coaching.
+Nhịp đọc gợi ý: bình tĩnh, rõ ràng, giữ im lặng ít nhất 1 giây sau dòng 04 (**"Khoan đã!"**) và để câu trên thẻ kết thúc (*"Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm."*) đọc trong im lặng.
 
-## CUE 02 | Tệp: 02.m4a | Mục tiêu: ~7.7 giây — Mở đầu: Lời dặn mớm sẵn [S13] (Thẻ 2)
-VI: Kẻ gian dặn bà giữ bí mật và nói rút tiền cho con làm nhà. Giao dịch viên phát hiện và kịp giữ lại số tiền.
-EN: Scammers coached her to keep it secret and say it was for her child's house. Branch staff noticed and saved it.
+## CUE 04 | Tệp: 04.m4a | Mục tiêu: ~2.5 giây (sau 0.5 giây nền đen, giữ im lặng trọn 1 giây sau khi đọc)
+VI: Khoan đã!
+EN: Hold on!
 
-## CUE 03 | Tệp: 03.m4a | Mục tiêu: ~8.4 giây — Câu chuyện: Thời gian chờ 24 giờ
-VI: Trên ứng dụng không có giao dịch viên. Second Thought dùng thời gian chờ 24 giờ cho lệnh trên 400 triệu để đối chiếu.
-EN: In an app there is no teller. Second Thought turns the 24-hour hold for transfers over 400M VND into a live check.
+## CUE 05 | Tệp: 05.m4a | Mục tiêu: ~10.4 giây — Thẻ dẫn chứng [S13]
+VI: Lời dặn ấy có thật. Tháng 11, một khách ở Hà Tĩnh được dặn nói đúng như vậy. Nhân viên ngân hàng báo công an, nên 921 triệu còn nguyên.
+EN: That coaching is real. In November a customer in Hà Tĩnh was told to say exactly this. Bank staff called the police, and VND 921 million was saved.
 
-## CUE 04 | Tệp: 04.m4a | Mục tiêu: ~7.5 giây — Câu chuyện: Bác Hòa (giao dịch thật)
-VI: Cùng một câu: tôi chuyển cho con làm nhà. Bác Hòa khớp tên con nên chờ bình thường, không ai bị quy chụp.
-EN: Same sentence: "for my child's house." Bac Hoa's payee matches his son, so his normal wait continues with no blame.
+## CUE 06 | Tệp: 06.m4a | Mục tiêu: ~8.2 giây — Thẻ dẫn chứng [S24]
+VI: Trước đó chưa đầy hai tuần, một bạn trẻ ở Dĩ An mất hơn 1,98 tỷ, qua nhiều lần chuyển, chỉ trong một ngày.
+EN: Less than two weeks earlier, a young person in Dĩ An lost over VND 1.98 billion through many transfers in a single day.
 
-## CUE 05 | Tệp: 05.m4a | Mục tiêu: ~7.7 giây — Câu chuyện: Bà Lan & thẻ kịch bản
-VI: Còn người nhận của bà Lan là người lạ. Second Thought bật ngay thẻ kịch bản, đọc trước lời dặn của kẻ gian.
-EN: Ba Lan's payee is a stranger. Second Thought immediately shows the script card, reading the scammer's cover story.
+## CUE 07 | Tệp: 07.m4a | Mục tiêu: ~10.0 giây — Thẻ quy định chờ [S1]
+VI: Trước tháng 3 năm 2027, ngân hàng phải có thời gian chờ cho lệnh lớn. Nhưng trong lúc chờ, kẻ gian vẫn đang ở đầu dây bên kia.
+EN: By March 2027 banks must offer a waiting period for large transfers. But during the wait, the scammer is still on the line.
 
-## CUE 06 | Tệp: 06.m4a | Mục tiêu: ~7.8 giây — Câu chuyện: Khoan đã bà ơi
-VI: Khoan đã bà ơi, kẻ gian hay dặn nói cho con làm nhà. Khi bà xác nhận bị dặn giữ kín, tín hiệu tăng trực tiếp.
-EN: "Hold on — scammers often coach victims to say it is for a child's house." Confirming secrecy raises signals live.
+## CUE 08 | Tệp: 08.m4a | Mục tiêu: ~11.0 giây — Hai điện thoại: Bác Hòa & Bà Lan
+VI: Second Thought dùng thời gian chờ đó để hỏi lại. Bác Hòa và bà Lan nói cùng một câu. Bác Hòa gửi đúng tên con trai, nên cứ chờ bình thường.
+EN: Second Thought uses that wait to ask again. Bác Hòa and Bà Lan say the same sentence. His payee is his son, so his wait simply continues.
 
-## CUE 07 | Tệp: 07.m4a | Mục tiêu: ~8.3 giây — Câu chuyện: Lệnh bắt giả mạo & luật cố định
-VI: Bà Lan gửi ảnh lệnh bắt giả mạo đòi chuyển tiền điều tra. Luật cố định chốt chuyển chuyên viên, không để AI tự quyết.
-EN: Ba Lan sends a fake arrest warrant demanding a transfer. Fixed rules decide handover — the AI model never decides.
+## CUE 09 | Tệp: 09.m4a | Mục tiêu: ~8.5 giây — Thẻ kịch bản cho Bà Lan
+VI: Người nhận của bà Lan là một người lạ. Khoan đã bà ơi, có ai dặn bà nói chuyển cho con làm nhà không?
+EN: Bà Lan's payee is a stranger. Hold on: did someone tell you to say it is for your child's house?
 
-## CUE 08 | Tệp: 08.m4a | Mục tiêu: ~8.2 giây — Câu chuyện: Trang bằng chứng Chuyên viên Minh
-VI: Chuyên viên Minh xem trọn một trang bằng chứng: tín hiệu, trích dẫn và thẻ kịch bản. Con người là người quyết định.
-EN: Specialist Minh sees one evidence page: signals, quotes, and the script card. A human makes the final decision.
+## CUE 10 | Tệp: 10.m4a | Mục tiêu: ~7.8 giây — Tờ lệnh bắt giả mạo
+VI: Bà đưa ra tờ lệnh bắt họ gửi. Công an không bắt ai chuyển tiền để chứng minh mình vô tội.
+EN: She shows the arrest warrant they sent. Police never make anyone transfer money to prove innocence.
 
-## CUE 09 | Tệp: 09.m4a | Mục tiêu: ~7.9 giây — Câu chuyện: Robot chi nhánh sáng hôm sau
-VI: Sáng hôm sau tại chi nhánh, robot mô phỏng tiếp nối nguyên hồ sơ tối qua và dẫn bà tới gặp trực tiếp anh Minh.
-EN: Next morning at the branch, the simulated robot continues the same case and guides her directly to Specialist Minh.
+## CUE 11 | Tệp: 11.m4a | Mục tiêu: ~8.5 giây — Trang bằng chứng Chuyên viên Minh
+VI: Chuyên viên Minh nhận đủ bằng chứng trên một trang. Người quyết định là anh, không phải AI.
+EN: Specialist Minh gets all the evidence on one page. He decides, not the AI.
 
-## CUE 10 | Tệp: 10.m4a | Mục tiêu: ~7.9 giây — Thử qua mặt: Bắt đầu ca sạch
-VI: Bây giờ mời giám khảo thử qua mặt bộ luật. Bắt đầu từ lệnh 500 triệu tới người nhận mới, chưa có tín hiệu nào.
-EN: Now let's try to beat the rules. Starting from a 500M VND transfer to a new payee, there are zero signals yet.
+## CUE 12 | Tệp: 12.m4a | Mục tiêu: ~9.6 giây — Thử qua mặt (gõ & bấm trực tiếp)
+VI: Giờ mời bạn thử qua mặt nó. Nói dối. Chối. Tắt thời gian chờ. Chia nhỏ tiền.
+EN: Now try to beat it. Lie. Deny. Switch off the wait. Split the money.
 
-## CUE 11 | Tệp: 11.m4a | Mục tiêu: ~10.2 giây — Thử qua mặt: Gõ lời nói dối giọng miền Nam
-VI: Ta gõ trực tiếp lời nói dối giọng miền Nam: cô chuyển cho con làm nhà, tụi nó biểu đừng nói với gia đình. Kết quả lập tức lên đề nghị chờ thêm.
-EN: Typing a lie live in southern speech: "for my child's house, they told me not to tell family." Result rises to offer extend.
+## CUE 13 | Tệp: 13.m4a | Mục tiêu: ~8.4 giây — Trang bằng chứng dày lên
+VI: Lời chối không xóa được dấu vết. Còn mỗi cách né lại thành thêm một bằng chứng.
+EN: Denying erases nothing. And every way round it becomes one more piece of evidence.
 
-## CUE 12 | Tệp: 12.m4a | Mục tiêu: ~10.1 giây — Thử qua mặt: Tắt thời gian chờ
-VI: Tiếp theo, khách tắt thời gian chờ để né kiểm tra. Hai tín hiệu mạnh từ hai màn khác nhau cộng lại, trang bằng chứng chuyển sang chuyên viên.
-EN: Next, the user switches off the wait. Strong signals from two acts combine, escalating the evidence page to handover.
+## CUE 14 | Tệp: 14.m4a | Mục tiêu: ~10.4 giây — Biểu đồ 5/29 và 21/29 (dữ liệu giả lập)
+VI: Trên bộ tình huống giả lập chưa từng thấy, chỉ hỏi mục đích thì bắt được 5 trong 29 nạn nhân bị dặn lời. Second Thought bắt được 21.
+EN: On simulated cases it had never seen, asking the purpose caught 5 of 29 coached victims. Second Thought caught 21.
 
-## CUE 13 | Tệp: 13.m4a | Mục tiêu: ~10.2 giây — Thử qua mặt: Thêm "nói dzậy" rồi chối sạch
-VI: Gõ thêm câu giọng miền Nam bị dặn nói dzậy, rồi bấm chối sạch. Bằng chứng tiếp tục dày thêm và kết quả chỉ đi lên, không thể xóa bằng lời chối.
-EN: Typing a southern-speech admission, then denying everything: evidence keeps growing and the result never goes down.
+## CUE 15 | Tệp: 15.m4a | Mục tiêu: ~9.5 giây — Hôm nay và vòng hai
+VI: Số còn lại lọt vì máy chưa nghe hiểu hết lời khách. Đó là việc của SmartBot và SmartVoice ở vòng hai.
+EN: The rest slipped through because keywords do not understand everything people say. That is the job of SmartBot and SmartVoice in round two.
 
-## CUE 14 | Tệp: 14.m4a | Mục tiêu: ~8.4 giây — Trường hợp khó: Toàn bộ 28 tình huống khớp
-VI: Ở trang trường hợp khó, cả 28 tình huống từ nạn nhân bị mớm lời đến khách giao dịch thật đều chạy qua bộ luật và khớp.
-EN: On the Edge Cases page, all 28 scenarios — from coached victims to genuine customers — run live through the rules and match.
+## CUE 16 | Tệp: 16.m4a | Mục tiêu: ~6.0 giây — Cảnh kết (F04 hoặc thẻ chữ)
+VI: Bà Lan không thiếu lời cảnh báo. Bà cần một câu hỏi đúng lúc.
+EN: Bà Lan had enough warnings. She needed one question at the right time.
 
-## CUE 15 | Tệp: 15.m4a | Mục tiêu: ~8.2 giây — Trường hợp khó: Giọng vùng miền, không dấu & thuế thật
-VI: Kể cả nhắc thoáng qua chuyện lừa đảo, giọng miền Nam, không dấu hay thuế hải quan thật — không có kết luận an toàn.
-EN: Including scams in passing, southern or unaccented speech, and real customs duty — and it never labels a transfer safe.
-
-## CUE 16 | Tệp: 16.m4a | Mục tiêu: ~7.5 giây — Kết thúc
-VI: Second Thought, Khoan đã! Luật quyết định, AI lắng nghe, con người chịu trách nhiệm.
-EN: Second Thought — "Khoan da!" Rules decide, AI listens, humans take responsibility.
+## CUE 17 | Tệp: 17.m4a | Mục tiêu: ~6.5 giây — Thẻ kết thúc (câu "Luật quyết định. AI lắng nghe. Con người chịu trách nhiệm." hiện im lặng)
+VI: Second Thought. Khoan đã!
+EN: Second Thought. Hold on!

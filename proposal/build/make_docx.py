@@ -1,68 +1,91 @@
 #!/usr/bin/env python3
-"""Convert a proposal Markdown file to a styled A4 Word (.docx) document.
+"""Convert a Second Thought proposal Markdown file to a styled A4 Word (.docx).
 
 Usage:
-    python make_docx.py in.md out.docx
+    python make_docx.py in.md out.docx [options]
+
+Options:
+    --lang {vi,en}           Document language (auto-detected from path/content)
+    --diagrams-dir DIR       Directory with flow.{lang}.png & architecture.{lang}.png
+    --append FILE            Append an appendix Markdown file after a page break (repeatable)
+    --font NAME              Body font: "Arial" (default) or "Times New Roman"
+    --title TEXT             Override cover title
+    --subtitle TEXT          Override cover subtitle
+    --team TEXT              Override cover product/team line
+    --track TEXT             Override cover track line
+    --topic TEXT             Override cover topic line
+    --date TEXT              Override cover date
+    --no-toc                 Omit the Table of Contents
+    --no-verify              Skip reopening and verifying the saved .docx
 
 Supported Markdown elements:
-    - Optional YAML frontmatter (title, subtitle, eyebrow, meta)
-    - Headings (# through ######); leading H1 becomes a styled title block
-    - Paragraphs with bold, italic, bold-italic, inline code, links, autolinks
-    - Bullet lists (-, *, +) and numbered lists (1., 2.), including nesting and
-      multi-line wrapped items; each numbered list restarts cleanly at 1
-    - Pipe tables with alignment, repeated header rows, smart A4 column widths
-    - Standalone images (![alt](path)) scaled proportionally to fit A4
-    - Mermaid fenced blocks replaced by diagram-N.png if present next to in.md
-    - Fenced code blocks, blockquotes, horizontal rules
-    - Explicit page breaks: <!-- pagebreak -->, \\pagebreak, \\newpage,
-      <div style="page-break-after: always;"></div>, or form feed (\\f)
+    - Optional YAML frontmatter (title, subtitle, eyebrow, team, track, topic, date, lang)
+    - Executive cover block (title, Second Thought, track, topic, date)
+    - Table of Contents (native Word TOC field + clickable internal bookmarks)
+    - Headings (# through ######) with keep-with-next and bookmarks
+    - Paragraphs with bold, italic, bold-italic, inline code, clickable links, autolinks
+    - Bullet and numbered lists (nesting, wrapped continuations, clean numbering restarts)
+    - Pipe tables with alignment, repeated header rows, cantSplit, strict A4 width fit
+    - Standalone images scaled proportionally to fit A4 (diagrams at 16 cm wide)
+    - Mermaid blocks #1 and #2 replaced by flow.{lang}.png and architecture.{lang}.png
+      with localized captions (falls back to diagram-N.png or a styled code box)
+    - Source / reference sections automatically rendered in compact small type (8.2 pt)
+    - Optional appendix Markdown files appended after a page break and included in TOC
 """
 from __future__ import annotations
 
-import os
+import argparse
+import datetime
+import math
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from docx import Document
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
-from docx.shared import Inches, Mm, Pt, RGBColor
+from docx.shared import Mm, Pt, RGBColor
 from PIL import Image
 
-# Brand palette (Second Thought)
-HEX_NAVY = "0B2235"
-HEX_TEAL = "0D4F6C"
-HEX_AMBER = "E8A317"
+# Brand palette (matches slides & diagrams: navy 0B2236, teal 0F4F6E, amber E6A517)
+HEX_NAVY = "0B2236"
+HEX_TEAL = "0F4F6E"
+HEX_AMBER = "E6A517"
 HEX_WHITE = "FFFFFF"
 HEX_BODY = "1F2933"
 HEX_MUTED = "4A6073"
+HEX_LIGHT_TEXT = "D6E2EC"
 HEX_TINT = "F4F7FA"
-HEX_TINT_TEAL = "EEF5F8"
+HEX_TINT_TEAL = "EAF3F7"
+HEX_TINT_AMBER = "FDF6E4"
 HEX_CODE_BG = "F1F5F9"
 HEX_BORDER = "CBD5E1"
+HEX_CELL_GRID = "E2E8F0"
 
-RGB_NAVY = RGBColor(0x0B, 0x22, 0x35)
-RGB_TEAL = RGBColor(0x0D, 0x4F, 0x6C)
-RGB_AMBER = RGBColor(0xE8, 0xA3, 0x17)
+RGB_NAVY = RGBColor(0x0B, 0x22, 0x36)
+RGB_TEAL = RGBColor(0x0F, 0x4F, 0x6E)
+RGB_AMBER = RGBColor(0xE6, 0xA5, 0x17)
 RGB_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 RGB_BODY = RGBColor(0x1F, 0x29, 0x33)
 RGB_MUTED = RGBColor(0x4A, 0x60, 0x73)
+RGB_LIGHT_TEXT = RGBColor(0xD6, 0xE2, 0xEC)
 
-FONT_BODY = "Arial"
+DEFAULT_FONT_BODY = "Arial"
 FONT_MONO = "Courier New"
 
-# A4 geometry: 210 mm x 297 mm, 22 mm margins -> 166 mm usable width
+# A4 geometry: 210 mm x 297 mm, 22 mm margins -> 166 mm usable width, 253 mm height
 A4_WIDTH_MM = 210.0
 A4_HEIGHT_MM = 297.0
 MARGIN_MM = 22.0
 USABLE_WIDTH_MM = A4_WIDTH_MM - 2 * MARGIN_MM  # 166.0 mm
+USABLE_HEIGHT_MM = A4_HEIGHT_MM - 2 * MARGIN_MM  # 253.0 mm
 USABLE_WIDTH_TWIPS = int(round(USABLE_WIDTH_MM / 25.4 * 1440))  # 9411 dxa
+DIAGRAM_WIDTH_MM = 160.0  # 16 cm printed width
 MAX_IMAGE_HEIGHT_MM = 175.0
 
 PAGE_BREAK_RE = re.compile(
@@ -84,6 +107,72 @@ ORDERED_RE = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
 QUOTE_RE = re.compile(r"^\s*>\s?(.*)$")
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$")
 
+REFERENCE_HEADING_RE = re.compile(
+    r"^(?:tài\s+liệu\s+tham\s+khảo|nguồn\s+tham\s+khảo|nguồn\s+trích\s+dẫn|"
+    r"danh\s+mục\s+tài\s+liệu|references|sources|bibliography|verified\s+facts)\b",
+    re.IGNORECASE,
+)
+DATE_RE = re.compile(r"\b(\d{2}/\d{2}/\d{4})\b")
+
+LOCALE_STRINGS: Dict[str, Dict[str, str]] = {
+    "vi": {
+        "eyebrow": "VNPT AI HACKATHON 2026  ·  SOVEREIGN INTELLIGENCE, NOW!",
+        "subtitle": "Đề xuất Vòng 1 — VNPT AI Hackathon 2026",
+        "lbl_team": "Sản phẩm & Đội thi",
+        "val_team": 'Second Thought ("Khoan đã!") — Đội 1 thành viên',
+        "lbl_track": "Bảng thi",
+        "val_track": "Bảng 1 — The Dreamer",
+        "lbl_topic": "Chủ đề",
+        "val_topic": "Chủ đề 01 — BFSI (Quản trị rủi ro & Trải nghiệm khách hàng)",
+        "lbl_date": "Ngày lập",
+        "val_date": "25/12/2026",
+        "toc_title": "MỤC LỤC",
+        "toc_note": (
+            "Các mục bên trên có liên kết nội bộ tới từng phần. "
+            "Khi mở bằng Microsoft Word, nhấn chuột phải vào mục lục → Cập nhật trường (Update Field) để đồng bộ số trang thực tế."
+        ),
+        "page_word": "Trang",
+        "caption_flow": (
+            "Hình 1. Luồng nghiệp vụ và quy trình ra quyết định của Second Thought "
+            "(Tầng 0 chạy hiện tại so với API VNPT AI Vòng 2)."
+        ),
+        "caption_arch": (
+            "Hình 2. Kiến trúc 4 tầng độc lập và luồng dữ liệu nội địa của Second Thought "
+            "(Tầng 0 hiện tại so với Tầng 1–3 Vòng 2)."
+        ),
+        "caption_other": "Hình {n}. Sơ đồ minh họa {n}",
+        "appendix_label": "PHỤ LỤC",
+    },
+    "en": {
+        "eyebrow": "VNPT AI HACKATHON 2026  ·  SOVEREIGN INTELLIGENCE, NOW!",
+        "subtitle": "Round 1 Proposal — VNPT AI Hackathon 2026",
+        "lbl_team": "Product & Team",
+        "val_team": 'Second Thought ("Khoan đã!") — Solo Team (1 member)',
+        "lbl_track": "Track",
+        "val_track": "Track 1 — The Dreamer",
+        "lbl_topic": "Topic",
+        "val_topic": "Topic 01 — BFSI (Risk Management & Customer Experience)",
+        "lbl_date": "Date",
+        "val_date": "25/12/2026",
+        "toc_title": "TABLE OF CONTENTS",
+        "toc_note": (
+            "Entries link directly to each section. "
+            "In Microsoft Word, right-click the Table of Contents → Update Field (or press F9) to populate live page numbers."
+        ),
+        "page_word": "Page",
+        "caption_flow": (
+            "Figure 1. Second Thought business and decision flow "
+            "(Layer 0 running today vs. Round 2 VNPT AI APIs)."
+        ),
+        "caption_arch": (
+            "Figure 2. Second Thought four-layer independent architecture and Vietnam-hosted data flow "
+            "(Layer 0 today vs. Round 2 Layers 1–3)."
+        ),
+        "caption_other": "Figure {n}. Diagram {n}",
+        "appendix_label": "APPENDIX",
+    },
+}
+
 
 @dataclass
 class InlineToken:
@@ -98,6 +187,75 @@ class InlineToken:
 class Block:
     kind: str
     data: Any = None
+
+
+@dataclass
+class TocEntry:
+    level: int
+    title: str
+    bookmark: str
+
+
+# ---------------------------------------------------------------------------
+# Language detection & diagram lookup
+# ---------------------------------------------------------------------------
+
+def detect_language(in_path: Path, meta: dict, raw_text: str) -> str:
+    meta_lang = str(meta.get("lang", meta.get("language", ""))).strip().lower()
+    if meta_lang in ("vi", "en"):
+        return meta_lang
+    parts = [p.lower() for p in in_path.parts]
+    stem = in_path.stem.lower()
+    if "en" in parts or stem.endswith(".en") or stem.endswith("_en") or stem.endswith("-en"):
+        return "en"
+    if "vi" in parts or stem.endswith(".vi") or stem.endswith("_vi") or stem.endswith("-vi"):
+        return "vi"
+    # Lightweight content check: Vietnamese diacritics count
+    vi_chars = len(re.findall(r"[ăâđêôơưĂÂĐÊÔƠƯáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]", raw_text[:4000]))
+    return "vi" if vi_chars >= 12 else "en"
+
+
+def find_diagram_png(
+    mermaid_index: int,
+    lang: str,
+    md_dir: Path,
+    diagrams_dir: Optional[Path],
+) -> Optional[Path]:
+    """Locate rendered PNG for the N-th Mermaid block by language."""
+    names: List[str] = []
+    if mermaid_index == 1:
+        names = [f"flow.{lang}.png", "flow.png", "diagram-1.png"]
+    elif mermaid_index == 2:
+        names = [f"architecture.{lang}.png", "architecture.png", "diagram-2.png"]
+    else:
+        names = [f"diagram-{mermaid_index}.{lang}.png", f"diagram-{mermaid_index}.png"]
+
+    search_dirs: List[Path] = []
+    if diagrams_dir is not None:
+        search_dirs.append(diagrams_dir)
+    search_dirs.extend(
+        [
+            md_dir / "diagrams",
+            md_dir.parent / "diagrams",
+            md_dir,
+            Path(__file__).resolve().parent.parent / "diagrams",
+        ]
+    )
+
+    seen = set()
+    for d in search_dirs:
+        try:
+            rd = d.resolve()
+        except Exception:
+            continue
+        if rd in seen or not rd.is_dir():
+            continue
+        seen.add(rd)
+        for name in names:
+            cand = rd / name
+            if cand.is_file():
+                return cand
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -196,13 +354,13 @@ def is_block_start(lines: List[str], idx: int) -> bool:
     return False
 
 
-def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
+def parse_markdown(text: str, mermaid_start: int = 0) -> Tuple[dict, List[Block], int]:
     raw_lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     meta, lines = parse_frontmatter(raw_lines)
     blocks: List[Block] = []
     i = 0
     n = len(lines)
-    mermaid_counter = 0
+    mermaid_counter = mermaid_start
 
     while i < n:
         line = lines[i]
@@ -210,13 +368,11 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
             i += 1
             continue
 
-        # Page break
         if PAGE_BREAK_RE.match(line):
             blocks.append(Block("pagebreak"))
             i += 1
             continue
 
-        # Fenced code / mermaid block
         m_fence = FENCE_RE.match(line)
         if m_fence:
             fence_str = m_fence.group(1)
@@ -227,10 +383,7 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
             i += 1
             while i < n:
                 end_check = lines[i].strip()
-                if (
-                    len(end_check) >= fence_len
-                    and set(end_check) == {fence_char}
-                ):
+                if len(end_check) >= fence_len and set(end_check) == {fence_char}:
                     i += 1
                     break
                 code_lines.append(lines[i])
@@ -249,7 +402,6 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
                 )
             continue
 
-        # Heading
         m_head = HEADING_RE.match(line)
         if m_head:
             blocks.append(
@@ -261,13 +413,11 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
             i += 1
             continue
 
-        # Horizontal rule
         if HR_RE.match(line):
             blocks.append(Block("hr"))
             i += 1
             continue
 
-        # Standalone image
         m_img = IMAGE_LINE_RE.match(line)
         if m_img:
             blocks.append(
@@ -283,7 +433,6 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
             i += 1
             continue
 
-        # Table (with header + separator row)
         if (
             looks_like_pipe_row(line)
             and i + 1 < n
@@ -302,7 +451,6 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
                     rows.append(row[:ncols])
                     i += 1
                     continue
-                # Tolerate a single blank line splitting a table into continuation rows
                 if (
                     not lines[i].strip()
                     and i + 1 < n
@@ -315,21 +463,13 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
                         continue
                 break
             blocks.append(
-                Block(
-                    "table",
-                    {
-                        "header": header,
-                        "aligns": aligns,
-                        "rows": rows,
-                    },
-                )
+                Block("table", {"header": header, "aligns": aligns, "rows": rows})
             )
             continue
 
-        # Headerless pipe table fallback
         if line.strip().startswith("|") and line.strip().endswith("|") and line.count("|") >= 2:
             raw_rows: List[List[str]] = []
-            while i < n and line.strip().startswith("|") and lines[i].strip().startswith("|"):
+            while i < n and lines[i].strip().startswith("|"):
                 raw_rows.append(split_pipe_row(lines[i]))
                 i += 1
             if raw_rows:
@@ -338,16 +478,11 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
                 blocks.append(
                     Block(
                         "table",
-                        {
-                            "header": None,
-                            "aligns": ["left"] * ncols,
-                            "rows": norm_rows,
-                        },
+                        {"header": None, "aligns": ["left"] * ncols, "rows": norm_rows},
                     )
                 )
                 continue
 
-        # Blockquote
         if QUOTE_RE.match(line):
             q_lines: List[str] = []
             while i < n and QUOTE_RE.match(lines[i]):
@@ -356,14 +491,12 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
             blocks.append(Block("blockquote", "\n".join(q_lines)))
             continue
 
-        # Lists (bullet or ordered, supporting nested and wrapped continuation lines)
         if BULLET_RE.match(line) or ORDERED_RE.match(line):
             list_kind = "bullet" if BULLET_RE.match(line) else "ordered"
-            items: List[Tuple[int, str, str]] = []  # (level, kind, text)
+            items: List[Tuple[int, str, str]] = []
             while i < n:
                 cur = lines[i]
                 if not cur.strip():
-                    # Check if list continues right after a single blank line
                     if i + 1 < n and (
                         (list_kind == "bullet" and BULLET_RE.match(lines[i + 1]))
                         or (list_kind == "ordered" and ORDERED_RE.match(lines[i + 1]))
@@ -388,7 +521,6 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
                     items.append((level, "ordered", mo.group(2).strip()))
                     i += 1
                 elif items and (cur.startswith(" ") or cur.startswith("\t")):
-                    # Wrapped continuation line belonging to previous list item
                     lvl, knd, prev_txt = items[-1]
                     items[-1] = (lvl, knd, prev_txt + " " + cur.strip())
                     i += 1
@@ -397,13 +529,11 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
             blocks.append(Block("list", {"kind": list_kind, "items": items}))
             continue
 
-        # Paragraph (join wrapped lines until blank line or next block element)
         para_parts: List[str] = [line.rstrip()]
         i += 1
         while i < n and not is_block_start(lines, i):
             para_parts.append(lines[i].strip())
             i += 1
-        # Join lines with space unless hard line break ("  " or "\")
         joined: List[str] = []
         for idx_p, part in enumerate(para_parts):
             if idx_p == 0:
@@ -418,7 +548,7 @@ def parse_markdown(text: str) -> Tuple[dict, List[Block]]:
                 joined.append(" " + part)
         blocks.append(Block("paragraph", "".join(joined)))
 
-    return meta, blocks
+    return meta, blocks, mermaid_counter
 
 
 # ---------------------------------------------------------------------------
@@ -435,6 +565,7 @@ INLINE_PATTERN = re.compile(
     r"|__(.+?)__"  # 9: bold alt
     r"|\*([^*]+?)\*"  # 10: italic
     r"|(?<!\w)_([^_]+?)_(?!\w)"  # 11: italic alt
+    r"|(?<![(\"'`])(https?://[^\s<>\)\]]+)"  # 12: bare URL
 )
 
 
@@ -453,7 +584,6 @@ def tokenize_inline(text: str, bold: bool = False, italic: bool = False) -> List
         elif m.group(4) is not None:
             label = m.group(4)
             url = m.group(5)
-            # Support bold/italic inside link label
             sub_bold = bold
             sub_italic = italic
             if label.startswith("**") and label.endswith("**") and len(label) > 4:
@@ -484,6 +614,13 @@ def tokenize_inline(text: str, bold: bool = False, italic: bool = False) -> List
             tokens.extend(tokenize_inline(m.group(10), bold=bold, italic=True))
         elif m.group(11) is not None:
             tokens.extend(tokenize_inline(m.group(11), bold=bold, italic=True))
+        elif m.group(12) is not None:
+            raw_url = m.group(12)
+            stripped = raw_url.rstrip(".,;:")
+            trail = raw_url[len(stripped) :]
+            tokens.append(InlineToken("link", text=stripped, url=stripped, bold=bold, italic=italic))
+            if trail:
+                tokens.append(InlineToken("text", text=trail, bold=bold, italic=italic))
         pos = m.end()
     if pos < len(text):
         plain = unescape_md(text[pos:])
@@ -497,7 +634,6 @@ def unescape_md(s: str) -> str:
 
 
 def strip_markdown_visible(text: str) -> str:
-    """Return plain visible text length estimate (strips URLs and formatting)."""
     toks = tokenize_inline(text)
     return "".join(t.text for t in toks)
 
@@ -511,6 +647,11 @@ def set_element_fonts(rPr: OxmlElement, font_name: str) -> None:
     if rFonts is None:
         rFonts = OxmlElement("w:rFonts")
         rPr.insert(0, rFonts)
+    # Remove Word theme font overrides so Word never falls back to Calibri/Cambria
+    for attr in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):
+        key = qn(attr)
+        if key in rFonts.attrib:
+            del rFonts.attrib[key]
     rFonts.set(qn("w:ascii"), font_name)
     rFonts.set(qn("w:hAnsi"), font_name)
     rFonts.set(qn("w:cs"), font_name)
@@ -519,7 +660,7 @@ def set_element_fonts(rPr: OxmlElement, font_name: str) -> None:
 
 def style_run(
     run,
-    font_name: str = FONT_BODY,
+    font_name: str,
     size_pt: Optional[float] = None,
     bold: Optional[bool] = None,
     italic: Optional[bool] = None,
@@ -529,21 +670,33 @@ def style_run(
     run.font.name = font_name
     if size_pt is not None:
         run.font.size = Pt(size_pt)
-    if bold is not None:
-        run.bold = bold
-    if italic is not None:
-        run.italic = italic
+    # Only emit <w:b/> / <w:i/> when True; omitting false flags keeps OOXML clean
+    # and prevents macOS Cocoa/textutil from misreading <w:b w:val="0"/> as bold.
+    if bold is True:
+        run.bold = True
+    if italic is True:
+        run.italic = True
     if color_rgb is not None:
         run.font.color.rgb = color_rgb
     rPr = run._r.get_or_add_rPr()
     set_element_fonts(rPr, font_name)
+    if size_pt is not None:
+        sz_cs = rPr.find(qn("w:szCs"))
+        if sz_cs is None:
+            sz_cs = OxmlElement("w:szCs")
+            rPr.append(sz_cs)
+        sz_cs.set(qn("w:val"), str(int(round(size_pt * 2))))
     if shading_hex:
-        shd = parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{shading_hex}"/>')
+        shd = parse_xml(
+            f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{shading_hex}"/>'
+        )
         rPr.append(shd)
 
 
 def set_paragraph_border(
     paragraph,
+    top_hex: Optional[str] = None,
+    top_sz: int = 4,
     bottom_hex: Optional[str] = None,
     bottom_sz: int = 6,
     left_hex: Optional[str] = None,
@@ -551,8 +704,15 @@ def set_paragraph_border(
     shading_hex: Optional[str] = None,
 ) -> None:
     pPr = paragraph._p.get_or_add_pPr()
-    if bottom_hex or left_hex:
+    if top_hex or bottom_hex or left_hex:
         pBdr = OxmlElement("w:pBdr")
+        if top_hex:
+            t = OxmlElement("w:top")
+            t.set(qn("w:val"), "single")
+            t.set(qn("w:sz"), str(top_sz))
+            t.set(qn("w:space"), "4")
+            t.set(qn("w:color"), top_hex)
+            pBdr.append(t)
         if bottom_hex:
             b = OxmlElement("w:bottom")
             b.set(qn("w:val"), "single")
@@ -569,18 +729,25 @@ def set_paragraph_border(
             pBdr.append(lf)
         pPr.append(pBdr)
     if shading_hex:
-        shd = parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{shading_hex}"/>')
+        shd = parse_xml(
+            f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{shading_hex}"/>'
+        )
         pPr.append(shd)
 
 
 def set_cell_shading(cell, hex_color: str) -> None:
     tcPr = cell._tc.get_or_add_tcPr()
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{hex_color}"/>')
+    shd = parse_xml(
+        f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{hex_color}"/>'
+    )
     tcPr.append(shd)
 
 
-def set_cell_margins(cell, top: int = 80, bottom: int = 80, left: int = 110, right: int = 110) -> None:
+def set_cell_margins(cell, top: int = 75, bottom: int = 75, left: int = 95, right: int = 95) -> None:
     tcPr = cell._tc.get_or_add_tcPr()
+    old = tcPr.find(qn("w:tcMar"))
+    if old is not None:
+        tcPr.remove(old)
     tcMar = OxmlElement("w:tcMar")
     for side, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
         el = OxmlElement(f"w:{side}")
@@ -598,6 +765,9 @@ def set_cell_borders(
     right: Optional[Tuple[str, int]] = None,
 ) -> None:
     tcPr = cell._tc.get_or_add_tcPr()
+    old = tcPr.find(qn("w:tcBorders"))
+    if old is not None:
+        tcPr.remove(old)
     tcBorders = OxmlElement("w:tcBorders")
     for side, spec in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
         el = OxmlElement(f"w:{side}")
@@ -627,7 +797,7 @@ def set_cell_width_twips(cell, width_twips: int) -> None:
 def set_table_fixed_width(table, col_widths_twips: Sequence[int]) -> None:
     total = sum(col_widths_twips)
     tblPr = table._tbl.tblPr
-    for tag in ("w:tblW", "w:tblLayout", "w:tblBorders"):
+    for tag in ("w:tblW", "w:tblLayout", "w:tblBorders", "w:tblInd", "w:tblCellSpacing"):
         old = tblPr.find(qn(tag))
         if old is not None:
             tblPr.remove(old)
@@ -636,11 +806,15 @@ def set_table_fixed_width(table, col_widths_twips: Sequence[int]) -> None:
     tblW.set(qn("w:type"), "dxa")
     tblPr.append(tblW)
 
+    tblInd = OxmlElement("w:tblInd")
+    tblInd.set(qn("w:w"), "0")
+    tblInd.set(qn("w:type"), "dxa")
+    tblPr.append(tblInd)
+
     tblLayout = OxmlElement("w:tblLayout")
     tblLayout.set(qn("w:type"), "fixed")
     tblPr.append(tblLayout)
 
-    # Set clean tblGrid
     old_grid = table._tbl.find(qn("w:tblGrid"))
     if old_grid is not None:
         table._tbl.remove(old_grid)
@@ -656,6 +830,7 @@ def add_hyperlink(
     paragraph,
     text: str,
     url: str,
+    font_name: str,
     size_pt: float = 10.5,
     bold: bool = False,
     italic: bool = False,
@@ -664,10 +839,11 @@ def add_hyperlink(
     r_id = paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True)
     hyperlink = OxmlElement("w:hyperlink")
     hyperlink.set(qn("r:id"), r_id)
+    hyperlink.set(qn("w:history"), "1")
 
     new_run = OxmlElement("w:r")
     rPr = OxmlElement("w:rPr")
-    set_element_fonts(rPr, FONT_BODY)
+    set_element_fonts(rPr, font_name)
 
     c = OxmlElement("w:color")
     c.set(qn("w:val"), color_hex)
@@ -698,18 +874,89 @@ def add_hyperlink(
     paragraph._p.append(hyperlink)
 
 
-def add_field(paragraph, field_name: str, size_pt: float = 8.5, color_rgb: RGBColor = RGB_MUTED) -> None:
+def add_internal_hyperlink(
+    paragraph,
+    text: str,
+    anchor: str,
+    font_name: str,
+    size_pt: float = 9.2,
+    bold: bool = False,
+    color_hex: str = HEX_NAVY,
+    underline: bool = False,
+) -> None:
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("w:anchor"), anchor)
+    hyperlink.set(qn("w:history"), "1")
+
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+    set_element_fonts(rPr, font_name)
+
+    c = OxmlElement("w:color")
+    c.set(qn("w:val"), color_hex)
+    rPr.append(c)
+
+    if underline:
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        rPr.append(u)
+
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), str(int(round(size_pt * 2))))
+    rPr.append(sz)
+    szCs = OxmlElement("w:szCs")
+    szCs.set(qn("w:val"), str(int(round(size_pt * 2))))
+    rPr.append(szCs)
+
+    if bold:
+        rPr.append(OxmlElement("w:b"))
+
+    new_run.append(rPr)
+    t = OxmlElement("w:t")
+    t.set(qn("xml:space"), "preserve")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
+def add_bookmark(paragraph, bookmark_id: int, bookmark_name: str) -> None:
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(bookmark_id))
+    start.set(qn("w:name"), bookmark_name)
+    end = OxmlElement("w:bookmarkEnd")
+    end.set(qn("w:id"), str(bookmark_id))
+    p_el = paragraph._p
+    # Insert start right after pPr (if present) and end at paragraph end
+    pPr = p_el.find(qn("w:pPr"))
+    if pPr is not None:
+        pPr.addnext(start)
+    else:
+        p_el.insert(0, start)
+    p_el.append(end)
+
+
+def add_field(
+    paragraph,
+    field_instr: str,
+    font_name: str,
+    size_pt: float = 8.5,
+    color_rgb: RGBColor = RGB_MUTED,
+    dirty: bool = False,
+) -> None:
     for kind, content in (
         ("begin", None),
-        ("instr", f" {field_name} "),
+        ("instr", f" {field_instr} "),
         ("separate", None),
         ("end", None),
     ):
         run = paragraph.add_run()
-        style_run(run, FONT_BODY, size_pt=size_pt, color_rgb=color_rgb)
+        style_run(run, font_name, size_pt=size_pt, color_rgb=color_rgb)
         if kind in ("begin", "separate", "end"):
             fc = OxmlElement("w:fldChar")
             fc.set(qn("w:fldCharType"), kind)
+            if kind == "begin" and dirty:
+                fc.set(qn("w:dirty"), "true")
             run._r.append(fc)
         else:
             it = OxmlElement("w:instrText")
@@ -718,13 +965,24 @@ def add_field(paragraph, field_name: str, size_pt: float = 8.5, color_rgb: RGBCo
             run._r.append(it)
 
 
+def enable_update_fields_on_open(doc: Document) -> None:
+    """Set w:updateFields=true in word/settings.xml so Word refreshes TOC/page numbers."""
+    settings = doc.settings.element
+    existing = settings.find(qn("w:updateFields"))
+    if existing is not None:
+        existing.set(qn("w:val"), "true")
+    else:
+        uf = OxmlElement("w:updateFields")
+        uf.set(qn("w:val"), "true")
+        settings.append(uf)
+
+
 def make_restarted_num_id(doc: Document) -> Optional[int]:
     """Create a fresh w:num referencing the List Number abstractNum with start=1."""
     try:
         numbering = doc.part.numbering_part.element
     except Exception:
         return None
-    # Locate the abstractNumId used by List Number style
     style = doc.styles["List Number"]
     numPr = style.element.find(f".//{qn('w:numPr')}")
     if numPr is None:
@@ -786,12 +1044,12 @@ def render_inline(
     paragraph,
     text: str,
     md_dir: Path,
-    size_pt: float = 10.5,
+    font_name: str,
+    size_pt: float = 10.2,
     base_color: RGBColor = RGB_BODY,
     link_color_hex: str = HEX_TEAL,
     base_bold: bool = False,
 ) -> int:
-    """Append inline Markdown runs to a paragraph. Returns hyperlink count."""
     link_count = 0
     for tok in tokenize_inline(text, bold=base_bold):
         if tok.kind == "text":
@@ -803,7 +1061,7 @@ def render_inline(
                     run = paragraph.add_run(part)
                     style_run(
                         run,
-                        FONT_BODY,
+                        font_name,
                         size_pt=size_pt,
                         bold=tok.bold,
                         italic=tok.italic,
@@ -814,7 +1072,7 @@ def render_inline(
             style_run(
                 run,
                 FONT_MONO,
-                size_pt=max(size_pt - 1.0, 8.5),
+                size_pt=max(size_pt - 1.0, 7.5),
                 bold=tok.bold,
                 italic=tok.italic,
                 color_rgb=RGB_NAVY,
@@ -825,6 +1083,7 @@ def render_inline(
                 paragraph,
                 tok.text,
                 tok.url,
+                font_name=font_name,
                 size_pt=size_pt,
                 bold=tok.bold,
                 italic=tok.italic,
@@ -838,7 +1097,7 @@ def render_inline(
                 paragraph.add_run().add_picture(str(img_path), width=Mm(w_mm))
             else:
                 run = paragraph.add_run(f"[Image: {tok.text or tok.url}]")
-                style_run(run, FONT_BODY, size_pt=size_pt, italic=True, color_rgb=RGB_MUTED)
+                style_run(run, font_name, size_pt=size_pt, italic=True, color_rgb=RGB_MUTED)
     return link_count
 
 
@@ -849,16 +1108,28 @@ def resolve_path(md_dir: Path, raw_src: str) -> Path:
     return (md_dir / p).resolve()
 
 
-def fit_image_mm(img_path: Path, max_w_mm: float = USABLE_WIDTH_MM, max_h_mm: float = MAX_IMAGE_HEIGHT_MM) -> Tuple[float, float]:
+def fit_image_mm(
+    img_path: Path,
+    max_w_mm: float = USABLE_WIDTH_MM,
+    max_h_mm: float = MAX_IMAGE_HEIGHT_MM,
+    target_w_mm: Optional[float] = None,
+) -> Tuple[float, float]:
     with Image.open(img_path) as im:
         w_px, h_px = im.size
         dpi = im.info.get("dpi", (96, 96))
         dpi_x = float(dpi[0]) if dpi and dpi[0] and dpi[0] >= 36 else 96.0
         dpi_y = float(dpi[1]) if dpi and len(dpi) > 1 and dpi[1] and dpi[1] >= 36 else dpi_x
+    if target_w_mm is not None and w_px > 0 and h_px > 0:
+        w_mm = min(target_w_mm, max_w_mm)
+        h_mm = w_mm * (h_px / w_px)
+        if h_mm > max_h_mm:
+            scale = max_h_mm / h_mm
+            w_mm *= scale
+            h_mm *= scale
+        return w_mm, h_mm
+
     w_mm = w_px / dpi_x * 25.4
     h_mm = h_px / dpi_y * 25.4
-    # Scale up tiny screenshots moderately? No — only scale down to fit cleanly,
-    # except if DPI metadata was abnormally high (>200) and image is wide in px.
     if w_px >= 900 and w_mm < max_w_mm * 0.75:
         scale = (max_w_mm * 0.92) / w_mm
         w_mm *= scale
@@ -878,29 +1149,38 @@ def compute_table_col_widths(
         return [usable_twips]
 
     weights: List[float] = []
+    min_per_col: List[int] = []
+    compact_min = int(round(8.2 / 25.4 * 1440))   # ~465 dxa for index cols (#, STT, TP)
+    normal_min = min(int(round(13.0 / 25.4 * 1440)), usable_twips // ncols)  # ~737 dxa
+
     for c in range(ncols):
         lengths: List[int] = []
-        longest_word = 3
+        longest_word = 2
         for r in all_rows:
             vis = strip_markdown_visible(r[c]) if c < len(r) else ""
             lengths.append(len(vis))
             for tok in vis.split():
                 if len(tok) > longest_word:
-                    longest_word = min(len(tok), 22)
+                    longest_word = min(len(tok), 20)
         lengths.sort()
-        p85 = lengths[int(0.85 * (len(lengths) - 1))] if lengths else 4
-        hdr_len = len(strip_markdown_visible(header[c])) if header and c < len(header) else 4
-        score = max(hdr_len * 0.9, longest_word * 0.85, (max(p85, 2) ** 0.72) * 2.2)
+        max_len = lengths[-1] if lengths else 2
+        p85 = lengths[int(0.85 * (len(lengths) - 1))] if lengths else 3
+        hdr_len = len(strip_markdown_visible(header[c])) if header and c < len(header) else 3
+
+        if max_len <= 4 and hdr_len <= 4:
+            min_per_col.append(min(compact_min, usable_twips // ncols))
+            score = max(hdr_len, max_len, 2) * 0.7
+        else:
+            min_per_col.append(normal_min)
+            score = max(hdr_len * 0.85, longest_word * 0.8, (max(p85, 2) ** 0.70) * 2.15)
         weights.append(score)
 
-    min_twips = min(int(round(14 / 25.4 * 1440)), usable_twips // ncols)  # 14 mm min
     total_w = sum(weights) or 1.0
-    raw = [max(min_twips, int(round(usable_twips * (w / total_w)))) for w in weights]
+    raw = [max(min_per_col[c], int(round(usable_twips * (weights[c] / total_w)))) for c in range(ncols)]
 
-    # Re-normalize strictly to usable_twips
+    # Normalize strictly to usable_twips so no table ever exceeds usable page width
     diff = usable_twips - sum(raw)
     if diff != 0:
-        # Adjust the widest columns first so narrow columns stay intact
         order = sorted(range(ncols), key=lambda idx: raw[idx], reverse=True)
         while diff != 0:
             changed = False
@@ -911,7 +1191,7 @@ def compute_table_col_widths(
                     raw[idx] += 1
                     diff -= 1
                     changed = True
-                elif raw[idx] > min_twips:
+                elif raw[idx] > min_per_col[idx]:
                     raw[idx] -= 1
                     diff += 1
                     changed = True
@@ -921,24 +1201,53 @@ def compute_table_col_widths(
     return raw
 
 
-def configure_styles(doc: Document) -> None:
+def configure_styles(doc: Document, font_name: str) -> None:
+    # Set document-wide default font in styles.xml docDefaults so nothing inherits Calibri
+    styles_el = doc.styles.element
+    doc_defaults = styles_el.find(qn("w:docDefaults"))
+    if doc_defaults is not None:
+        rPrDefault = doc_defaults.find(qn("w:rPrDefault"))
+        if rPrDefault is not None:
+            rPr = rPrDefault.find(qn("w:rPr"))
+            if rPr is None:
+                rPr = OxmlElement("w:rPr")
+                rPrDefault.append(rPr)
+            set_element_fonts(rPr, font_name)
+
     normal = doc.styles["Normal"]
-    normal.font.name = FONT_BODY
-    normal.font.size = Pt(10.5)
+    normal.font.name = font_name
+    normal.font.size = Pt(10.2)
     normal.font.color.rgb = RGB_BODY
-    set_element_fonts(normal.element.get_or_add_rPr(), FONT_BODY)
+    set_element_fonts(normal.element.get_or_add_rPr(), font_name)
     normal.paragraph_format.space_before = Pt(0)
-    normal.paragraph_format.space_after = Pt(6)
+    normal.paragraph_format.space_after = Pt(5.5)
     normal.paragraph_format.line_spacing = 1.18
 
-    for style_name in ("Heading 1", "Heading 2", "Heading 3", "Heading 4", "List Bullet", "List Number"):
+    for style_name in (
+        "Heading 1",
+        "Heading 2",
+        "Heading 3",
+        "Heading 4",
+        "Heading 5",
+        "Heading 6",
+        "List Bullet",
+        "List Number",
+        "Header",
+        "Footer",
+    ):
         if style_name in doc.styles:
             st = doc.styles[style_name]
-            st.font.name = FONT_BODY
-            set_element_fonts(st.element.get_or_add_rPr(), FONT_BODY)
+            st.font.name = font_name
+            set_element_fonts(st.element.get_or_add_rPr(), font_name)
 
 
-def setup_page_and_chrome(doc: Document, doc_title: str) -> None:
+def setup_page_and_chrome(
+    doc: Document,
+    doc_title: str,
+    lang: str,
+    font_name: str,
+) -> None:
+    loc = LOCALE_STRINGS[lang]
     section = doc.sections[0]
     section.page_width = Mm(A4_WIDTH_MM)
     section.page_height = Mm(A4_HEIGHT_MM)
@@ -950,132 +1259,292 @@ def setup_page_and_chrome(doc: Document, doc_title: str) -> None:
     section.footer_distance = Mm(11)
     section.different_first_page_header_footer = True
 
-    short_title = doc_title if len(doc_title) <= 72 else doc_title[:69] + "..."
+    short_title = doc_title if len(doc_title) <= 68 else doc_title[:65] + "..."
 
     # Running header (pages 2+)
     hdr = section.header
     hp = hdr.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    hp.alignment = WD_ALIGN_PARAGRAPH.LEFT
     hp.paragraph_format.space_after = Pt(4)
-    hrun = hp.add_run(short_title)
-    style_run(hrun, FONT_BODY, size_pt=8.5, color_rgb=RGB_MUTED)
+    hp.paragraph_format.tab_stops.add_tab_stop(Mm(USABLE_WIDTH_MM), WD_TAB_ALIGNMENT.RIGHT)
+    hrun_l = hp.add_run(short_title)
+    style_run(hrun_l, font_name, size_pt=8.2, bold=True, color_rgb=RGB_NAVY)
+    hrun_r = hp.add_run(f"\t{loc['subtitle']}")
+    style_run(hrun_r, font_name, size_pt=8.2, color_rgb=RGB_MUTED)
     set_paragraph_border(hp, bottom_hex=HEX_BORDER, bottom_sz=4)
 
-    # Running footer (both first page and pages 2+)
+    # Running footer on both Page 1 and Pages 2+
     for ftr in (section.first_page_footer, section.footer):
         fp = ftr.paragraphs[0]
-        fp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        fp.alignment = WD_ALIGN_PARAGRAPH.LEFT
         fp.paragraph_format.space_before = Pt(4)
         fp.paragraph_format.space_after = Pt(0)
-        # Left brand label + tab stop at right edge? Simpler & universal: single clean line
-        r_left = fp.add_run("Second Thought  ·  ")
-        style_run(r_left, FONT_BODY, size_pt=8.5, color_rgb=RGB_MUTED)
-        add_field(fp, "PAGE", size_pt=8.5, color_rgb=RGB_MUTED)
+        fp.paragraph_format.tab_stops.add_tab_stop(Mm(USABLE_WIDTH_MM), WD_TAB_ALIGNMENT.RIGHT)
+        set_paragraph_border(fp, top_hex=HEX_BORDER, top_sz=4)
+        r_left = fp.add_run('Second Thought ("Khoan đã!")  ·  VNPT AI Hackathon 2026\t')
+        style_run(r_left, font_name, size_pt=8.2, color_rgb=RGB_MUTED)
+        r_pg = fp.add_run(f"{loc['page_word']} ")
+        style_run(r_pg, font_name, size_pt=8.2, color_rgb=RGB_MUTED)
+        add_field(fp, "PAGE", font_name, size_pt=8.2, color_rgb=RGB_NAVY)
         r_sep = fp.add_run(" / ")
-        style_run(r_sep, FONT_BODY, size_pt=8.5, color_rgb=RGB_MUTED)
-        add_field(fp, "NUMPAGES", size_pt=8.5, color_rgb=RGB_MUTED)
+        style_run(r_sep, font_name, size_pt=8.2, color_rgb=RGB_MUTED)
+        add_field(fp, "NUMPAGES", font_name, size_pt=8.2, color_rgb=RGB_NAVY)
 
 
-def render_title_block(
+def render_cover_block(
     doc: Document,
-    title: str,
-    meta: dict,
+    cover_info: Dict[str, str],
     md_dir: Path,
+    lang: str,
+    font_name: str,
 ) -> int:
-    """Render a clean executive title block at the top of page 1."""
-    tbl = doc.add_table(rows=1, cols=1)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_fixed_width(tbl, [USABLE_WIDTH_TWIPS])
-    cell = tbl.cell(0, 0)
-    set_cell_width_twips(cell, USABLE_WIDTH_TWIPS)
-    set_cell_shading(cell, HEX_TINT)
-    set_cell_margins(cell, top=180, bottom=180, left=220, right=220)
+    """Render an executive cover banner + structured metadata block on page 1."""
+    loc = LOCALE_STRINGS[lang]
+    link_count = 0
+
+    # Top Navy Banner Card
+    banner = doc.add_table(rows=1, cols=1)
+    banner.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_fixed_width(banner, [USABLE_WIDTH_TWIPS])
+    bcell = banner.cell(0, 0)
+    set_cell_width_twips(bcell, USABLE_WIDTH_TWIPS)
+    set_cell_shading(bcell, HEX_NAVY)
+    set_cell_margins(bcell, top=220, bottom=220, left=240, right=240)
     set_cell_borders(
-        cell,
-        top=(HEX_NAVY, 24),
-        bottom=(HEX_AMBER, 12),
+        bcell,
+        top=(HEX_NAVY, 8),
+        bottom=(HEX_AMBER, 24),
         left=None,
         right=None,
     )
 
-    link_count = 0
-    eyebrow = meta.get("eyebrow", "SECOND THOUGHT  ·  VNPT AI HACKATHON 2026")
-    p0 = cell.paragraphs[0]
-    p0.paragraph_format.space_before = Pt(0)
-    p0.paragraph_format.space_after = Pt(4)
-    r_eye = p0.add_run(eyebrow)
-    style_run(r_eye, FONT_BODY, size_pt=8.5, bold=True, color_rgb=RGB_TEAL)
+    p_eye = bcell.paragraphs[0]
+    p_eye.paragraph_format.space_before = Pt(0)
+    p_eye.paragraph_format.space_after = Pt(6)
+    r_eye = p_eye.add_run(cover_info["eyebrow"])
+    style_run(r_eye, font_name, size_pt=8.8, bold=True, color_rgb=RGB_AMBER)
 
-    p1 = cell.add_paragraph()
-    p1.paragraph_format.space_before = Pt(0)
-    p1.paragraph_format.space_after = Pt(4 if meta.get("subtitle") or meta.get("meta") else 0)
-    p1.paragraph_format.line_spacing = 1.15
+    p_title = bcell.add_paragraph()
+    p_title.paragraph_format.space_before = Pt(0)
+    p_title.paragraph_format.space_after = Pt(6)
+    p_title.paragraph_format.line_spacing = 1.12
     link_count += render_inline(
-        p1, title, md_dir, size_pt=19.0, base_color=RGB_NAVY, base_bold=True
+        p_title,
+        cover_info["title"],
+        md_dir,
+        font_name=font_name,
+        size_pt=21.0,
+        base_color=RGB_WHITE,
+        link_color_hex=HEX_WHITE,
+        base_bold=True,
     )
 
-    if meta.get("subtitle"):
-        ps = cell.add_paragraph()
-        ps.paragraph_format.space_before = Pt(2)
-        ps.paragraph_format.space_after = Pt(2 if meta.get("meta") else 0)
-        link_count += render_inline(
-            ps, meta["subtitle"], md_dir, size_pt=11.0, base_color=RGB_TEAL
+    p_sub = bcell.add_paragraph()
+    p_sub.paragraph_format.space_before = Pt(0)
+    p_sub.paragraph_format.space_after = Pt(0)
+    link_count += render_inline(
+        p_sub,
+        cover_info["subtitle"],
+        md_dir,
+        font_name=font_name,
+        size_pt=11.0,
+        base_color=RGB_LIGHT_TEXT,
+        link_color_hex=HEX_WHITE,
+    )
+
+    # Structured 4-row metadata table (Second Thought, Track, Topic, Date)
+    meta_rows = [
+        (loc["lbl_team"], cover_info["team"]),
+        (loc["lbl_track"], cover_info["track"]),
+        (loc["lbl_topic"], cover_info["topic"]),
+        (loc["lbl_date"], cover_info["date"]),
+    ]
+    col1 = int(round(USABLE_WIDTH_TWIPS * 0.27))
+    col2 = USABLE_WIDTH_TWIPS - col1
+    mtbl = doc.add_table(rows=len(meta_rows), cols=2)
+    mtbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_fixed_width(mtbl, [col1, col2])
+
+    for r_idx, (lbl, val) in enumerate(meta_rows):
+        row = mtbl.rows[r_idx]
+        trPr = row._tr.get_or_add_trPr()
+        trPr.append(OxmlElement("w:cantSplit"))
+        c0, c1 = row.cells[0], row.cells[1]
+        set_cell_width_twips(c0, col1)
+        set_cell_width_twips(c1, col2)
+        bg = HEX_TINT if r_idx % 2 == 0 else HEX_WHITE
+        set_cell_shading(c0, HEX_TINT_TEAL)
+        set_cell_shading(c1, bg)
+        set_cell_margins(c0, top=70, bottom=70, left=140, right=100)
+        set_cell_margins(c1, top=70, bottom=70, left=140, right=140)
+        b_bottom = (HEX_NAVY, 8) if r_idx == len(meta_rows) - 1 else (HEX_BORDER, 4)
+        set_cell_borders(c0, top=None, bottom=b_bottom, left=(HEX_TEAL, 12), right=(HEX_BORDER, 4))
+        set_cell_borders(c1, top=None, bottom=b_bottom, left=None, right=(HEX_BORDER, 4))
+
+        p0 = c0.paragraphs[0]
+        p0.paragraph_format.space_before = Pt(0)
+        p0.paragraph_format.space_after = Pt(0)
+        r0 = p0.add_run(lbl)
+        style_run(r0, font_name, size_pt=9.2, bold=True, color_rgb=RGB_TEAL)
+
+        p1 = c1.paragraphs[0]
+        p1.paragraph_format.space_before = Pt(0)
+        p1.paragraph_format.space_after = Pt(0)
+        r1 = p1.add_run(val)
+        style_run(r1, font_name, size_pt=9.4, bold=(r_idx == 0), color_rgb=RGB_NAVY)
+
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_before = Pt(0)
+    sp.paragraph_format.space_after = Pt(8)
+    return link_count
+
+
+def render_toc_block(
+    doc: Document,
+    toc_entries: List[TocEntry],
+    lang: str,
+    font_name: str,
+) -> None:
+    """Render a native Word TOC field populated with clickable internal bookmark entries.
+
+    Word treats the entire block between fldChar begin..end as one updatable TOC field
+    (and w:updateFields=true refreshes live page numbers on open), while non-Word tools
+    such as macOS textutil render the pre-populated clickable heading outline cleanly.
+    """
+    loc = LOCALE_STRINGS[lang]
+
+    # TOC Section Heading (Normal style so Word's TOC scan never lists itself)
+    p_hdr = doc.add_paragraph()
+    p_hdr.paragraph_format.space_before = Pt(4)
+    p_hdr.paragraph_format.space_after = Pt(6)
+    p_hdr.paragraph_format.keep_with_next = True
+    set_paragraph_border(p_hdr, bottom_hex=HEX_AMBER, bottom_sz=10)
+    rh = p_hdr.add_run(loc["toc_title"])
+    style_run(rh, font_name, size_pt=11.5, bold=True, color_rgb=RGB_NAVY)
+
+    if not toc_entries:
+        p_empty = doc.add_paragraph()
+        add_field(p_empty, 'TOC \\o "1-3" \\h \\z \\u', font_name, size_pt=9.5, color_rgb=RGB_NAVY, dirty=True)
+        return
+
+    # Open Word TOC field (begin + instr + separate) on the first TOC entry paragraph,
+    # populate clickable internal links across entries, and close (end) on the final entry.
+    for idx, entry in enumerate(toc_entries):
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(1.5 if entry.level <= 2 else 0.5)
+        p.paragraph_format.space_after = Pt(2.0 if entry.level <= 2 else 1.2)
+        p.paragraph_format.line_spacing = 1.08
+
+        if entry.level == 1:
+            p.paragraph_format.left_indent = Mm(0)
+            size_pt = 9.4
+            is_bold = True
+            color_hex = HEX_NAVY
+        elif entry.level == 2:
+            p.paragraph_format.left_indent = Mm(2)
+            size_pt = 9.2
+            is_bold = True
+            color_hex = HEX_NAVY
+        else:
+            p.paragraph_format.left_indent = Mm(8)
+            size_pt = 8.7
+            is_bold = False
+            color_hex = HEX_TEAL
+
+        if idx == 0:
+            for kind, instr in (("begin", None), ("instr", ' TOC \\o "1-3" \\h \\z \\u '), ("separate", None)):
+                r_fld = p.add_run()
+                style_run(r_fld, font_name, size_pt=size_pt, color_rgb=RGB_NAVY)
+                if kind in ("begin", "separate"):
+                    fc = OxmlElement("w:fldChar")
+                    fc.set(qn("w:fldCharType"), kind)
+                    if kind == "begin":
+                        fc.set(qn("w:dirty"), "true")
+                    r_fld._r.append(fc)
+                else:
+                    it = OxmlElement("w:instrText")
+                    it.set(qn("xml:space"), "preserve")
+                    it.text = instr
+                    r_fld._r.append(it)
+
+        prefix = "▪  " if entry.level <= 2 else "–  "
+        r_pre = p.add_run(prefix)
+        style_run(
+            r_pre,
+            font_name,
+            size_pt=size_pt,
+            color_rgb=RGB_AMBER if entry.level <= 2 else RGB_MUTED,
+        )
+        add_internal_hyperlink(
+            p,
+            entry.title,
+            anchor=entry.bookmark,
+            font_name=font_name,
+            size_pt=size_pt,
+            bold=is_bold,
+            color_hex=color_hex,
+            underline=False,
         )
 
-    if meta.get("meta"):
-        pm = cell.add_paragraph()
-        pm.paragraph_format.space_before = Pt(2)
-        pm.paragraph_format.space_after = Pt(0)
-        r_m = pm.add_run(meta["meta"])
-        style_run(r_m, FONT_BODY, size_pt=9.0, color_rgb=RGB_MUTED)
+        if idx == len(toc_entries) - 1:
+            r_end = p.add_run()
+            style_run(r_end, font_name, size_pt=size_pt, color_rgb=RGB_NAVY)
+            fc_end = OxmlElement("w:fldChar")
+            fc_end.set(qn("w:fldCharType"), "end")
+            r_end._r.append(fc_end)
 
-    # Small spacer paragraph after title block
-    spacer = doc.add_paragraph()
-    spacer.paragraph_format.space_before = Pt(0)
-    spacer.paragraph_format.space_after = Pt(6)
-    return link_count
+    p_note = doc.add_paragraph()
+    p_note.paragraph_format.space_before = Pt(5)
+    p_note.paragraph_format.space_after = Pt(0)
+    r_note = p_note.add_run(loc["toc_note"])
+    style_run(r_note, font_name, size_pt=7.8, italic=True, color_rgb=RGB_MUTED)
 
 
 def render_image_block(
     doc: Document,
     img_path: Path,
+    font_name: str,
     caption: str = "",
-) -> bool:
+    target_w_mm: Optional[float] = None,
+) -> Tuple[bool, float]:
     if not img_path.exists():
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(4)
         p.paragraph_format.space_after = Pt(6)
         set_paragraph_border(p, left_hex=HEX_AMBER, left_sz=18, shading_hex=HEX_TINT)
         r = p.add_run(f"[Missing image: {img_path.name}]")
-        style_run(r, FONT_BODY, size_pt=9.5, italic=True, color_rgb=RGB_MUTED)
-        return False
+        style_run(r, font_name, size_pt=9.2, italic=True, color_rgb=RGB_MUTED)
+        return False, 10.0
 
-    w_mm, _ = fit_image_mm(img_path)
+    w_mm, h_mm = fit_image_mm(img_path, max_w_mm=USABLE_WIDTH_MM, target_w_mm=target_w_mm)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
-    p.paragraph_format.space_after = Pt(2 if caption else 8)
+    p.paragraph_format.space_after = Pt(3 if caption else 8)
     p.paragraph_format.keep_with_next = bool(caption)
-    p.add_run().add_picture(str(img_path), width=Mm(w_mm))
+    pic_run = p.add_run()
+    style_run(pic_run, font_name, size_pt=9.0)
+    pic_run.add_picture(str(img_path), width=Mm(w_mm))
 
     if caption:
         pc = doc.add_paragraph()
         pc.alignment = WD_ALIGN_PARAGRAPH.CENTER
         pc.paragraph_format.space_before = Pt(0)
-        pc.paragraph_format.space_after = Pt(8)
+        pc.paragraph_format.space_after = Pt(9)
+        pc.paragraph_format.line_spacing = 1.12
         rc = pc.add_run(caption)
-        style_run(rc, FONT_BODY, size_pt=9.0, italic=True, color_rgb=RGB_MUTED)
-    return True
+        style_run(rc, font_name, size_pt=8.8, italic=True, color_rgb=RGB_MUTED)
+    return True, h_mm + (12.0 if caption else 6.0)
 
 
-def render_code_box(doc: Document, code: str, label: str = "") -> None:
+def render_code_box(doc: Document, code: str, font_name: str, label: str = "") -> None:
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_fixed_width(tbl, [USABLE_WIDTH_TWIPS])
     cell = tbl.cell(0, 0)
     set_cell_width_twips(cell, USABLE_WIDTH_TWIPS)
     set_cell_shading(cell, HEX_CODE_BG)
-    set_cell_margins(cell, top=100, bottom=100, left=140, right=140)
+    set_cell_margins(cell, top=90, bottom=90, left=130, right=130)
     set_cell_borders(
         cell,
         top=(HEX_BORDER, 4),
@@ -1089,7 +1558,7 @@ def render_code_box(doc: Document, code: str, label: str = "") -> None:
         p_lbl.paragraph_format.space_before = Pt(0)
         p_lbl.paragraph_format.space_after = Pt(4)
         rl = p_lbl.add_run(label)
-        style_run(rl, FONT_BODY, size_pt=8.5, bold=True, color_rgb=RGB_TEAL)
+        style_run(rl, font_name, size_pt=8.5, bold=True, color_rgb=RGB_TEAL)
         first_para = False
 
     p = cell.paragraphs[0] if first_para else cell.add_paragraph()
@@ -1100,11 +1569,11 @@ def render_code_box(doc: Document, code: str, label: str = "") -> None:
         if idx > 0:
             p.add_run().add_break()
         r = p.add_run(line)
-        style_run(r, FONT_MONO, size_pt=8.5, color_rgb=RGB_NAVY)
+        style_run(r, FONT_MONO, size_pt=8.2, color_rgb=RGB_NAVY)
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
-    sp.paragraph_format.space_after = Pt(6)
+    sp.paragraph_format.space_after = Pt(5)
 
 
 def render_table(
@@ -1113,12 +1582,23 @@ def render_table(
     aligns: List[str],
     rows: List[List[str]],
     md_dir: Path,
-) -> int:
+    font_name: str,
+    small_type: bool = False,
+) -> Tuple[int, float]:
     all_rows = ([header] if header else []) + rows
     if not all_rows:
-        return 0
+        return 0, 0.0
     ncols = max(len(r) for r in all_rows)
     col_widths = compute_table_col_widths(header, rows)
+
+    if small_type:
+        hdr_pt, body_pt, pad_lr, pad_tb = 8.0, 7.8, 65, 55
+    elif ncols >= 7:
+        hdr_pt, body_pt, pad_lr, pad_tb = 7.9, 7.7, 52, 60
+    elif ncols >= 5:
+        hdr_pt, body_pt, pad_lr, pad_tb = 8.5, 8.3, 70, 65
+    else:
+        hdr_pt, body_pt, pad_lr, pad_tb = 9.2, 9.0, 95, 72
 
     tbl = doc.add_table(rows=len(all_rows), cols=ncols)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -1131,6 +1611,9 @@ def render_table(
     }
 
     link_count = 0
+    est_height_mm = 6.0
+    use_vgrid = ncols >= 6
+
     for r_idx, row_data in enumerate(all_rows):
         is_header = header is not None and r_idx == 0
         row_obj = tbl.rows[r_idx]
@@ -1140,17 +1623,22 @@ def render_table(
             trPr.append(OxmlElement("w:tblHeader"))
 
         bg_hex = HEX_NAVY if is_header else (HEX_TINT if (r_idx % 2 == 0) else HEX_WHITE)
+        max_lines_in_row = 1
+        cur_pt = hdr_pt if is_header else body_pt
+
         for c_idx in range(ncols):
             cell = row_obj.cells[c_idx]
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             set_cell_width_twips(cell, col_widths[c_idx])
             set_cell_shading(cell, bg_hex)
-            set_cell_margins(cell, top=80, bottom=80, left=100, right=100)
+            set_cell_margins(cell, top=pad_tb, bottom=pad_tb, left=pad_lr, right=pad_lr)
+
+            v_border = (HEX_CELL_GRID, 2) if (use_vgrid and not is_header and c_idx < ncols - 1) else None
             if is_header:
                 set_cell_borders(
                     cell,
                     top=(HEX_NAVY, 8),
-                    bottom=(HEX_AMBER, 12),
+                    bottom=(HEX_AMBER, 14),
                     left=None,
                     right=None,
                 )
@@ -1160,7 +1648,7 @@ def render_table(
                     top=None,
                     bottom=(HEX_BORDER, 4),
                     left=None,
-                    right=None,
+                    right=v_border,
                 )
 
             p = cell.paragraphs[0]
@@ -1170,15 +1658,21 @@ def render_table(
             )
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = 1.12
+            p.paragraph_format.line_spacing = 1.10
 
             cell_text = row_data[c_idx] if c_idx < len(row_data) else ""
+            vis_len = len(strip_markdown_visible(cell_text))
+            col_mm = max((col_widths[c_idx] - 2 * pad_lr) / 1440.0 * 25.4, 5.0)
+            chars_per_line = max(col_mm / (cur_pt * 0.195), 4.0)
+            max_lines_in_row = max(max_lines_in_row, math.ceil(max(vis_len, 1) / chars_per_line))
+
             if is_header:
                 link_count += render_inline(
                     p,
                     cell_text,
                     md_dir,
-                    size_pt=9.5,
+                    font_name=font_name,
+                    size_pt=hdr_pt,
                     base_color=RGB_WHITE,
                     link_color_hex=HEX_WHITE,
                     base_bold=True,
@@ -1188,25 +1682,285 @@ def render_table(
                     p,
                     cell_text,
                     md_dir,
-                    size_pt=9.2,
+                    font_name=font_name,
+                    size_pt=body_pt,
                     base_color=RGB_BODY,
                     link_color_hex=HEX_TEAL,
                     base_bold=False,
                 )
 
+        row_line_mm = cur_pt * 0.3528 * 1.15
+        est_height_mm += max_lines_in_row * row_line_mm + (2 * pad_tb / 1440.0 * 25.4)
+
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
-    sp.paragraph_format.space_after = Pt(6)
-    return link_count
+    sp.paragraph_format.space_after = Pt(5)
+    return link_count, est_height_mm
 
 
-def convert_markdown_to_docx(in_path: Path, out_path: Path) -> dict:
+# ---------------------------------------------------------------------------
+# Document assembly & heading/TOC extraction
+# ---------------------------------------------------------------------------
+
+def looks_like_cover_meta_banner(blk: Block) -> bool:
+    """Detect a short single-line pipe-separated metadata banner right below H1."""
+    if blk.kind != "paragraph":
+        return False
+    vis = strip_markdown_visible(blk.data).strip()
+    if len(vis) > 280 or "\n" in vis:
+        return False
+    if vis.count("|") < 2:
+        return False
+    low = vis.lower()
+    keywords = ("vnpt", "hackathon", "bảng 1", "track 1", "bfsi", "second thought", "25/12/2026")
+    return sum(1 for kw in keywords if kw in low) >= 2
+
+
+def render_blocks_stream(
+    doc: Document,
+    blocks: List[Block],
+    md_dir: Path,
+    lang: str,
+    font_name: str,
+    diagrams_dir: Optional[Path],
+    bookmark_map: Dict[Tuple[int, int], Tuple[int, str]],
+    stream_id: int,
+    stats: dict,
+    est_pages_cursor: List[float],
+) -> None:
+    """Render a list of parsed Markdown blocks into the Word document."""
+    loc = LOCALE_STRINGS[lang]
+    in_references = False
+
+    def add_height(mm: float) -> None:
+        if est_pages_cursor[0] + mm > USABLE_HEIGHT_MM:
+            est_pages_cursor[1] += 1
+            est_pages_cursor[0] = mm
+        else:
+            est_pages_cursor[0] += mm
+
+    for b_idx, blk in enumerate(blocks):
+        if blk.kind == "heading":
+            lvl = blk.data["level"]
+            txt = blk.data["text"]
+            vis_txt = strip_markdown_visible(txt).strip()
+
+            if lvl <= 2:
+                in_references = bool(REFERENCE_HEADING_RE.match(vis_txt))
+
+            p = doc.add_paragraph()
+            p.paragraph_format.keep_with_next = True
+            if lvl == 1:
+                p.style = doc.styles["Heading 1"]
+                p.paragraph_format.space_before = Pt(12)
+                p.paragraph_format.space_after = Pt(6)
+                set_paragraph_border(p, bottom_hex=HEX_NAVY, bottom_sz=10)
+                stats["hyperlinks"] += render_inline(
+                    p, txt, md_dir, font_name=font_name, size_pt=15.0, base_color=RGB_NAVY, base_bold=True
+                )
+                add_height(13.0)
+            elif lvl == 2:
+                p.style = doc.styles["Heading 2"]
+                p.paragraph_format.space_before = Pt(13)
+                p.paragraph_format.space_after = Pt(4.5)
+                set_paragraph_border(p, bottom_hex=HEX_BORDER, bottom_sz=6)
+                stats["hyperlinks"] += render_inline(
+                    p, txt, md_dir, font_name=font_name, size_pt=13.0, base_color=RGB_NAVY, base_bold=True
+                )
+                add_height(11.5)
+            elif lvl == 3:
+                p.style = doc.styles["Heading 3"]
+                p.paragraph_format.space_before = Pt(9.5)
+                p.paragraph_format.space_after = Pt(3)
+                stats["hyperlinks"] += render_inline(
+                    p, txt, md_dir, font_name=font_name, size_pt=11.0, base_color=RGB_TEAL, base_bold=True
+                )
+                add_height(8.5)
+            else:
+                p.style = doc.styles["Heading 4"]
+                p.paragraph_format.space_before = Pt(7.5)
+                p.paragraph_format.space_after = Pt(2)
+                stats["hyperlinks"] += render_inline(
+                    p, txt, md_dir, font_name=font_name, size_pt=10.2, base_color=RGB_NAVY, base_bold=True
+                )
+                add_height(7.0)
+
+            bm = bookmark_map.get((stream_id, b_idx))
+            if bm is not None:
+                add_bookmark(p, bm[0], bm[1])
+
+        elif blk.kind == "paragraph":
+            p = doc.add_paragraph()
+            if in_references:
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(2.0)
+                p.paragraph_format.line_spacing = 1.10
+                p.paragraph_format.left_indent = Mm(5)
+                p.paragraph_format.first_line_indent = Mm(-5)
+                stats["hyperlinks"] += render_inline(
+                    p, blk.data, md_dir, font_name=font_name, size_pt=8.2, base_color=RGB_MUTED
+                )
+                stats["reference_items"] += 1
+                lines_est = max(1, math.ceil(len(strip_markdown_visible(blk.data)) / 108.0))
+                add_height(lines_est * 3.4 + 0.8)
+            else:
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(5.5)
+                p.paragraph_format.line_spacing = 1.18
+                stats["hyperlinks"] += render_inline(
+                    p, blk.data, md_dir, font_name=font_name, size_pt=10.2
+                )
+                lines_est = max(1, math.ceil(len(strip_markdown_visible(blk.data)) / 88.0))
+                add_height(lines_est * 4.3 + 2.0)
+
+        elif blk.kind == "list":
+            items = blk.data["items"]
+            list_kind = blk.data["kind"]
+            restarted_num_id: Optional[int] = None
+            if list_kind == "ordered" and not in_references:
+                restarted_num_id = make_restarted_num_id(doc)
+
+            for idx_item, (lvl, item_kind, item_txt) in enumerate(items):
+                if in_references:
+                    # Compact bibliography formatting in small type (8.2 pt)
+                    p = doc.add_paragraph()
+                    p.paragraph_format.left_indent = Mm(6.0)
+                    p.paragraph_format.first_line_indent = Mm(-6.0)
+                    p.paragraph_format.space_before = Pt(0)
+                    p.paragraph_format.space_after = Pt(1.8 if idx_item < len(items) - 1 else 4.0)
+                    p.paragraph_format.line_spacing = 1.10
+                    stats["hyperlinks"] += render_inline(
+                        p, item_txt, md_dir, font_name=font_name, size_pt=8.2, base_color=RGB_BODY
+                    )
+                    stats["reference_items"] += 1
+                    lines_est = max(1, math.ceil(len(strip_markdown_visible(item_txt)) / 108.0))
+                    add_height(lines_est * 3.3 + 0.7)
+                else:
+                    style_name = "List Bullet" if item_kind == "bullet" else "List Number"
+                    p = doc.add_paragraph(style=style_name)
+                    if item_kind == "ordered" and restarted_num_id is not None:
+                        apply_num_pr(p, restarted_num_id, level=lvl)
+                    elif lvl > 0:
+                        p.paragraph_format.left_indent = Mm(6.5 * (lvl + 1))
+                    p.paragraph_format.space_before = Pt(0)
+                    p.paragraph_format.space_after = Pt(2.8 if idx_item < len(items) - 1 else 5.5)
+                    p.paragraph_format.line_spacing = 1.15
+                    stats["hyperlinks"] += render_inline(
+                        p, item_txt, md_dir, font_name=font_name, size_pt=10.2
+                    )
+                    lines_est = max(1, math.ceil(len(strip_markdown_visible(item_txt)) / 82.0))
+                    add_height(lines_est * 4.2 + 1.2)
+
+        elif blk.kind == "table":
+            stats["tables"] += 1
+            lc, h_mm = render_table(
+                doc,
+                blk.data["header"],
+                blk.data["aligns"],
+                blk.data["rows"],
+                md_dir,
+                font_name=font_name,
+                small_type=in_references,
+            )
+            stats["hyperlinks"] += lc
+            add_height(h_mm + 2.5)
+
+        elif blk.kind == "image":
+            img_path = resolve_path(md_dir, blk.data["src"])
+            caption = blk.data["title"] or blk.data["alt"]
+            ok, h_mm = render_image_block(doc, img_path, font_name=font_name, caption=caption)
+            if ok:
+                stats["images"] += 1
+            add_height(h_mm)
+
+        elif blk.kind == "mermaid":
+            idx_m = blk.data["index"]
+            code = blk.data["code"]
+            png_path = find_diagram_png(idx_m, lang, md_dir, diagrams_dir)
+            m_cap = re.search(r"^\s*%%\s*title\s*:\s*(.+)$", code, re.IGNORECASE | re.MULTILINE)
+            if m_cap:
+                caption = m_cap.group(1).strip()
+            elif idx_m == 1:
+                caption = loc["caption_flow"]
+            elif idx_m == 2:
+                caption = loc["caption_arch"]
+            else:
+                caption = loc["caption_other"].format(n=idx_m)
+
+            if png_path is not None and png_path.exists():
+                ok, h_mm = render_image_block(
+                    doc,
+                    png_path,
+                    font_name=font_name,
+                    caption=caption,
+                    target_w_mm=DIAGRAM_WIDTH_MM,
+                )
+                if ok:
+                    stats["mermaid_pngs"] += 1
+                    stats["mermaid_files"].append(png_path.name)
+                add_height(h_mm)
+            else:
+                render_code_box(
+                    doc,
+                    code,
+                    font_name=font_name,
+                    label=f"Mermaid diagram {idx_m} (PNG not found for lang={lang})",
+                )
+                stats["mermaid_fallbacks"] += 1
+                add_height(55.0)
+
+        elif blk.kind == "code":
+            lbl = blk.data["lang"].upper() if blk.data["lang"] else "CODE"
+            render_code_box(doc, blk.data["code"], font_name=font_name, label=lbl)
+            add_height(max(18.0, len(blk.data["code"].splitlines()) * 3.8 + 10.0))
+
+        elif blk.kind == "blockquote":
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Mm(6)
+            p.paragraph_format.right_indent = Mm(4)
+            p.paragraph_format.space_before = Pt(3.5)
+            p.paragraph_format.space_after = Pt(5.5)
+            p.paragraph_format.line_spacing = 1.15
+            set_paragraph_border(p, left_hex=HEX_TEAL, left_sz=18, shading_hex=HEX_TINT_TEAL)
+            stats["hyperlinks"] += render_inline(
+                p, blk.data, md_dir, font_name=font_name, size_pt=9.8, base_color=RGB_NAVY
+            )
+            lines_est = max(1, math.ceil(len(strip_markdown_visible(blk.data)) / 80.0))
+            add_height(lines_est * 4.2 + 3.5)
+
+        elif blk.kind == "hr":
+            p = doc.add_paragraph()
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(4)
+            set_paragraph_border(p, bottom_hex=HEX_BORDER, bottom_sz=6)
+            add_height(4.0)
+
+        elif blk.kind == "pagebreak":
+            doc.add_page_break()
+            stats["pagebreaks"] += 1
+            est_pages_cursor[1] += 1
+            est_pages_cursor[0] = 0.0
+
+
+def convert_markdown_to_docx(
+    in_path: Path,
+    out_path: Path,
+    lang: Optional[str] = None,
+    diagrams_dir: Optional[Path] = None,
+    append_paths: Sequence[Path] = (),
+    font_name: str = DEFAULT_FONT_BODY,
+    include_toc: bool = True,
+    overrides: Optional[Dict[str, Optional[str]]] = None,
+) -> dict:
+    overrides = overrides or {}
     raw_text = in_path.read_text(encoding="utf-8")
-    meta, blocks = parse_markdown(raw_text)
+    meta, blocks, mermaid_count = parse_markdown(raw_text, mermaid_start=0)
     md_dir = in_path.parent
+    resolved_lang = lang or detect_language(in_path, meta, raw_text)
+    loc = LOCALE_STRINGS[resolved_lang]
 
-    # Determine document title from frontmatter or first H1
-    doc_title = meta.get("title", "")
+    # Extract title from overrides / frontmatter / leading H1
+    doc_title = overrides.get("title") or meta.get("title") or ""
     start_idx = 0
     if not doc_title and blocks and blocks[0].kind == "heading" and blocks[0].data["level"] == 1:
         doc_title = blocks[0].data["text"]
@@ -1214,171 +1968,357 @@ def convert_markdown_to_docx(in_path: Path, out_path: Path) -> dict:
     elif not doc_title:
         doc_title = in_path.stem
 
+    # Detect & gracefully absorb a short single-line pipe metadata banner right after H1
+    extracted_date = None
+    if start_idx < len(blocks) and looks_like_cover_meta_banner(blocks[start_idx]):
+        m_date = DATE_RE.search(blocks[start_idx].data)
+        if m_date:
+            extracted_date = m_date.group(1)
+        start_idx += 1
+        if start_idx < len(blocks) and blocks[start_idx].kind == "hr":
+            start_idx += 1
+
+    main_blocks = blocks[start_idx:]
+
+    # Parse any appended appendix files
+    appended_streams: List[Tuple[Path, List[Block]]] = []
+    cur_mermaid = mermaid_count
+    for ap in append_paths:
+        ap_text = ap.read_text(encoding="utf-8")
+        _, ap_blocks, cur_mermaid = parse_markdown(ap_text, mermaid_start=cur_mermaid)
+        appended_streams.append((ap, ap_blocks))
+
+    # Build Table of Contents entries & bookmark map across main + appended streams
+    toc_entries: List[TocEntry] = []
+    bookmark_map: Dict[Tuple[int, int], Tuple[int, str]] = {}
+    bm_id = 1
+    all_streams: List[Tuple[int, List[Block]]] = [(0, main_blocks)] + [
+        (idx + 1, ap_blks) for idx, (_, ap_blks) in enumerate(appended_streams)
+    ]
+    for s_id, s_blocks in all_streams:
+        for b_idx, blk in enumerate(s_blocks):
+            if blk.kind == "heading" and blk.data["level"] <= 3:
+                bm_name = f"sec_{bm_id:03d}"
+                vis_title = strip_markdown_visible(blk.data["text"]).strip()
+                toc_entries.append(TocEntry(level=blk.data["level"], title=vis_title, bookmark=bm_name))
+                bookmark_map[(s_id, b_idx)] = (bm_id, bm_name)
+                bm_id += 1
+
+    cover_info = {
+        "eyebrow": meta.get("eyebrow") or loc["eyebrow"],
+        "title": doc_title,
+        "subtitle": overrides.get("subtitle") or meta.get("subtitle") or loc["subtitle"],
+        "team": overrides.get("team") or meta.get("team") or loc["val_team"],
+        "track": overrides.get("track") or meta.get("track") or loc["val_track"],
+        "topic": overrides.get("topic") or meta.get("topic") or loc["val_topic"],
+        "date": overrides.get("date") or meta.get("date") or extracted_date or loc["val_date"],
+    }
+
     doc = Document()
     doc.core_properties.title = strip_markdown_visible(doc_title)
     doc.core_properties.author = "Second Thought"
-    configure_styles(doc)
-    setup_page_and_chrome(doc, strip_markdown_visible(doc_title))
+    doc.core_properties.subject = cover_info["topic"]
+    doc.core_properties.comments = ""
+    now_utc = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    doc.core_properties.created = now_utc
+    doc.core_properties.modified = now_utc
+    configure_styles(doc, font_name=font_name)
+    setup_page_and_chrome(doc, strip_markdown_visible(doc_title), lang=resolved_lang, font_name=font_name)
+    enable_update_fields_on_open(doc)
 
-    stats = {
+    stats: Dict[str, Any] = {
+        "lang": resolved_lang,
+        "font": font_name,
         "tables": 0,
         "hyperlinks": 0,
+        "toc_entries": len(toc_entries) if include_toc else 0,
         "images": 0,
         "mermaid_pngs": 0,
+        "mermaid_files": [],
         "mermaid_fallbacks": 0,
         "pagebreaks": 0,
+        "reference_items": 0,
+        "appended_files": [str(p) for p in append_paths],
     }
 
-    stats["hyperlinks"] += render_title_block(doc, doc_title, meta, md_dir)
+    # Page 1: Cover block + Table of Contents
+    stats["hyperlinks"] += render_cover_block(doc, cover_info, md_dir, lang=resolved_lang, font_name=font_name)
+    est_pages_cursor = [85.0, 1]  # [current_y_mm, page_count]
 
-    # Touch List Number once lazily? No, create restarted numId on demand after verifying part exists.
-    for blk in blocks[start_idx:]:
-        if blk.kind == "heading":
-            lvl = blk.data["level"]
-            txt = blk.data["text"]
-            p = doc.add_paragraph()
-            p.paragraph_format.keep_with_next = True
-            if lvl == 1:
-                p.style = doc.styles["Heading 1"]
-                p.paragraph_format.space_before = Pt(16)
-                p.paragraph_format.space_after = Pt(6)
-                set_paragraph_border(p, bottom_hex=HEX_NAVY, bottom_sz=8)
-                stats["hyperlinks"] += render_inline(
-                    p, txt, md_dir, size_pt=16.0, base_color=RGB_NAVY, base_bold=True
-                )
-            elif lvl == 2:
-                p.style = doc.styles["Heading 2"]
-                p.paragraph_format.space_before = Pt(14)
-                p.paragraph_format.space_after = Pt(5)
-                set_paragraph_border(p, bottom_hex=HEX_BORDER, bottom_sz=6)
-                stats["hyperlinks"] += render_inline(
-                    p, txt, md_dir, size_pt=13.5, base_color=RGB_NAVY, base_bold=True
-                )
-            elif lvl == 3:
-                p.style = doc.styles["Heading 3"]
-                p.paragraph_format.space_before = Pt(10)
-                p.paragraph_format.space_after = Pt(3)
-                stats["hyperlinks"] += render_inline(
-                    p, txt, md_dir, size_pt=11.5, base_color=RGB_TEAL, base_bold=True
-                )
-            else:
-                p.style = doc.styles["Heading 4"]
-                p.paragraph_format.space_before = Pt(8)
-                p.paragraph_format.space_after = Pt(2)
-                stats["hyperlinks"] += render_inline(
-                    p, txt, md_dir, size_pt=10.5, base_color=RGB_BODY, base_bold=True
-                )
+    if include_toc:
+        render_toc_block(doc, toc_entries, lang=resolved_lang, font_name=font_name)
+        toc_height_mm = 16.0 + len(toc_entries) * 4.5
+        if est_pages_cursor[0] + toc_height_mm > USABLE_HEIGHT_MM:
+            est_pages_cursor[1] += 1
+        doc.add_page_break()
+        stats["pagebreaks"] += 1
+        est_pages_cursor[1] += 1
+        est_pages_cursor[0] = 0.0
 
-        elif blk.kind == "paragraph":
-            p = doc.add_paragraph()
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(6)
-            p.paragraph_format.line_spacing = 1.18
-            stats["hyperlinks"] += render_inline(p, blk.data, md_dir, size_pt=10.5)
+    # Render main proposal body
+    render_blocks_stream(
+        doc,
+        main_blocks,
+        md_dir=md_dir,
+        lang=resolved_lang,
+        font_name=font_name,
+        diagrams_dir=diagrams_dir,
+        bookmark_map=bookmark_map,
+        stream_id=0,
+        stats=stats,
+        est_pages_cursor=est_pages_cursor,
+    )
 
-        elif blk.kind == "list":
-            items = blk.data["items"]
-            list_kind = blk.data["kind"]
-            restarted_num_id: Optional[int] = None
-            if list_kind == "ordered":
-                restarted_num_id = make_restarted_num_id(doc)
-            for idx_item, (lvl, item_kind, item_txt) in enumerate(items):
-                style_name = "List Bullet" if item_kind == "bullet" else "List Number"
-                p = doc.add_paragraph(style=style_name)
-                if item_kind == "ordered" and restarted_num_id is not None:
-                    apply_num_pr(p, restarted_num_id, level=lvl)
-                elif lvl > 0:
-                    p.paragraph_format.left_indent = Mm(6.5 * (lvl + 1))
-                p.paragraph_format.space_before = Pt(0)
-                p.paragraph_format.space_after = Pt(3 if idx_item < len(items) - 1 else 6)
-                p.paragraph_format.line_spacing = 1.16
-                stats["hyperlinks"] += render_inline(p, item_txt, md_dir, size_pt=10.5)
+    # Render any appended appendix files after a page break
+    for idx_ap, (ap_path, ap_blocks) in enumerate(appended_streams):
+        doc.add_page_break()
+        stats["pagebreaks"] += 1
+        est_pages_cursor[1] += 1
+        est_pages_cursor[0] = 0.0
+        render_blocks_stream(
+            doc,
+            ap_blocks,
+            md_dir=ap_path.parent,
+            lang=resolved_lang,
+            font_name=font_name,
+            diagrams_dir=diagrams_dir,
+            bookmark_map=bookmark_map,
+            stream_id=idx_ap + 1,
+            stats=stats,
+            est_pages_cursor=est_pages_cursor,
+        )
 
-        elif blk.kind == "table":
-            stats["tables"] += 1
-            stats["hyperlinks"] += render_table(
-                doc,
-                blk.data["header"],
-                blk.data["aligns"],
-                blk.data["rows"],
-                md_dir,
-            )
-
-        elif blk.kind == "image":
-            img_path = resolve_path(md_dir, blk.data["src"])
-            caption = blk.data["title"] or blk.data["alt"]
-            if render_image_block(doc, img_path, caption=caption):
-                stats["images"] += 1
-
-        elif blk.kind == "mermaid":
-            idx_m = blk.data["index"]
-            code = blk.data["code"]
-            candidate_direct = md_dir / f"diagram-{idx_m}.png"
-            candidate_sub = md_dir / "diagrams" / f"diagram-{idx_m}.png"
-            png_path = candidate_direct if candidate_direct.exists() else candidate_sub
-            # Optional caption via "%% title: ..." comment inside Mermaid block
-            m_cap = re.search(r"^\s*%%\s*title\s*:\s*(.+)$", code, re.IGNORECASE | re.MULTILINE)
-            caption = m_cap.group(1).strip() if m_cap else f"Diagram {idx_m}"
-            if png_path.exists():
-                render_image_block(doc, png_path, caption=caption)
-                stats["mermaid_pngs"] += 1
-            else:
-                render_code_box(
-                    doc,
-                    code,
-                    label=f"Mermaid diagram {idx_m} (diagram-{idx_m}.png not found)",
-                )
-                stats["mermaid_fallbacks"] += 1
-
-        elif blk.kind == "code":
-            lbl = blk.data["lang"].upper() if blk.data["lang"] else "CODE"
-            render_code_box(doc, blk.data["code"], label=lbl)
-
-        elif blk.kind == "blockquote":
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Mm(6)
-            p.paragraph_format.right_indent = Mm(4)
-            p.paragraph_format.space_before = Pt(4)
-            p.paragraph_format.space_after = Pt(6)
-            p.paragraph_format.line_spacing = 1.16
-            set_paragraph_border(
-                p, left_hex=HEX_TEAL, left_sz=18, shading_hex=HEX_TINT_TEAL
-            )
-            stats["hyperlinks"] += render_inline(
-                p, blk.data, md_dir, size_pt=10.0, base_color=RGB_NAVY
-            )
-
-        elif blk.kind == "hr":
-            p = doc.add_paragraph()
-            p.paragraph_format.space_before = Pt(6)
-            p.paragraph_format.space_after = Pt(6)
-            set_paragraph_border(p, bottom_hex=HEX_BORDER, bottom_sz=6)
-
-        elif blk.kind == "pagebreak":
-            doc.add_page_break()
-            stats["pagebreaks"] += 1
-
+    stats["estimated_pages"] = int(est_pages_cursor[1])
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     return stats
 
 
-def main(argv: List[str]) -> int:
-    if len(argv) != 3:
-        sys.stderr.write("Usage: python make_docx.py in.md out.docx\n")
-        return 2
-    in_path = Path(argv[1])
-    out_path = Path(argv[2])
-    if not in_path.is_file():
-        sys.stderr.write(f"Error: input file not found: {in_path}\n")
-        return 1
-    stats = convert_markdown_to_docx(in_path, out_path)
-    print(
-        f"Built {out_path} from {in_path} "
-        f"(tables={stats['tables']}, hyperlinks={stats['hyperlinks']}, "
-        f"images={stats['images']}, mermaid_pngs={stats['mermaid_pngs']}, "
-        f"pagebreaks={stats['pagebreaks']})"
+# ---------------------------------------------------------------------------
+# Post-save python-docx verification
+# ---------------------------------------------------------------------------
+
+def verify_docx(docx_path: Path, expected_font: str = DEFAULT_FONT_BODY) -> Dict[str, Any]:
+    """Reopen the saved .docx via python-docx and verify structural constraints."""
+    doc = Document(str(docx_path))
+    body = doc.element.body
+
+    # External hyperlinks (verified against package rels) vs internal anchor links
+    ext_links = 0
+    ext_urls_valid = 0
+    int_links = 0
+    rels = doc.part.rels
+    for hl in body.iter(qn("w:hyperlink")):
+        rid = hl.get(qn("r:id"))
+        if rid:
+            ext_links += 1
+            rel = rels.get(rid)
+            if rel is not None and rel.is_external and str(rel.target_ref).startswith(("http://", "https://")):
+                ext_urls_valid += 1
+        elif hl.get(qn("w:anchor")):
+            int_links += 1
+
+    bookmarks = sum(1 for _ in body.iter(qn("w:bookmarkStart")))
+
+    # Inline images & dimensions in mm
+    inline_images: List[Tuple[float, float]] = []
+    for shape in doc.inline_shapes:
+        inline_images.append((shape.width / 36000.0, shape.height / 36000.0))
+
+    # Tables: verify width <= USABLE_WIDTH_TWIPS & repeated header rows
+    max_tbl_twips = 0
+    oversized_tables = 0
+    tables_with_repeat_header = 0
+    data_tables = 0
+    for idx_t, tbl in enumerate(doc.tables):
+        tblPr = tbl._tbl.tblPr
+        tblW = tblPr.find(qn("w:tblW"))
+        w_val = int(tblW.get(qn("w:w"))) if tblW is not None and tblW.get(qn("w:w")) else 0
+        grid = tbl._tbl.find(qn("w:tblGrid"))
+        grid_sum = sum(int(gc.get(qn("w:w")) or 0) for gc in grid.findall(qn("w:gridCol"))) if grid is not None else 0
+        row_max = 0
+        has_tbl_header = False
+        for row in tbl.rows:
+            trPr = row._tr.find(qn("w:trPr"))
+            if trPr is not None and trPr.find(qn("w:tblHeader")) is not None:
+                has_tbl_header = True
+            r_sum = 0
+            for cell in row.cells:
+                tcW = cell._tc.tcPr.find(qn("w:tcW")) if cell._tc.tcPr is not None else None
+                if tcW is not None and tcW.get(qn("w:w")):
+                    r_sum += int(tcW.get(qn("w:w")))
+            row_max = max(row_max, r_sum)
+
+        eff_w = max(w_val, grid_sum, row_max)
+        max_tbl_twips = max(max_tbl_twips, eff_w)
+        if eff_w > USABLE_WIDTH_TWIPS:
+            oversized_tables += 1
+        # Exclude the 2 cover layout tables (idx 0 = banner, idx 1 = metadata) from data table header check
+        if idx_t >= 2:
+            data_tables += 1
+            if has_tbl_header:
+                tables_with_repeat_header += 1
+
+    # Font audit (body runs + styles)
+    fonts_used = set()
+    theme_leaks = 0
+    for rFonts in doc.element.iter(qn("w:rFonts")):
+        for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+            v = rFonts.get(qn(attr))
+            if v:
+                fonts_used.add(v)
+    for st_name in ("Normal", "Heading 1", "Heading 2", "Heading 3", "List Bullet", "List Number"):
+        if st_name in doc.styles:
+            rPr = doc.styles[st_name].element.find(qn("w:rPr"))
+            if rPr is not None:
+                rf = rPr.find(qn("w:rFonts"))
+                if rf is not None:
+                    for attr in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):
+                        if rf.get(qn(attr)):
+                            theme_leaks += 1
+
+    # Footer PAGE / NUMPAGES fields
+    footer_instrs = [
+        (el.text or "").strip()
+        for el in doc.sections[0].footer._element.iter(qn("w:instrText"))
+    ]
+    has_page_fields = ("PAGE" in footer_instrs) and ("NUMPAGES" in footer_instrs)
+
+    # TOC field presence & updateFields
+    body_instrs = [(el.text or "").strip() for el in body.iter(qn("w:instrText"))]
+    has_toc_field = any(i.startswith("TOC") for i in body_instrs)
+    uf = doc.settings.element.find(qn("w:updateFields"))
+    has_update_fields = uf is not None and uf.get(qn("w:val")) == "true"
+
+    # References small-type check (paragraphs after References heading until next H1/H2)
+    in_ref = False
+    ref_sizes: List[float] = []
+    for p in doc.paragraphs:
+        st_name = p.style.name if p.style else ""
+        if st_name in ("Heading 1", "Heading 2"):
+            in_ref = bool(REFERENCE_HEADING_RE.match(p.text.strip()))
+            continue
+        if in_ref and p.text.strip():
+            for r in p.runs:
+                if r.text.strip() and r.font.size is not None:
+                    ref_sizes.append(round(r.font.size.pt, 1))
+                    break
+
+    report = {
+        "file_size_bytes": docx_path.stat().st_size,
+        "paragraphs": len(doc.paragraphs),
+        "total_tables": len(doc.tables),
+        "data_tables": data_tables,
+        "tables_with_repeat_header": tables_with_repeat_header,
+        "max_table_twips": max_tbl_twips,
+        "max_table_mm": round(max_tbl_twips / 1440.0 * 25.4, 2),
+        "usable_width_twips": USABLE_WIDTH_TWIPS,
+        "oversized_tables": oversized_tables,
+        "external_hyperlinks": ext_links,
+        "external_urls_valid": ext_urls_valid,
+        "internal_toc_links": int_links,
+        "bookmarks": bookmarks,
+        "inline_images": [(round(w, 1), round(h, 1)) for w, h in inline_images],
+        "fonts_used": sorted(fonts_used),
+        "expected_font": expected_font,
+        "theme_leaks": theme_leaks,
+        "has_page_fields": has_page_fields,
+        "has_toc_field": has_toc_field,
+        "has_update_fields": has_update_fields,
+        "ref_items_checked": len(ref_sizes),
+        "ref_max_pt": max(ref_sizes) if ref_sizes else None,
+    }
+    return report
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description="Convert a Second Thought Markdown proposal to a styled A4 .docx document."
     )
+    p.add_argument("input_md", type=Path, help="Input proposal Markdown file")
+    p.add_argument("output_docx", type=Path, help="Output .docx path")
+    p.add_argument("--lang", choices=("vi", "en"), default=None, help="Document language (default: auto-detect)")
+    p.add_argument("--diagrams-dir", type=Path, default=None, help="Directory containing flow.{lang}.png and architecture.{lang}.png")
+    p.add_argument("--append", type=Path, action="append", default=[], help="Append an appendix Markdown file after a page break")
+    p.add_argument("--font", default=DEFAULT_FONT_BODY, help='Body font ("Arial" or "Times New Roman", default: Arial)')
+    p.add_argument("--title", default=None, help="Override cover block title")
+    p.add_argument("--subtitle", default=None, help="Override cover block subtitle")
+    p.add_argument("--team", default=None, help="Override cover block team/product value")
+    p.add_argument("--track", default=None, help="Override cover block track value")
+    p.add_argument("--topic", default=None, help="Override cover block topic value")
+    p.add_argument("--date", default=None, help="Override cover block date value")
+    p.add_argument("--no-toc", action="store_true", help="Do not insert a Table of Contents")
+    p.add_argument("--no-verify", action="store_true", help="Skip reopening and verifying the output with python-docx")
+    return p
+
+
+def main(argv: List[str]) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv[1:])
+
+    if not args.input_md.is_file():
+        sys.stderr.write(f"Error: input file not found: {args.input_md}\n")
+        return 1
+    for ap in args.append:
+        if not ap.is_file():
+            sys.stderr.write(f"Error: appendix file not found: {ap}\n")
+            return 1
+
+    overrides = {
+        "title": args.title,
+        "subtitle": args.subtitle,
+        "team": args.team,
+        "track": args.track,
+        "topic": args.topic,
+        "date": args.date,
+    }
+    stats = convert_markdown_to_docx(
+        in_path=args.input_md,
+        out_path=args.output_docx,
+        lang=args.lang,
+        diagrams_dir=args.diagrams_dir,
+        append_paths=args.append,
+        font_name=args.font,
+        include_toc=not args.no_toc,
+        overrides=overrides,
+    )
+
+    print(
+        f"Built {args.output_docx} from {args.input_md} "
+        f"[lang={stats['lang']}, font={stats['font']}, "
+        f"tables={stats['tables']}, ext_links={stats['hyperlinks']}, "
+        f"toc_entries={stats['toc_entries']}, mermaid_pngs={stats['mermaid_pngs']} ({','.join(stats['mermaid_files'])}), "
+        f"mermaid_fallbacks={stats['mermaid_fallbacks']}, ref_items={stats['reference_items']}, "
+        f"appended={len(stats['appended_files'])}, est_pages~{stats['estimated_pages']}]"
+    )
+
+    if not args.no_verify:
+        rep = verify_docx(args.output_docx, expected_font=args.font)
+        size_kb = rep["file_size_bytes"] / 1024.0
+        print(
+            "Verify (python-docx reopen — NOT real Word pagination): "
+            f"size={size_kb:.1f} KB, paragraphs={rep['paragraphs']}, "
+            f"data_tables={rep['data_tables']} (repeat_header={rep['tables_with_repeat_header']}), "
+            f"max_table={rep['max_table_mm']} mm / {USABLE_WIDTH_MM:.1f} mm (oversized={rep['oversized_tables']}), "
+            f"ext_links={rep['external_hyperlinks']} (valid_http={rep['external_urls_valid']}), toc_links={rep['internal_toc_links']}, "
+            f"bookmarks={rep['bookmarks']}, images_mm={rep['inline_images']}, "
+            f"page_fields={rep['has_page_fields']}, toc_field={rep['has_toc_field']}, "
+            f"update_fields={rep['has_update_fields']}, ref_small_pt={rep['ref_max_pt']} ({rep['ref_items_checked']} items), "
+            f"fonts={rep['fonts_used']}, theme_leaks={rep['theme_leaks']}"
+        )
+        if rep["oversized_tables"] > 0:
+            sys.stderr.write("FAIL: one or more tables exceed A4 usable width!\n")
+            return 1
+        if rep["theme_leaks"] > 0:
+            sys.stderr.write("FAIL: style theme font leaks detected!\n")
+            return 1
+        if not rep["has_page_fields"]:
+            sys.stderr.write("FAIL: footer PAGE / NUMPAGES fields missing!\n")
+            return 1
     return 0
 
 

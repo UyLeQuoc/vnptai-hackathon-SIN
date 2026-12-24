@@ -14,9 +14,11 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from PIL import ImageFont
+from PIL import Image, ImageFont
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
@@ -42,6 +44,11 @@ DEFAULT_THEME = {
     "muted": "4A6073",
     "light_text": "D6E2EC",
     "border": "CBD5E1",
+    "slate": "94A3B8",
+    "green_bg": "EBF8F2",
+    "green_ink": "0E563D",
+    "red_bg": "FEF2F2",
+    "red_ink": "991B1B",
 }
 
 FONT_PATHS_REGULAR = [
@@ -126,6 +133,68 @@ def add_arrow_right(
     shp.line.fill.background()
     shp.shadow.inherit = False
     return shp
+
+
+def _resolve_image_path(raw_path: str, base_dir: Optional[Path] = None) -> Path:
+    p = Path(raw_path)
+    if p.is_absolute() and p.is_file():
+        return p
+    if p.is_file():
+        return p.resolve()
+    if base_dir is not None:
+        cand = (base_dir / p).resolve()
+        if cand.is_file():
+            return cand
+    # Also try relative to repo root (two levels above proposal/build)
+    repo_root = Path(__file__).resolve().parents[2]
+    cand2 = (repo_root / p).resolve()
+    if cand2.is_file():
+        return cand2
+    raise FileNotFoundError(f"Slide image not found: {raw_path}")
+
+
+def add_picture_fitted(
+    slide,
+    img_path: str,
+    left: float,
+    top: float,
+    max_w: float,
+    max_h: float,
+    border_color: Optional[RGBColor] = None,
+    border_pt: float = 1.0,
+    bg_color: Optional[RGBColor] = None,
+    base_dir: Optional[Path] = None,
+):
+    resolved = _resolve_image_path(img_path, base_dir=base_dir)
+    with Image.open(resolved) as im:
+        iw, ih = im.size
+    aspect = iw / max(ih, 1)
+    if max_w / max(max_h, 0.01) > aspect:
+        ph = max_h
+        pw = ph * aspect
+    else:
+        pw = max_w
+        ph = pw / aspect
+    px = left + (max_w - pw) / 2.0
+    py = top + (max_h - ph) / 2.0
+
+    if border_color is not None or bg_color is not None:
+        pad = 0.03
+        add_rect(
+            slide,
+            px - pad,
+            py - pad,
+            pw + 2 * pad,
+            ph + 2 * pad,
+            bg_color or RGBColor(255, 255, 255),
+            border_color=border_color,
+            border_pt=border_pt,
+        )
+
+    pic = slide.shapes.add_picture(
+        str(resolved), Inches(px), Inches(py), width=Inches(pw), height=Inches(ph)
+    )
+    return pic, (px, py, pw, ph)
 
 
 def add_textbox(
@@ -283,16 +352,16 @@ def add_standard_header_footer(
             )
 
         # Slide title (one message)
-        add_textbox(
+        tb_title = add_textbox(
             slide,
             0.65,
-            0.54 if compact_header else 0.62,
+            0.52 if compact_header else 0.62,
             12.03,
-            0.62 if compact_header else 1.10,
+            0.66 if compact_header else 1.10,
             [
                 {
                     "text": spec["title"],
-                    "size": spec.get("title_size", 23 if compact_header else 25),
+                    "size": spec.get("title_size", 23.5 if compact_header else 24.5),
                     "bold": True,
                     "color": theme["navy"],
                     "line_spacing": 1.12,
@@ -302,9 +371,10 @@ def add_standard_header_footer(
             margin_lr=0,
             margin_tb=0,
         )
+        tb_title.name = "slide_title"
 
         # Crisp rule under title
-        rule_y = 1.22 if compact_header else 1.78
+        rule_y = 1.24 if compact_header else 1.78
         add_rect(slide, 0.65, rule_y, 1.65, 0.04, theme["amber"])
         add_rect(slide, 2.30, rule_y + 0.015, 10.38, 0.015, theme["border"])
 
@@ -401,7 +471,7 @@ def build_cover(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, s
             margin_tb=0,
         )
 
-    add_textbox(
+    tb_cov_title = add_textbox(
         slide,
         1.08,
         1.55,
@@ -412,6 +482,7 @@ def build_cover(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, s
         margin_lr=0,
         margin_tb=0,
     )
+    tb_cov_title.name = "slide_title"
 
     if spec.get("tagline"):
         add_textbox(
@@ -472,6 +543,630 @@ def build_cover(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, s
             margin_tb=0,
         )
         tb_src.name = "source_line"
+
+
+def build_two_cases_compare(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Two real published cases side by side + bottom takeaway strip."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    gap = 0.39
+    cw = (12.03 - gap) / 2.0
+    xs = [0.65, 0.65 + cw + gap]
+    top_y = 1.44
+    card_h = 4.44
+
+    for c_i, case in enumerate([spec["left"], spec["right"]]):
+        x = xs[c_i]
+        tone = case.get("tone", "kept" if c_i == 0 else "lost")
+        is_kept = tone == "kept"
+        hdr_bg = theme["teal"] if is_kept else theme["navy"]
+        hdr_fg = theme["white"] if is_kept else theme["amber"]
+        body_bg = theme["tint_teal"] if is_kept else theme["tint_amber"]
+        stat_fg = theme["teal"] if is_kept else theme["red_ink"]
+        badge_bg = theme["green_ink"] if is_kept else theme["red_ink"]
+        badge_fg = theme["white"]
+
+        # Header band
+        add_rect(slide, x, top_y, cw, 0.68, hdr_bg)
+        add_textbox(
+            slide,
+            x + 0.20,
+            top_y + 0.04,
+            cw - 0.40,
+            0.60,
+            [{"text": case["heading"], "size": 20, "bold": True, "color": hdr_fg}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+
+        # Card body
+        add_rect(slide, x, top_y + 0.68, cw, card_h - 0.68, body_bg, border_color=theme["border"], border_pt=0.75)
+
+        # Hero number
+        add_textbox(
+            slide,
+            x + 0.22,
+            top_y + 0.80,
+            cw - 0.44,
+            0.82,
+            [{"text": case["amount"], "size": 36, "bold": True, "color": stat_fg}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+        if case.get("subhead"):
+            add_textbox(
+                slide,
+                x + 0.22,
+                top_y + 1.60,
+                cw - 0.44,
+                0.42,
+                [{"text": case["subhead"], "size": 18, "bold": True, "color": theme["muted"]}],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0.04,
+                margin_tb=0.0,
+            )
+
+        # Bullets
+        b_lines = [
+            {
+                "text": f"•  {b}",
+                "size": 19,
+                "color": theme["navy"],
+                "space_after": 8,
+                "line_spacing": 1.18,
+            }
+            for b in case["bullets"]
+        ]
+        add_textbox(
+            slide,
+            x + 0.22,
+            top_y + 2.08,
+            cw - 0.44,
+            1.60,
+            b_lines,
+            anchor=MSO_ANCHOR.TOP,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+
+        # Outcome pill
+        add_rect(slide, x + 0.22, top_y + card_h - 0.72, cw - 0.44, 0.56, badge_bg, rounded=True)
+        add_textbox(
+            slide,
+            x + 0.30,
+            top_y + card_h - 0.70,
+            cw - 0.60,
+            0.52,
+            [{"text": case["outcome"], "size": 19, "bold": True, "color": badge_fg, "align": PP_ALIGN.CENTER}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+
+    # Bottom takeaway bar
+    if spec.get("takeaway"):
+        add_rect(slide, 0.65, 6.04, 12.03, 0.78, theme["navy"])
+        add_rect(slide, 0.65, 6.04, 0.14, 0.78, theme["amber"])
+        add_textbox(
+            slide,
+            0.96,
+            6.08,
+            11.55,
+            0.70,
+            [{"text": spec["takeaway"], "size": 19, "bold": True, "color": theme["white"], "line_spacing": 1.16}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.04,
+            margin_tb=0.02,
+        )
+
+
+def build_screenshot_hero(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Large readable product screenshot + top context & fictional-data label."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    # Top context + screenshot label bar
+    label_w = 5.05
+    ctx_w = 12.03 - label_w - 0.18
+    if spec.get("caption"):
+        add_rect(slide, 0.65, 1.36, ctx_w, 0.52, theme["tint"])
+        add_rect(slide, 0.65, 1.36, 0.11, 0.52, theme["teal"])
+        add_textbox(
+            slide,
+            0.84,
+            1.38,
+            ctx_w - 0.24,
+            0.48,
+            [{"text": spec["caption"], "size": 18, "bold": True, "color": theme["navy"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+
+    if spec.get("shot_label"):
+        lx = 0.65 + ctx_w + 0.18
+        add_rect(slide, lx, 1.36, label_w, 0.52, theme["tint_amber"], border_color=theme["amber"], border_pt=1.0, rounded=True)
+        add_textbox(
+            slide,
+            lx + 0.06,
+            1.38,
+            label_w - 0.12,
+            0.48,
+            [{"text": spec["shot_label"], "size": 18, "bold": True, "color": theme["navy"], "align": PP_ALIGN.CENTER}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+
+    # Large product screenshot
+    add_picture_fitted(
+        slide,
+        spec["image"],
+        left=0.65,
+        top=1.98,
+        max_w=12.03,
+        max_h=4.84,
+        border_color=theme["border"],
+        border_pt=1.0,
+        bg_color=theme["white"],
+    )
+
+
+def build_flow_and_shots(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Compact 4-step ribbon at top + two large side-by-side product screenshots + label bar."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    # Compact 4-step top ribbon
+    steps = spec.get("steps", [])
+    if steps:
+        n = len(steps)
+        gap = 0.28
+        sw = (12.03 - gap * (n - 1)) / n
+        sy = 1.32
+        sh = 0.48
+        for s_i, st in enumerate(steps):
+            sx = 0.65 + s_i * (sw + gap)
+            bg = theme["navy"] if s_i % 2 == 0 else theme["teal"]
+            add_rect(slide, sx, sy, sw, sh, bg, rounded=True)
+            add_textbox(
+                slide,
+                sx + 0.10,
+                sy + 0.02,
+                sw - 0.20,
+                sh - 0.04,
+                [
+                    {
+                        "runs": [
+                            {"text": f"{st['num']} ", "size": 18, "bold": True, "color": theme["amber"]},
+                            {"text": st["title"], "size": 18, "bold": True, "color": theme["white"]},
+                        ],
+                        "align": PP_ALIGN.CENTER,
+                    }
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0.02,
+                margin_tb=0.0,
+            )
+            if s_i < n - 1:
+                add_arrow_right(slide, sx + sw + 0.05, sy + 0.10, gap - 0.10, 0.28, theme["amber"])
+
+    # Two side-by-side shots sized cleanly to their natural aspect ratios with flush headers
+    shot_gap = 0.44
+    shot_top = 1.88
+    hdr_h = 0.38
+    img_top = shot_top + hdr_h + 0.04
+    img_h = 4.00
+
+    dims = []
+    for side in (spec["left_shot"], spec["right_shot"]):
+        rp = _resolve_image_path(side["image"])
+        with Image.open(rp) as im:
+            iw, ih = im.size
+        dims.append((iw / max(ih, 1)) * img_h)
+
+    total_pair_w = dims[0] + shot_gap + dims[1]
+    scale = min(1.0, (12.03 - 0.12) / max(total_pair_w, 0.01))
+    w_left = dims[0] * scale
+    w_right = dims[1] * scale
+    real_img_h = img_h * scale
+    start_x = 0.65 + (12.03 - (w_left + shot_gap + w_right)) / 2.0
+
+    for side, sx, sw, hdr_bg in (
+        (spec["left_shot"], start_x, w_left, theme["teal"]),
+        (spec["right_shot"], start_x + w_left + shot_gap, w_right, theme["navy"]),
+    ):
+        add_rect(slide, sx - 0.03, shot_top, sw + 0.06, hdr_h, hdr_bg)
+        add_textbox(
+            slide,
+            sx + 0.08,
+            shot_top + 0.01,
+            sw - 0.16,
+            hdr_h - 0.02,
+            [{"text": side["label"], "size": 18, "bold": True, "color": theme["white"] if hdr_bg == theme["teal"] else theme["amber"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+        add_picture_fitted(
+            slide,
+            side["image"],
+            left=sx,
+            top=img_top,
+            max_w=sw,
+            max_h=real_img_h,
+            border_color=theme["border"],
+            border_pt=1.0,
+            bg_color=theme["white"],
+        )
+
+    # Bottom bar: invariant on left + fictional screenshot label on right
+    bar_y = 6.38
+    bar_h = 0.48
+    label_w = 5.05
+    inv_w = 12.03 - label_w - 0.18
+    if spec.get("invariant"):
+        add_rect(slide, 0.65, bar_y, inv_w, bar_h, theme["navy"])
+        add_rect(slide, 0.65, bar_y, 0.12, bar_h, theme["amber"])
+        add_textbox(
+            slide,
+            0.84,
+            bar_y + 0.02,
+            inv_w - 0.24,
+            bar_h - 0.04,
+            [{"text": spec["invariant"], "size": 18, "bold": False, "color": theme["white"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+    if spec.get("shot_label"):
+        lx = 0.65 + inv_w + 0.18
+        add_rect(slide, lx, bar_y, label_w, bar_h, theme["tint_amber"], border_color=theme["amber"], border_pt=1.0, rounded=True)
+        add_textbox(
+            slide,
+            lx + 0.06,
+            bar_y + 0.02,
+            label_w - 0.12,
+            bar_h - 0.04,
+            [{"text": spec["shot_label"], "size": 18, "bold": True, "color": theme["navy"], "align": PP_ALIGN.CENTER}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+
+
+def build_workarounds_and_shot(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Left column: 3 compact workarounds; right column: large 'Thử qua mặt' screenshot + label."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    left_w = 4.95
+    gap = 0.24
+    right_x = 0.65 + left_w + gap
+    right_w = 12.03 - left_w - gap
+
+    # Left: 3 stacked workaround cards
+    items = spec["workarounds"]
+    top_y = 1.40
+    total_h = 5.44
+    card_gap = 0.14
+    card_h = (total_h - card_gap * (len(items) - 1)) / max(len(items), 1)
+    y = top_y
+    for it in items:
+        add_rect(slide, 0.65, y, left_w, 0.42, theme["navy"])
+        add_textbox(
+            slide,
+            0.78,
+            y + 0.01,
+            left_w - 0.24,
+            0.40,
+            [
+                {
+                    "runs": [
+                        {"text": f"{it['num']}  ", "size": 18, "bold": True, "color": theme["amber"]},
+                        {"text": it["title"], "size": 18, "bold": True, "color": theme["white"]},
+                    ]
+                }
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+        add_rect(slide, 0.65, y + 0.42, left_w, card_h - 0.42, theme["tint"], border_color=theme["border"], border_pt=0.6)
+        add_rect(slide, 0.65, y + 0.42, 0.10, card_h - 0.42, theme["teal"])
+        add_textbox(
+            slide,
+            0.82,
+            y + 0.45,
+            left_w - 0.24,
+            card_h - 0.48,
+            [
+                {
+                    "runs": [
+                        {"text": it["gap_label"] + ": ", "size": 18, "bold": True, "color": theme["muted"]},
+                        {"text": it["gap"], "size": 18, "color": theme["navy"]},
+                    ],
+                    "space_after": 3,
+                    "line_spacing": 1.13,
+                },
+                {
+                    "runs": [
+                        {"text": it["watch_label"] + ": ", "size": 18, "bold": True, "color": theme["teal"]},
+                        {"text": it["watch"], "size": 18, "bold": True, "color": theme["navy"]},
+                    ],
+                    "line_spacing": 1.13,
+                },
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.01,
+        )
+        y += card_h + card_gap
+
+    # Right: label strip + large cropped screenshot of "Thử qua mặt"
+    add_rect(slide, right_x, top_y, right_w, 0.48, theme["tint_amber"], border_color=theme["amber"], border_pt=1.0)
+    add_rect(slide, right_x, top_y, 0.12, 0.48, theme["amber"])
+    add_textbox(
+        slide,
+        right_x + 0.18,
+        top_y + 0.02,
+        right_w - 0.24,
+        0.44,
+        [{"text": spec["shot_label"], "size": 18, "bold": True, "color": theme["navy"]}],
+        anchor=MSO_ANCHOR.MIDDLE,
+        margin_lr=0.02,
+        margin_tb=0.0,
+    )
+    add_picture_fitted(
+        slide,
+        spec["image"],
+        left=right_x,
+        top=top_y + 0.56,
+        max_w=right_w,
+        max_h=total_h - 0.56,
+        border_color=theme["border"],
+        border_pt=1.0,
+        bg_color=theme["white"],
+    )
+
+
+def build_chart_and_insights(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Slide 10: native PowerPoint bar chart on left + insights on right + synthetic warning bar."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    top_y = 1.40
+    main_h = 4.62
+    left_w = 6.18
+    gap = 0.28
+    right_x = 0.65 + left_w + gap
+    right_w = 12.03 - left_w - gap
+
+    # Left panel container for native PowerPoint bar chart + total scams line
+    add_rect(slide, 0.65, top_y, left_w, main_h, theme["tint"], border_color=theme["border"], border_pt=0.75)
+
+    cspec = spec["chart"]
+    chart_data = CategoryChartData()
+    chart_data.categories = cspec["categories"]
+    chart_data.add_series(cspec.get("series_name", "Cases"), cspec["values"])
+
+    chart_shape = slide.shapes.add_chart(
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        Inches(0.77),
+        Inches(top_y + 0.08),
+        Inches(left_w - 0.24),
+        Inches(main_h - 0.72),
+        chart_data,
+    )
+    chart = chart_shape.chart
+    chart.has_legend = False
+
+    # Chart title
+    chart.has_title = True
+    ct_tf = chart.chart_title.text_frame
+    ct_tf.clear()
+    cp = ct_tf.paragraphs[0]
+    cp.alignment = PP_ALIGN.CENTER
+    cr = cp.add_run()
+    cr.text = cspec["title"]
+    cr.font.name = FONT_NAME
+    cr.font.size = Pt(18)
+    cr.font.bold = True
+    cr.font.color.rgb = theme["navy"]
+
+    # Value axis
+    val_ax = chart.value_axis
+    val_ax.minimum_scale = 0.0
+    val_ax.maximum_scale = float(cspec.get("max_value", 29))
+    val_ax.major_unit = float(cspec.get("major_unit", 10))
+    val_ax.has_major_gridlines = True
+    val_ax.major_gridlines.format.line.color.rgb = theme["border"]
+    val_ax.tick_labels.font.name = FONT_NAME
+    val_ax.tick_labels.font.size = Pt(18)
+    val_ax.tick_labels.font.color.rgb = theme["muted"]
+
+    # Category axis
+    cat_ax = chart.category_axis
+    cat_ax.tick_labels.font.name = FONT_NAME
+    cat_ax.tick_labels.font.size = Pt(18)
+    cat_ax.tick_labels.font.bold = True
+    cat_ax.tick_labels.font.color.rgb = theme["navy"]
+
+    # Bars & data labels
+    plot = chart.plots[0]
+    plot.gap_width = 85
+    plot.has_data_labels = True
+    dls = plot.data_labels
+    dls.position = XL_LABEL_POSITION.OUTSIDE_END
+    dls.show_value = True
+    dls.font.name = FONT_NAME
+    dls.font.size = Pt(18)
+    dls.font.bold = True
+    dls.font.color.rgb = theme["navy"]
+
+    bar_colors = [theme["slate"], theme["teal"], theme["amber"]]
+    series = plot.series[0]
+    for p_i, pt in enumerate(series.points):
+        pt.format.fill.solid()
+        pt.format.fill.fore_color.rgb = bar_colors[p_i % len(bar_colors)]
+
+    # Compact footer inside chart card (total scams out of 60 + upper bound)
+    if spec.get("chart_note"):
+        add_rect(slide, 0.77, top_y + main_h - 0.58, left_w - 0.24, 0.48, theme["white"], border_color=theme["border"], border_pt=0.5)
+        add_textbox(
+            slide,
+            0.85,
+            top_y + main_h - 0.56,
+            left_w - 0.40,
+            0.44,
+            [{"text": spec["chart_note"], "size": 18, "bold": True, "color": theme["navy"], "align": PP_ALIGN.CENTER}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+
+    # Right stacked insight cards
+    insights = spec["insights"]
+    ins_gap = 0.18
+    ins_h = (main_h - ins_gap * (len(insights) - 1)) / max(len(insights), 1)
+    iy = top_y
+    for ins in insights:
+        tone = ins.get("tone", "amber")
+        bg = theme["tint_amber"] if tone == "amber" else theme["tint_teal"]
+        bar = theme["amber"] if tone == "amber" else theme["teal"]
+        add_rect(slide, right_x, iy, right_w, ins_h, bg, border_color=theme["border"], border_pt=0.75)
+        add_rect(slide, right_x, iy, 0.14, ins_h, bar)
+        add_textbox(
+            slide,
+            right_x + 0.24,
+            iy + 0.06,
+            right_w - 0.34,
+            0.44,
+            [{"text": ins["heading"], "size": 18.5, "bold": True, "color": theme["navy"]}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+        add_textbox(
+            slide,
+            right_x + 0.24,
+            iy + 0.50,
+            right_w - 0.34,
+            ins_h - 0.56,
+            [{"text": ins["body"], "size": 18, "color": theme["navy"], "line_spacing": 1.13}],
+            anchor=MSO_ANCHOR.TOP,
+            margin_lr=0.02,
+            margin_tb=0.02,
+        )
+        iy += ins_h + ins_gap
+
+    # Bottom synthetic-data warning strip
+    add_rect(slide, 0.65, 6.14, 12.03, 0.68, theme["navy"])
+    add_rect(slide, 0.65, 6.14, 0.14, 0.68, theme["amber"])
+    add_textbox(
+        slide,
+        0.92,
+        6.16,
+        11.62,
+        0.64,
+        [{"text": spec["warning"], "size": 18, "bold": True, "color": theme["white"]}],
+        anchor=MSO_ANCHOR.MIDDLE,
+        margin_lr=0.02,
+        margin_tb=0.02,
+    )
+
+
+def build_today_vs_round2(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
+    """Slide 12: unmistakable visual split between what runs today and Round 2."""
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
+
+    top_y = 1.44
+    panel_h = 4.56
+    mid_gap = 0.53
+    pw = (12.03 - mid_gap) / 2.0
+    xs = [0.65, 0.65 + pw + mid_gap]
+
+    # Center chevron showing progression Today -> Round 2
+    add_arrow_right(slide, 0.65 + pw + 0.08, top_y + panel_h / 2.0 - 0.26, mid_gap - 0.16, 0.52, theme["amber"])
+
+    for p_i, pan in enumerate([spec["today"], spec["round2"]]):
+        x = xs[p_i]
+        is_today = p_i == 0
+        hdr_bg = theme["teal"] if is_today else theme["navy"]
+        hdr_fg = theme["white"] if is_today else theme["amber"]
+        badge_bg = theme["green_ink"] if is_today else theme["amber"]
+        badge_fg = theme["white"] if is_today else theme["navy"]
+        body_bg = theme["tint_teal"] if is_today else theme["tint_amber"]
+        accent = theme["teal"] if is_today else theme["amber"]
+
+        # Panel header + status badge
+        add_rect(slide, x, top_y, pw, 0.72, hdr_bg)
+        badge_w = 1.75
+        add_textbox(
+            slide,
+            x + 0.18,
+            top_y + 0.04,
+            pw - badge_w - 0.36,
+            0.64,
+            [{"text": pan["heading"], "size": 20, "bold": True, "color": hdr_fg}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.02,
+            margin_tb=0.0,
+        )
+        add_rect(slide, x + pw - badge_w - 0.14, top_y + 0.14, badge_w, 0.44, badge_bg, rounded=True)
+        add_textbox(
+            slide,
+            x + pw - badge_w - 0.10,
+            top_y + 0.16,
+            badge_w - 0.08,
+            0.40,
+            [{"text": pan["badge"], "size": 18, "bold": True, "color": badge_fg, "align": PP_ALIGN.CENTER}],
+            anchor=MSO_ANCHOR.MIDDLE,
+            margin_lr=0.0,
+            margin_tb=0.0,
+        )
+
+        # Panel body
+        add_rect(slide, x, top_y + 0.72, pw, panel_h - 0.72, body_bg, border_color=theme["border"], border_pt=0.75)
+        add_rect(slide, x, top_y + 0.72, 0.12, panel_h - 0.72, accent)
+
+        items = pan["items"]
+        slot_h = (panel_h - 0.92) / max(len(items), 1)
+        iy = top_y + 0.84
+        for it in items:
+            add_textbox(
+                slide,
+                x + 0.24,
+                iy,
+                pw - 0.38,
+                slot_h - 0.04,
+                [
+                    {
+                        "runs": [
+                            {"text": it["label"] + ": ", "size": 18.5, "bold": True, "color": theme["teal"] if is_today else theme["navy"]},
+                            {"text": it["text"], "size": 18.5, "color": theme["navy"]},
+                        ],
+                        "line_spacing": 1.16,
+                    }
+                ],
+                anchor=MSO_ANCHOR.MIDDLE,
+                margin_lr=0.02,
+                margin_tb=0.02,
+            )
+            iy += slot_h
+
+    # Bottom milestone bar
+    add_rect(slide, 0.65, 6.14, 12.03, 0.68, theme["navy"])
+    add_rect(slide, 0.65, 6.14, 0.14, 0.68, theme["amber"])
+    add_textbox(
+        slide,
+        0.92,
+        6.16,
+        11.62,
+        0.64,
+        [{"text": spec["milestone"], "size": 18, "bold": True, "color": theme["white"]}],
+        anchor=MSO_ANCHOR.MIDDLE,
+        margin_lr=0.02,
+        margin_tb=0.02,
+    )
 
 
 def build_hero_stat_story(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
@@ -555,7 +1250,8 @@ def build_hero_stat_story(slide, spec: dict, theme: Dict[str, RGBColor], _hex: D
 
 
 def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: Dict[str, str], footer: str, idx: int, total: int) -> None:
-    add_standard_header_footer(slide, spec, theme, footer, idx, total)
+    compact = bool(spec.get("compact_header", True))
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=compact)
 
     headers: List[str] = spec["headers"]
     rows: List[List[str]] = spec["rows"]
@@ -565,9 +1261,14 @@ def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: D
     font_size = float(spec.get("table_font_size", 18.5))
 
     note_bar = spec.get("note_bar", "")
-    long_note = len(note_bar) > 95
-    table_top = 1.98 if long_note else 2.04
-    table_h = 3.44 if long_note else (3.92 if note_bar else 4.66)
+    # Decide compact single-line vs multi-line note bar using real Arial width
+    long_note = bool(note_bar) and (_measure_text_px(note_bar, 18.0, True) * 1.04 > 11.50 * 96.0)
+    base_top = 1.46 if compact else 2.04
+    table_top = base_top
+    if note_bar:
+        table_h = (4.00 if compact else 3.44) if long_note else (4.54 if compact else 3.92)
+    else:
+        table_h = 5.26 if compact else 4.66
     table_w = 12.03
     nrows = 1 + len(rows)
     ncols = len(headers)
@@ -652,15 +1353,15 @@ def build_table_highlight(slide, spec: dict, theme: Dict[str, RGBColor], thex: D
                 margin_tb=0.02,
             )
         else:
-            add_rect(slide, 0.65, 6.12, 12.03, 0.62, theme["navy"])
-            add_rect(slide, 0.65, 6.12, 0.12, 0.62, theme["amber"])
+            add_rect(slide, 0.65, 6.14, 12.03, 0.64, theme["navy"])
+            add_rect(slide, 0.65, 6.14, 0.12, 0.64, theme["amber"])
             add_textbox(
                 slide,
                 0.92,
-                6.16,
+                6.18,
                 11.60,
-                0.54,
-                [{"text": note_bar, "size": 19, "bold": True, "color": theme["white"]}],
+                0.56,
+                [{"text": note_bar, "size": 18, "bold": True, "color": theme["white"]}],
                 anchor=MSO_ANCHOR.MIDDLE,
                 margin_lr=0.04,
                 margin_tb=0.02,
@@ -937,21 +1638,22 @@ def build_three_columns(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dic
 
 
 def build_architecture_split(slide, spec: dict, theme: Dict[str, RGBColor], thex: Dict[str, str], footer: str, idx: int, total: int) -> None:
-    add_standard_header_footer(slide, spec, theme, footer, idx, total)
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
 
     # Left panel: Deterministic rules
     left = spec["rules_panel"]
-    add_rect(slide, 0.65, 2.05, 4.65, 4.65, theme["navy"])
-    add_rect(slide, 0.65, 2.05, 4.65, 0.11, theme["amber"])
+    add_rect(slide, 0.65, 1.52, 4.65, 5.18, theme["navy"])
+    add_rect(slide, 0.65, 1.52, 4.65, 0.11, theme["amber"])
     add_textbox(
         slide,
-        0.88,
-        2.28,
-        4.20,
-        0.54,
-        [{"text": left["heading"], "size": 21, "bold": True, "color": theme["amber"]}],
+        0.84,
+        1.76,
+        4.28,
+        0.58,
+        [{"text": left["heading"], "size": 20, "bold": True, "color": theme["amber"]}],
+        anchor=MSO_ANCHOR.MIDDLE,
         margin_lr=0.02,
-        margin_tb=0.02,
+        margin_tb=0.0,
     )
 
     # 3 state chips
@@ -961,29 +1663,29 @@ def build_architecture_split(slide, spec: dict, theme: Dict[str, RGBColor], thex
         (theme["amber"], theme["navy"]),
         (theme["white"], theme["navy"]),
     ]
-    cy = 2.94
+    cy = 2.48
     for i_c, st_txt in enumerate(chips):
         bg, fg = chip_styles[i_c % len(chip_styles)]
-        add_rect(slide, 0.88, cy, 4.20, 0.64, bg, rounded=True)
+        add_rect(slide, 0.88, cy, 4.20, 0.72, bg, rounded=True)
         add_textbox(
             slide,
             0.96,
             cy + 0.04,
             4.04,
-            0.56,
-            [{"text": st_txt, "size": 18.5, "bold": True, "color": fg, "align": PP_ALIGN.CENTER}],
+            0.64,
+            [{"text": st_txt, "size": 19, "bold": True, "color": fg, "align": PP_ALIGN.CENTER}],
             anchor=MSO_ANCHOR.MIDDLE,
             margin_lr=0.04,
             margin_tb=0.02,
         )
-        cy += 0.76
+        cy += 0.86
 
     add_textbox(
         slide,
         0.88,
-        5.30,
+        5.18,
         4.20,
-        1.24,
+        1.34,
         [{"text": left["footer"], "size": 19, "color": theme["white"], "line_spacing": 1.22}],
         anchor=MSO_ANCHOR.MIDDLE,
         margin_lr=0.04,
@@ -995,14 +1697,14 @@ def build_architecture_split(slide, spec: dict, theme: Dict[str, RGBColor], thex
     headers = spec["vnpt_headers"]
     nrows = 1 + len(rows)
     tbl_shape = slide.shapes.add_table(
-        nrows, 2, Inches(5.54), Inches(2.05), Inches(7.14), Inches(4.65)
+        nrows, 2, Inches(5.54), Inches(1.52), Inches(7.14), Inches(5.18)
     )
     tbl = tbl_shape.table
     tbl.columns[0].width = Inches(2.65)
     tbl.columns[1].width = Inches(4.49)
 
-    hdr_h = 0.72
-    row_h = (4.65 - hdr_h) / max(len(rows), 1)
+    hdr_h = 0.76
+    row_h = (5.18 - hdr_h) / max(len(rows), 1)
     tbl.rows[0].height = Inches(hdr_h)
     for r_idx in range(1, nrows):
         tbl.rows[r_idx].height = Inches(row_h)
@@ -1042,19 +1744,19 @@ def build_architecture_split(slide, spec: dict, theme: Dict[str, RGBColor], thex
 
 
 def build_grid_2x2(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
-    add_standard_header_footer(slide, spec, theme, footer, idx, total)
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
 
     cards = spec["cards"]
     gap_x = 0.39
-    gap_y = 0.30
+    gap_y = 0.32
     cw = (12.03 - gap_x) / 2.0
-    ch = (4.64 - gap_y) / 2.0
+    ch = (5.16 - gap_y) / 2.0
 
     positions = [
-        (0.65, 2.06),
-        (0.65 + cw + gap_x, 2.06),
-        (0.65, 2.06 + ch + gap_y),
-        (0.65 + cw + gap_x, 2.06 + ch + gap_y),
+        (0.65, 1.54),
+        (0.65 + cw + gap_x, 1.54),
+        (0.65, 1.54 + ch + gap_y),
+        (0.65 + cw + gap_x, 1.54 + ch + gap_y),
     ]
     for i_c, card in enumerate(cards[:4]):
         x, y = positions[i_c]
@@ -1088,7 +1790,7 @@ def build_grid_2x2(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str
 
 
 def build_two_panels(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[str, str], footer: str, idx: int, total: int) -> None:
-    add_standard_header_footer(slide, spec, theme, footer, idx, total)
+    add_standard_header_footer(slide, spec, theme, footer, idx, total, compact_header=True)
 
     gap = 0.39
     pw = (12.03 - gap) / 2.0
@@ -1103,11 +1805,11 @@ def build_two_panels(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[s
         hdr_fg = theme["amber"] if is_hi else theme["white"]
         body_bg = theme["tint_amber"] if is_hi else theme["tint"]
 
-        add_rect(slide, x, 2.06, pw, 0.78, hdr_bg)
+        add_rect(slide, x, 1.54, pw, 0.78, hdr_bg)
         add_textbox(
             slide,
             x + 0.20,
-            2.10,
+            1.58,
             pw - 0.40,
             0.70,
             [{"text": pan["heading"], "size": 21, "bold": True, "color": hdr_fg}],
@@ -1116,11 +1818,11 @@ def build_two_panels(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict[s
             margin_tb=0.02,
         )
 
-        add_rect(slide, x, 2.84, pw, 3.86, body_bg, border_color=theme["border"], border_pt=0.75)
+        add_rect(slide, x, 2.32, pw, 4.38, body_bg, border_color=theme["border"], border_pt=0.75)
         items = pan["items"]
         n = len(items)
-        inner_y = 3.04
-        slot_h = 3.46 / max(n, 1)
+        inner_y = 2.52
+        slot_h = 3.98 / max(n, 1)
         for it in items:
             if isinstance(it, dict):
                 lines = [
@@ -1313,16 +2015,16 @@ def build_closing_sources(slide, spec: dict, theme: Dict[str, RGBColor], _hex: D
             margin_tb=0,
         )
 
-    add_textbox(
+    tb_cls_title = add_textbox(
         slide,
         0.65,
         0.84,
         12.03,
-        1.25,
+        1.16,
         [
             {
                 "text": spec["title"],
-                "size": 31,
+                "size": spec.get("title_size", 28),
                 "bold": True,
                 "color": theme["white"],
                 "line_spacing": 1.15,
@@ -1332,6 +2034,7 @@ def build_closing_sources(slide, spec: dict, theme: Dict[str, RGBColor], _hex: D
         margin_lr=0,
         margin_tb=0,
     )
+    tb_cls_title.name = "slide_title"
 
     # Closing statement card
     add_rect(slide, 0.65, 2.26, 12.03, 1.50, theme["navy_card"])
@@ -1502,16 +2205,22 @@ def build_sources_list(slide, spec: dict, theme: Dict[str, RGBColor], _hex: Dict
 
 LAYOUT_BUILDERS = {
     "cover": build_cover,
+    "two_cases_compare": build_two_cases_compare,
     "hero_stat_story": build_hero_stat_story,
     "table_highlight": build_table_highlight,
     "split_compare": build_split_compare,
+    "screenshot_hero": build_screenshot_hero,
     "process_flow": build_process_flow,
+    "flow_and_shots": build_flow_and_shots,
     "three_columns": build_three_columns,
+    "workarounds_and_shot": build_workarounds_and_shot,
     "architecture_split": build_architecture_split,
     "grid_2x2": build_grid_2x2,
     "eval_metrics": build_eval_metrics,
+    "chart_and_insights": build_chart_and_insights,
     "two_panels": build_two_panels,
     "layers_stack": build_layers_stack,
+    "today_vs_round2": build_today_vs_round2,
     "closing_sources": build_closing_sources,
     "sources_list": build_sources_list,
 }
@@ -1629,18 +2338,79 @@ def count_body_words_in_spec(spec: dict) -> int:
     elif layout == "closing_sources":
         parts.append(spec.get("closing_line", ""))
         parts.extend(spec.get("sources_lines", []))
+    elif layout == "two_cases_compare":
+        for side in (spec["left"], spec["right"]):
+            parts.extend([side.get("amount", ""), side.get("subhead", ""), side.get("outcome", "")])
+            parts.extend(side.get("bullets", []))
+        parts.append(spec.get("takeaway", ""))
+    elif layout == "screenshot_hero":
+        parts.extend([spec.get("caption", ""), spec.get("shot_label", "")])
+    elif layout == "flow_and_shots":
+        for st in spec.get("steps", []):
+            parts.append(st.get("title", ""))
+        parts.extend([spec.get("invariant", ""), spec.get("shot_label", "")])
+    elif layout == "workarounds_and_shot":
+        for it in spec.get("workarounds", []):
+            parts.extend([it.get("title", ""), it.get("gap", ""), it.get("watch", "")])
+        parts.append(spec.get("shot_label", ""))
+    elif layout == "chart_and_insights":
+        parts.append(spec.get("chart_note", ""))
+        for ins in spec.get("insights", []):
+            parts.extend([ins.get("heading", ""), ins.get("body", "")])
+        parts.append(spec.get("warning", ""))
+    elif layout == "today_vs_round2":
+        for side in (spec["today"], spec["round2"]):
+            for it in side.get("items", []):
+                parts.extend([it.get("label", ""), it.get("text", "")])
+        parts.append(spec.get("milestone", ""))
     elif layout == "sources_list":
         return 0
 
     return sum(len(p.split()) for p in parts if p)
 
 
+BANNED_PHRASES = [
+    "thất bại an toàn",
+    "tiêm lệnh",
+    "lệnh tiêm",
+    "tệp vnpt ai",
+    "add-on",
+    "59/60",
+]
+
+
+def _wrap_lines_for_check(text: str, pt: float, bold: bool, avail_w_px: float, safety: float = 1.0) -> List[str]:
+    out: List[str] = []
+    for hard in text.split("\n"):
+        words = hard.split()
+        if not words:
+            continue
+        cur = words[0]
+        for w in words[1:]:
+            cand = cur + " " + w
+            if _measure_text_px(cand, pt, bold) * safety <= avail_w_px:
+                cur = cand
+            else:
+                out.append(cur)
+                cur = w
+        out.append(cur)
+    return out
+
+
 def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
     overflows: List[str] = []
     small_fonts: List[str] = []
     missing_notes: List[int] = []
+    orphan_titles: List[str] = []
+    banned_hits: List[str] = []
     min_body_font = 999.0
     min_source_font = 999.0
+
+    def _check_banned(where: str, text: str) -> None:
+        low = text.lower()
+        for phrase in BANNED_PHRASES:
+            if phrase in low:
+                banned_hits.append(f"{where}: banned phrase '{phrase}' in '{text[:60]}'")
 
     for s_idx, slide in enumerate(prs.slides, start=1):
         notes_txt = ""
@@ -1648,16 +2418,50 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
             notes_txt = slide.notes_slide.notes_text_frame.text.strip()
         if not notes_txt:
             missing_notes.append(s_idx)
+        else:
+            _check_banned(f"Slide {s_idx} notes", notes_txt)
 
         for shp in slide.shapes:
             is_source_el = shp.name in ("source_line", "source_slide")
             floor_pt = 10.0 if is_source_el else 18.0
+
+            if shp.has_chart:
+                chart = shp.chart
+                if chart.has_title and chart.chart_title.has_text_frame:
+                    for p in chart.chart_title.text_frame.paragraphs:
+                        for r in p.runs:
+                            if r.text.strip() and r.font.size:
+                                pt = r.font.size.pt
+                                min_body_font = min(min_body_font, pt)
+                                if pt < 18.0:
+                                    small_fonts.append(f"Slide {s_idx} chart title: {pt:.1f}pt < 18pt")
+                for ax_name, ax in (("value_axis", chart.value_axis), ("category_axis", chart.category_axis)):
+                    try:
+                        sz = ax.tick_labels.font.size
+                        if sz:
+                            pt = sz.pt
+                            min_body_font = min(min_body_font, pt)
+                            if pt < 18.0:
+                                small_fonts.append(f"Slide {s_idx} chart {ax_name}: {pt:.1f}pt < 18pt")
+                    except Exception:
+                        pass
+                try:
+                    dls = chart.plots[0].data_labels
+                    if dls.font.size:
+                        pt = dls.font.size.pt
+                        min_body_font = min(min_body_font, pt)
+                        if pt < 18.0:
+                            small_fonts.append(f"Slide {s_idx} chart data_labels: {pt:.1f}pt < 18pt")
+                except Exception:
+                    pass
+                continue
 
             if shp.has_text_frame:
                 tf = shp.text_frame
                 raw = tf.text.strip()
                 if not raw:
                     continue
+                _check_banned(f"Slide {s_idx} ({shp.name or 'text'})", raw)
                 for p in tf.paragraphs:
                     for r in p.runs:
                         if r.text.strip() and r.font.size:
@@ -1684,6 +2488,22 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
                         f"Slide {s_idx} textbox '{raw[:40]}': est {est_h:.2f}in > avail {avail_h:.2f}in"
                     )
 
+                # Check title orphan wrapping (at 1.00x and 1.05x width safety)
+                if shp.name == "slide_title":
+                    title_pt = max((r.font.size.pt for p in tf.paragraphs for r in p.runs if r.font.size), default=24.0)
+                    for mult in (1.00, 1.05):
+                        lines = _wrap_lines_for_check(raw, title_pt, True, avail_w * 96.0, safety=mult)
+                        if len(lines) >= 2 and len(lines[-1].split()) <= 2:
+                            orphan_titles.append(
+                                f"Slide {s_idx} title (x{mult:.2f}): last line has {len(lines[-1].split())} word(s): '{lines[-1]}'"
+                            )
+                            break
+                        if len(lines) >= 3:
+                            orphan_titles.append(
+                                f"Slide {s_idx} title (x{mult:.2f}): wraps to {len(lines)} lines"
+                            )
+                            break
+
             if shp.has_table:
                 tbl = shp.table
                 for r_idx, row in enumerate(tbl.rows):
@@ -1693,6 +2513,7 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
                         raw = tf.text.strip()
                         if not raw:
                             continue
+                        _check_banned(f"Slide {s_idx} table[{r_idx},{c_idx}]", raw)
                         for p in tf.paragraphs:
                             for r in p.runs:
                                 if r.text.strip() and r.font.size:
@@ -1723,6 +2544,8 @@ def inspect_presentation(prs: Presentation) -> Dict[str, Any]:
         "overflows": overflows,
         "small_fonts": small_fonts,
         "missing_notes": missing_notes,
+        "orphan_titles": orphan_titles,
+        "banned_hits": banned_hits,
     }
 
 
@@ -1775,21 +2598,31 @@ def main(argv: List[str]) -> int:
         f"Built {out_path} from {in_path} "
         f"(slides={report['slides']}, min_body_font={report['min_font_pt']:.1f}pt, "
         f"min_source_font={src_pt_str}, overflows={len(report['overflows'])}, "
+        f"orphans={len(report['orphan_titles'])}, banned={len(report['banned_hits'])}, "
         f"missing_notes={len(report['missing_notes'])})"
     )
     print(f"Body word counts: {wc_summary}")
+    failed = False
     if report["overflows"]:
         for ov in report["overflows"]:
             sys.stderr.write(f"OVERFLOW: {ov}\n")
-        return 1
+        failed = True
     if report["small_fonts"]:
         for sf in report["small_fonts"]:
             sys.stderr.write(f"SMALL FONT: {sf}\n")
-        return 1
+        failed = True
+    if report["orphan_titles"]:
+        for ot in report["orphan_titles"]:
+            sys.stderr.write(f"ORPHAN TITLE: {ot}\n")
+        failed = True
+    if report["banned_hits"]:
+        for bh in report["banned_hits"]:
+            sys.stderr.write(f"BANNED PHRASE: {bh}\n")
+        failed = True
     if report["missing_notes"]:
         sys.stderr.write(f"MISSING NOTES: slides {report['missing_notes']}\n")
-        return 1
-    return 0
+        failed = True
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -1,63 +1,67 @@
 1
-00:00:00,100 --> 00:00:07,533
-In November 2026 in Ha Tinh, a customer born in 1962 tried to withdraw 921M VND after fake-official coaching.
+00:00:00,100 --> 00:00:05,100
+If the bank asks, just say it is for your child's house.
 
 2
-00:00:07,733 --> 00:00:15,167
-Scammers coached her to keep it secret and say it was for her child's house. Branch staff noticed and saved it.
+00:00:05,300 --> 00:00:08,900
+Don't tell anyone at home.
 
 3
-00:00:15,367 --> 00:00:23,533
-In an app there is no teller. Second Thought turns the 24-hour hold for transfers over 400M VND into a live check.
+00:00:09,100 --> 00:00:13,100
+It is for my child's house.
 
 4
-00:00:23,733 --> 00:00:31,033
-Same sentence: "for my child's house." Bac Hoa's payee matches his son, so his normal wait continues with no blame.
+00:00:13,800 --> 00:00:16,000
+Hold on!
 
 5
-00:00:31,233 --> 00:00:38,667
-Ba Lan's payee is a stranger. Second Thought immediately shows the script card, reading the scammer's cover story.
+00:00:16,200 --> 00:00:26,233
+That coaching is real. In November a customer in Hà Tĩnh was told to say exactly this. Bank staff called the police, and VND 921 million was saved.
 
 6
-00:00:38,867 --> 00:00:46,467
-"Hold on — scammers often coach victims to say it is for a child's house." Confirming secrecy raises signals live.
+00:00:26,433 --> 00:00:34,433
+Less than two weeks earlier, a young person in Dĩ An lost over VND 1.98 billion through many transfers in a single day.
 
 7
-00:00:46,667 --> 00:00:54,833
-Ba Lan sends a fake arrest warrant demanding a transfer. Fixed rules decide handover — the AI model never decides.
+00:00:34,633 --> 00:00:44,033
+By March 2027 banks must offer a waiting period for large transfers. But during the wait, the scammer is still on the line.
 
 8
-00:00:55,033 --> 00:01:03,033
-Specialist Minh sees one evidence page: signals, quotes, and the script card. A human makes the final decision.
+00:00:44,233 --> 00:00:54,633
+Second Thought uses that wait to ask again. Bác Hòa and Bà Lan say the same sentence. His payee is his son, so his wait simply continues.
 
 9
-00:01:03,233 --> 00:01:10,900
-Next morning at the branch, the simulated robot continues the same case and guides her directly to Specialist Minh.
+00:00:54,833 --> 00:01:03,033
+Bà Lan's payee is a stranger. Hold on: did someone tell you to say it is for your child's house?
 
 10
-00:01:11,100 --> 00:01:18,767
-Now let's try to beat the rules. Starting from a 500M VND transfer to a new payee, there are zero signals yet.
+00:01:03,233 --> 00:01:10,833
+She shows the arrest warrant they sent. Police never make anyone transfer money to prove innocence.
 
 11
-00:01:18,967 --> 00:01:28,967
-Typing a lie live in southern speech: "for my child's house, they told me not to tell family." Result rises to offer extend.
+00:01:11,033 --> 00:01:19,433
+Specialist Minh gets all the evidence on one page. He decides, not the AI.
 
 12
-00:01:29,167 --> 00:01:39,033
-Next, the user switches off the wait. Strong signals from two acts combine, escalating the evidence page to handover.
+00:01:19,633 --> 00:01:29,033
+Now try to beat it. Lie. Deny. Switch off the wait. Split the money.
 
 13
-00:01:39,233 --> 00:01:49,233
-Typing a southern-speech admission, then denying everything: evidence keeps growing and the result never goes down.
+00:01:29,233 --> 00:01:37,233
+Denying erases nothing. And every way round it becomes one more piece of evidence.
 
 14
-00:01:49,433 --> 00:01:57,667
-On the Edge Cases page, all 28 scenarios — from coached victims to genuine customers — run live through the rules and match.
+00:01:37,433 --> 00:01:47,433
+On simulated cases it had never seen, asking the purpose caught 5 of 29 coached victims. Second Thought caught 21.
 
 15
-00:01:57,867 --> 00:02:05,867
-Including scams in passing, southern or unaccented speech, and real customs duty — and it never labels a transfer safe.
+00:01:47,633 --> 00:01:56,633
+The rest slipped through because keywords do not understand everything people say. That is the job of SmartBot and SmartVoice in round two.
 
 16
-00:02:06,067 --> 00:02:13,367
-Second Thought — "Khoan da!" Rules decide, AI listens, humans take responsibility.
+00:01:56,833 --> 00:02:02,433
+Bà Lan had enough warnings. She needed one question at the right time.
+
+17
+00:02:02,633 --> 00:02:08,833
+Second Thought. Hold on!

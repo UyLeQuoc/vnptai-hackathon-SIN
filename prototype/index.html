@@ -2230,7 +2230,7 @@
       const SOURCE_LABELS = {
         facts: 'Dữ kiện ngân hàng',
         text: 'Lời khách nhập/chạm',
-        document: 'Văn bản giấy tờ (OCR)',
+        document: 'Văn bản giấy tờ (OCR mô phỏng)',
         tap: 'Nút chạm',
         payee_name: 'Đối chiếu tên người nhận',
         silence: 'Khách không trả lời',
@@ -2289,7 +2289,7 @@
           shortLabel: 'Lệnh giả & OCR',
           durationSec: 18,
           beatSec: 8,
-          cue: '00:36–00:54 — Bà Lan gửi ảnh "lệnh bắt" giả mạo. SmartReader trích xuất chữ, bộ luật cố định bắt cờ cứng và quyết định chuyển chuyên viên — không phải LLM quyết.'
+          cue: '00:36–00:54 — Bà Lan gửi ảnh "lệnh bắt" giả mạo. SmartReader mô phỏng (dự kiến vòng 2) trích xuất chữ, bộ luật cố định bắt cờ cứng và quyết định chuyển chuyên viên — không phải mô hình AI tự quyết.'
         },
         {
           id: 'story-4',
@@ -2947,7 +2947,7 @@
                 </p>
               </div>
               <div class="vnpt-chips">
-                <span class="vnpt-chip">SmartUX (chữ ≥ 18px)</span>
+                <span class="vnpt-chip">Chữ lớn ≥ 18px (mô phỏng SmartUX • vòng 2)</span>
                 <span class="vnpt-chip">Bộ luật cố định</span>
               </div>
             </div>
@@ -2985,7 +2985,7 @@
                       <div style="font-weight:800;margin-bottom:4px;">${esc(resultText(hoa.result))}</div>
                       <div>Số tín hiệu: ${hoa.signals.length}. Không ai bị quy chụp, thời gian chờ 24 giờ tiếp tục bình thường.</div>
                     </div>
-                    <div class="p-voice-note">Trao đổi bằng chạm hoặc gõ chữ (giọng nói sẽ có ở vòng 2).</div>
+                    <div class="p-voice-note">Mô phỏng bằng chạm hoặc gõ chữ (SmartVoice &amp; SmartBot dự kiến ở vòng 2).</div>
                   </div>
                 </div>
               </section>
@@ -3080,7 +3080,7 @@
                   <span class="phone-mode-tag">Chạm / gõ chữ</span>
                 </div>
                 <div class="phone-body">
-                  <div class="p-voice-note">Trao đổi bằng chạm hoặc gõ chữ (giọng nói qua SmartVoice có ở vòng 2).</div>
+                  <div class="p-voice-note">Mô phỏng bằng chạm hoặc gõ chữ (SmartVoice &amp; SmartBot dự kiến ở vòng 2).</div>
 
                   <div class="chat-list" aria-label="Hội thoại với Bà Lan">
                     <div class="bubble bubble-user">
@@ -3141,8 +3141,8 @@
                 '<strong>Cơ sở khoa học có giới hạn rõ:</strong> Thử nghiệm ngẫu nhiên trên hơn 4.000 người trưởng thành ở Mỹ cho thấy chỉ ra khuôn mẫu lừa đảo giúp nhận diện tốt hơn mà không làm giảm tin cậy vào thông điệp thật, dù hiệu quả phai dần theo thời gian (chưa đo trên lừa đảo qua điện thoại tại Việt Nam).',
                 '<strong>Có ích ngay cả khi khách chưa nhận:</strong> Nếu bà Lan bấm "Bỏ qua", bà vẫn đã đọc thấy đúng câu kẻ gian vừa dặn mình.'
               ],
-              vnpt: ['Bộ luật cố định & thẻ kịch bản', 'SmartBot (vòng 2)', 'SmartVoice (vòng 2)', 'SmartUX'],
-              guardrail: 'Bản mô phỏng dùng chạm và gõ chữ; giọng nói hai chiều qua SmartVoice được tích hợp ở vòng 2.',
+              vnpt: ['Bộ luật cố định & thẻ kịch bản (chạy ngay)', 'SmartBot (mô phỏng • vòng 2)', 'SmartVoice (mô phỏng • vòng 2)', 'SmartUX (mô phỏng • vòng 2)'],
+              guardrail: 'Bản mô phỏng hiện dùng chạm và gõ chữ; SmartVoice và SmartBot dự kiến tích hợp ở vòng 2.',
               cue: step.cue
             })}
           </div>
@@ -3166,7 +3166,7 @@
                 <div class="phone-sim-strip">Bản mô phỏng, dữ liệu hư cấu</div>
                 <div class="phone-app-header">
                   <div class="phone-bank-name"><span>Second Thought • Đối chiếu giấy tờ</span></div>
-                  <span class="phone-mode-tag">SmartReader</span>
+                  <span class="phone-mode-tag">SmartReader (mô phỏng • vòng 2)</span>
                 </div>
                 <div class="phone-body">
                   <div class="warrant-photo ${warrantSpotlight}" aria-label="Ảnh chụp giấy giả mạo được quét OCR">
@@ -3186,7 +3186,7 @@
                       </div>
                     </div>
                     <div class="warrant-footer-row">
-                      <span class="ocr-badge">OCR → Bộ luật: ${lan.signals.length} tín hiệu</span>
+                      <span class="ocr-badge">OCR mô phỏng (vòng 2) → Bộ luật: ${lan.signals.length} tín hiệu</span>
                       <span class="fake-stamp">DẤU MÔ PHỎNG</span>
                     </div>
                   </div>
@@ -3221,8 +3221,8 @@
 
             ${renderContextPanel({
               stepTag: 'Bước 3 / 5 • Giấy tờ giả mạo & bộ luật cố định',
-              title: 'Văn bản OCR chỉ là dữ liệu; luật cố định đưa ra quyết định',
-              lead: 'Bà Lan chụp lại "lệnh bắt" kẻ gian gửi. Toàn bộ văn bản OCR đi trực tiếp qua bộ luật cố định như dữ liệu thuần; tổ hợp cờ cứng khóa hồ sơ ở mức chuyển chuyên viên.',
+              title: 'Văn bản giấy tờ chỉ là dữ liệu; luật cố định đưa ra quyết định',
+              lead: 'Bà Lan chụp lại "lệnh bắt" kẻ gian gửi. Văn bản OCR mô phỏng (SmartReader dự kiến tích hợp ở vòng 2) đi trực tiếp qua bộ luật cố định như dữ liệu thuần; tổ hợp cờ cứng khóa hồ sơ ở mức chuyển chuyên viên.',
               engineBoxHtml: `
                 <div class="engine-mini-box">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -3236,7 +3236,7 @@
                 '<strong>Không thể thuyết phục để hạ mức:</strong> Ngay cả khi kẻ gian dặn bà Lan chối hết ở câu sau, kết quả của bộ luật chỉ tăng chứ không giảm.',
                 '<strong>Người liên hệ tin cậy có sự đồng ý:</strong> Chỉ báo cho con gái (chị Hà, đã đăng ký trước) khi bà Lan chủ động bấm đồng ý.'
               ],
-              vnpt: ['SmartReader OCR (vòng 2)', 'Bộ luật cố định (chạy ngay)', 'Thẻ kịch bản'],
+              vnpt: ['SmartReader OCR (mô phỏng • vòng 2)', 'Bộ luật cố định (chạy ngay)', 'Thẻ kịch bản (chạy ngay)'],
               guardrail: 'Không dùng tên cơ quan hay quốc huy thật; giấy mô phỏng ghi rõ "CƠ QUAN ... (giả mạo)".',
               cue: step.cue
             })}
@@ -3322,7 +3322,7 @@
                 <div class="panel-box">
                   <h2 class="panel-heading">
                     <span>2. Giấy tờ &amp; thẻ kịch bản</span>
-                    <span class="panel-tag">SmartReader OCR</span>
+                    <span class="panel-tag">SmartReader OCR (mô phỏng • vòng 2)</span>
                   </h2>
                   <div class="evidence-mini-warrant">
                     <div style="font-weight:800;color:var(--red-ink);margin-bottom:4px;">
@@ -3742,7 +3742,7 @@
                 <section class="panel-box" aria-label="Đóng vai khách hàng trả lời">
                   <h2 class="panel-heading">
                     <span>2. Đóng vai khách hàng (gõ hoặc chạm)</span>
-                    <span class="panel-tag">Giọng nói sẽ có ở vòng 2</span>
+                    <span class="panel-tag">SmartVoice &amp; SmartBot (mô phỏng • vòng 2)</span>
                   </h2>
                   <p style="margin:0 0 10px;font-size:14px;color:var(--ink-secondary);">
                     Bản mô phỏng nhận câu trả lời bằng gõ chữ hoặc nút chạm (không giả lập micro). Mọi nội dung gõ vào chỉ được xử lý như văn bản thuần.
@@ -3886,12 +3886,12 @@
 
             <div class="edge-summary-bar">
               <div class="kpi-cell">
-                <div class="kpi-label">Tổng số dòng chạy qua bộ luật</div>
-                <div class="kpi-val">${totalRows} tình huống</div>
+                <div class="kpi-label">Phạm vi kiểm chứng thiết kế</div>
+                <div class="kpi-val">27 tình huống, ${totalRows} lượt kiểm</div>
               </div>
               <div class="kpi-cell">
                 <div class="kpi-label">Khớp kỳ vọng</div>
-                <div class="kpi-val kpi-val--green">${passCount} / ${totalRows}</div>
+                <div class="kpi-val kpi-val--green">${passCount} / ${totalRows} lượt kiểm</div>
               </div>
               <div class="kpi-cell">
                 <div class="kpi-label">Dòng có khác biệt</div>
@@ -3923,7 +3923,7 @@
 
             <section class="panel-box" aria-label="Bảo vệ tầng sản phẩm và dữ liệu E23-E24">
               <h2 class="panel-heading">
-                <span>Nguyên tắc bảo vệ tầng sản phẩm &amp; dữ liệu (E23–E24, ngoài phạm vi hàm quy tắc thuần)</span>
+                <span>Nguyên tắc bảo vệ tầng sản phẩm &amp; dữ liệu (E23–E24, ngoài phạm vi bộ luật thuần)</span>
                 <span class="panel-tag">Giới hạn công khai</span>
               </h2>
               <div class="arch-grid">

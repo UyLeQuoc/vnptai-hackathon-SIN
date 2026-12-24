@@ -20,23 +20,40 @@
       "notes": "Introduce Second Thought (Vietnamese catchphrase: \"Khoan đã!\"), Track 1, Topic 01 (BFSI: risk management and customer experience), solo entry (1 member). Under State Bank of Vietnam document 6190/NHNN-TT dated 20/07/2026 [S1], banks must offer transfer limits and waiting periods before 01/03/2027 (default VND 400 million and at least 24 hours for payees who have not received that much from the customer in 1 year). Circular 53/2026/TT-NHNN, in force from 15/11/2026 [S5], keeps responsibility with humans. Transparency note: no user interviews were conducted in Round 1; the problem is grounded in published cases, official data, and research."
     },
     {
-      "layout": "hero_stat_story",
-      "eyebrow": "02 · REAL-WORLD CASE",
-      "title": "Scammers rehearse victims' answers — asking the purpose alone fails [S13]",
-      "stat_value": "VND 921\nmillion",
-      "stat_caption": "Hà Tĩnh, 02/11/2026\nCustomer born 1962 [S13]",
-      "points": [
-        "Fake police demanded secrecy and \"for my child's house\" [S13].",
-        "Agribank Nầm called police in time [S13]; in Dĩ An, self-transfers lost >VND 1.98 billion [S24].",
-        "In an app with no teller, routine questions collect rehearsed lies."
-      ],
-      "source_line": "Sources: [S13] CafeF (Hà Tĩnh 02/11/2026) · [S24] Luật sư VN (Dĩ An 21/10/2026)",
-      "notes": "Real case in Hà Tĩnh on 02/11/2026 [S13]: a customer born in 1962 was told by a fake official to withdraw VND 921 million, keep it secret, and tell the bank it was for her child to build a house; Agribank Nầm staff called Tứ Mỹ police in time. Conversely, victims making transfers themselves have nobody to intervene: in Dĩ An on 21/10/2026, a victim born in 2008 called around 09:00 lost over VND 1.98 billion across many transfers the same day [S24]; in HCMC on 01/06/2026, a woman lost nearly VND 600 million across many transfers [S23]. Similar counter saves: LPBank Lục Nam stopped VND 400 million for a 65-year-old [S7]; Agribank Cầu Ràm stopped VND 260 million for a customer born in 1953 [S8]. Broader scale: over VND 6,000 billion lost to online fraud in the first 11 months of 2025, with police impersonation most common [S3]. A 12/2025 National Cybersecurity Association survey of 60,300 users [S4] found victims fell from 0.45% to 0.18% (state the decline openly), yet only 32.12% reported. International sources also warn of scam-coaching (ANZ 08/2026 [S14]; Which? UK [S15]). No primary interviews were conducted."
+      "layout": "two_cases_compare",
+      "eyebrow": "02 · TWO REAL CASES",
+      "title": "Two real cases: staff saved money at a counter; self-transfers lost it",
+      "title_size": 22.5,
+      "left": {
+        "heading": "Hà Tĩnh · 02/11/2026 [S13]",
+        "tone": "kept",
+        "amount": "VND 921 million",
+        "subhead": "Born 1962 · At branch counter",
+        "bullets": [
+          "Fake official told her to keep quiet and say \"for my child's house\".",
+          "Agribank Nầm staff called local police in time."
+        ],
+        "outcome": "Money kept"
+      },
+      "right": {
+        "heading": "Dĩ An · 21/10/2026 [S24]",
+        "tone": "lost",
+        "amount": "> VND 1.98 billion",
+        "subhead": "Born 2008 · Many transfers",
+        "bullets": [
+          "Called by fake police around 09:00, sold family valuables.",
+          "Made many transfers the same day as instructed."
+        ],
+        "outcome": "Over VND 1.98 billion lost"
+      },
+      "takeaway": "Without a teller face to face, asking \"what is this for?\" only collects the rehearsed answer.",
+      "source_line": "Sources: [S13] CafeF (Hà Tĩnh 02/11/2026) · [S24] Luật sư VN (Dĩ An 21/10/2026; article names no channel)",
+      "notes": "Compare two real published cases: (1) In Hà Tĩnh on 02/11/2026 [S13], a customer born in 1962 was told by a fake official to withdraw VND 921 million, keep it secret, and tell the bank it was for her child to build a house; Agribank Nầm staff called Tứ Mỹ police in time and the money was kept. (2) In Dĩ An on 21/10/2026 [S24], a victim born in 2008 was called around 09:00 by fake police, sold family valuables, and made many transfers to accounts they named, losing over VND 1.98 billion and reporting it the same day (note: [S24] does not name the transfer channel, so do not claim it was an app). Similarly, in HCMC on 01/06/2026 [S23], a woman lost nearly VND 600 million through many transfers (channel also unnamed). Other branch saves: LPBank Lục Nam stopped VND 400 million for a 65-year-old [S7]; Agribank Cầu Ràm stopped VND 260 million for a customer born in 1953 [S8]. Broader scale: over VND 6,000 billion lost to online fraud in the first 11 months of 2025, with police impersonation most common [S3]. A 12/2025 National Cybersecurity Association survey of 60,300 users [S4] found victims fell from 0.45% to 0.18% (state the decline openly), yet only 32.12% reported. International sources also warn of scam-coaching (ANZ 08/2026 [S14]; Which? UK [S15]). No primary interviews were conducted."
     },
     {
       "layout": "table_highlight",
       "eyebrow": "03 · FIVE-ACT MODEL",
-      "title": "We split scam scripts into 5 acts — the cover story exposes coaching",
+      "title": "Our five-act model: the rehearsed cover story exposes coaching",
       "headers": ["Act", "What the scammer does", "Genuine transfer?"],
       "col_widths": [0.22, 0.54, 0.24],
       "highlight_row": 4,
@@ -52,98 +69,78 @@
       "notes": "Police warn of 25 common online scam scripts in 5 groups (09/2026) [S12]: impersonating agencies, AI/deepfake/voice cloning, investment and jobs, online trading, and data theft/device takeover. Minh Hòa police (Phú Thọ, 2026) [S25] also asked banks to watch for 5 transfer reasons and customers following phone instructions. From published cases, we split a script into 5 acts — this five-act breakdown is our own model, not a police statement. Asking \"what is this for?\" only tests Act 4, where the victim already has a rehearsed answer [S13], [S14], [S15]. Second Thought cross-checks bank facts, reads the scammer's script aloud first, and watches the transfer route. Randomised US experiments with over 4,000 adults (Robb & Wendel, 2023) [S16] showed that exposing scam patterns improved detection without lowering trust in genuine messages, though the effect faded and was channel-specific; we have not measured it for phone scams in Vietnam."
     },
     {
-      "layout": "split_compare",
-      "eyebrow": "04 · SIMULATED DEMO",
-      "title": "Same sentence \"for my child's house\", two different results (simulated)",
-      "shared_quote": "Both customers say (simulated): \"Chuyển cho con làm nhà\"",
-      "left": {
-        "heading": "Bác Hòa · Genuine transfer",
-        "tone": "safe",
-        "bullets": [
-          "Sending VND 500 million (simulated) to his son.",
-          "Payee matches; nobody is accused."
-        ],
-        "outcome": "Continue normal wait"
-      },
-      "right": {
-        "heading": "Bà Lan, age 64 · Coached victim",
-        "tone": "alert",
-        "bullets": [
-          "Payee is a stranger (simulated).",
-          "Script read aloud; fake warrant scanned."
-        ],
-        "outcome": "Send to Specialist Minh"
-      },
-      "source_line": "Fictional simulated scenario; cover-story inspiration [S13] CafeF (Hà Tĩnh) · pre-bunking study [S16] Robb & Wendel (2023)",
-      "notes": "State clearly to judges: this demo story is fictional and simulated (not real customer data or interviews; VND 500 million and age 64 are simulated assumptions). Bác Hòa sends VND 500 million to his son; the payee name matches, so the normal wait continues with no accusation. Bà Lan, age 64, sends to a stranger; Second Thought says: \"Khoan đã bà ơi. Kẻ gian hay dặn: ngân hàng hỏi thì cứ nói chuyển cho con làm nhà. Có ai dặn bà như vậy không ạ?\" When she photographs the fake arrest warrant, SmartReader (planned for Round 2) OCRs the text and fixed rules flag an authority name paired with a transfer demand. Specialist Minh sees a 1-page evidence brief and decides. If she visits the branch next morning, the branch robot (planned for Round 2) continues the same case. Invite judges to pick any script and try to beat today's working prototype. Sources: [S13], [S16]."
+      "layout": "screenshot_hero",
+      "eyebrow": "04 · WORKING PROTOTYPE",
+      "title": "Same sentence \"for my child's house\", two different results",
+      "caption": "Bác Hòa: son matches · Bà Lan: stranger payee",
+      "shot_label": "Prototype screenshot, fictional data",
+      "image": "proposal/dist/shots/slide4-two-customers.png",
+      "source_line": "Prototype screenshot (Vietnamese UI), fictional data · Basis: [S13] CafeF (Hà Tĩnh) · 24h wait: [S1] 6190/NHNN-TT",
+      "notes": "Screenshot captured directly from our working prototype running on the real fixed rule engine (`prototype/index.html`, fictional data — not real customer records; VND 500 million and age 64 are simulated). Both customers say \"Tôi chuyển cho con làm nhà\" (\"for my child's house\") on a VND 500 million transfer to a new payee inside the 24-hour wait [S1]. Bác Hòa names his son Nguyễn Văn Nam, matching account holder NGUYEN VAN NAM: 0 signals, normal wait continues, nobody is accused. Bà Lan (age 64) names her son Nguyễn Văn Tuấn, while the payee is TRAN VAN HUNG (a stranger): the rule engine catches the mismatch, offers a longer wait, and opens the script card. Cover-story basis from Hà Tĩnh [S13]; pattern-exposure research from Robb & Wendel (2023) [S16]."
     },
     {
-      "layout": "process_flow",
-      "eyebrow": "05 · HOW IT WORKS",
-      "title": "Four steps during the wait [S1]: cross-check, scan papers, brief a specialist",
+      "layout": "flow_and_shots",
+      "eyebrow": "05 · HOW IT WORKS IN THE PROTOTYPE",
+      "title": "During the 24h wait [S1]: script card and one evidence page",
       "steps": [
-        {
-          "num": "01",
-          "title": "Trigger",
-          "body": "Held transfer [S1], fraud flag, or bypass."
-        },
-        {
-          "num": "02",
-          "title": "Cross-check",
-          "body": "Compare bank facts and read the script aloud."
-        },
-        {
-          "num": "03",
-          "title": "Scan papers",
-          "body": "SmartReader OCR; fixed rules catch red flags."
-        },
-        {
-          "num": "04",
-          "title": "Brief human",
-          "body": "One-page evidence brief for a specialist [S5]."
-        }
+        {"num": "01", "title": "Trigger [S1]"},
+        {"num": "02", "title": "Script card"},
+        {"num": "03", "title": "Scan papers"},
+        {"num": "04", "title": "Brief human [S5]"}
       ],
-      "invariant": "Never says \"safe\" · Never moves funds · Runs inside the signed-in app only [S27].",
-      "source_line": "Sources: [S1] 6190/NHNN-TT · [S5] Circular 53/2026 · [S20] SBV Payment Dept · [S25] Minh Hòa Police · [S27] Caller ID spoofing",
-      "notes": "6-step operational flow condensed into 4 stages: (1) Narrow trigger on held transfers [S1], flagged payees, split transfers to new payees, or turning off/raising the wait (not every SIMO warning). (2) Voice or tap conversation cross-checking purpose, payee, urgency, secrecy, and documents — aligned with Minh Hòa police indicators [S25]. (3) SmartReader (planned Round 2) OCRs documents the customer received; fixed rules flag combinations like an authority's name with a transfer demand. (4) Deterministic rules select 1 of 3 outcomes: continue normal wait, offer a longer wait, or escalate to a specialist; the specialist decides from a 1-page brief under Circular 53/2026 [S5]; an optional pre-chosen trusted contact can be alerted with consent (matching an expert recommendation in [S20], 07/2026). Runs inside the signed-in app only because caller-ID spoofing apps are widespread — seeing the bank's phone number does not mean the bank is calling [S27]."
+      "left_width": 3.68,
+      "left_shot": {
+        "label": "Script card",
+        "image": "proposal/dist/shots/slide5-script-card.png"
+      },
+      "right_shot": {
+        "label": "Evidence page · Specialist Minh [S5]",
+        "image": "proposal/dist/shots/slide5-evidence-page.png"
+      },
+      "invariant": "Never says \"safe\" · Never moves funds · App [S27]",
+      "shot_label": "Prototype screenshot, fictional data",
+      "source_line": "Sources: [S1] 6190/NHNN-TT · [S5] Circular 53/2026 · [S16] Robb & Wendel · [S25] Minh Hòa Police · [S27] Caller ID spoofing",
+      "notes": "Two live screenshots from the prototype running our real rule engine (Vietnamese UI, fictional data). Left: once the payee mismatch fires, Second Thought shows the script card reading the scammer's coached line aloud: \"Khoan đã bà ơi. Kẻ gian hay dặn: ngân hàng hỏi thì cứ nói chuyển cho con làm nhà. Có ai dặn bà như vậy không ạ?\" — helping the customer recognise the next line even if they stay silent [S16]. Right: after Bà Lan submits a photo of the fake arrest warrant (SmartReader OCR planned for Round 2), fixed rules assemble a single evidence page for Specialist Minh: all 5 signals by act, OCR text, script card, pre-chosen trusted contact (alerted only with consent, matching expert advice in [S20]), and 3 human decision options under Circular 53/2026 [S5]. Signals align with Minh Hòa police indicators [S25]. Runs inside the signed-in app only because caller-ID spoofing apps are widespread — seeing the bank's phone number does not mean the bank is calling [S27]."
     },
     {
-      "layout": "three_columns",
-      "eyebrow": "06 · CLOSING WAIT-PERIOD GAPS",
-      "title": "The 24-hour wait [S1] has three workarounds — Second Thought closes all three",
-      "columns": [
+      "layout": "workarounds_and_shot",
+      "eyebrow": "06 · WATCHING WORKAROUNDS & LIVE SANDBOX",
+      "title": "Three workarounds to the wait; Second Thought watches all three",
+      "workarounds": [
         {
           "num": "01",
           "title": "Split the amount",
           "gap_label": "Gap [S17]",
-          "gap": "Limit applies per transfer and account.",
-          "fix_label": "Second Thought",
-          "fix": "Sum new-payee transfers over 24h."
+          "gap": "Per transfer and account.",
+          "watch_label": "Watches",
+          "watch": "Sums new-payee transfers (24h)."
         },
         {
           "num": "02",
-          "title": "Disable wait / raise limit",
+          "title": "Opt out / raise limit",
           "gap_label": "Gap [S1]",
-          "gap": "Customers may change or opt out.",
-          "fix_label": "Second Thought",
-          "fix": "Start the check at that moment."
+          "gap": "Customers may change/opt out.",
+          "watch_label": "Watches",
+          "watch": "Starts check at that moment."
         },
         {
           "num": "03",
           "title": "Go to the counter",
           "gap_label": "Gap [S17]",
-          "gap": "Wait applies to online transfers only.",
-          "fix_label": "Second Thought",
-          "fix": "Continue the same case at branch."
+          "gap": "Online transfers only.",
+          "watch_label": "Watches",
+          "watch": "Continues case at branch (R2)."
         }
       ],
+      "shot_label": "Thử qua mặt · Prototype screenshot, fictional data",
+      "image": "proposal/dist/shots/slide6-try-to-beat.png",
       "source_line": "Sources: [S1] 6190/NHNN-TT · [S17] Luật sư VN, VOV · [S23] VTC News (HCMC) · [S24] Luật sư VN (Dĩ An)",
-      "notes": "State Bank document 6190/NHNN-TT [S1] sets a default of VND 400 million and 24 hours while allowing customers to change or opt out; policy explainers [S17] confirm the limit is counted per transaction and per payment account for online transfers (cancelling a held transfer also requires customer verification). Real cases confirm rapid multi-transfer losses: nearly VND 600 million in HCMC [S23] and over VND 1.98 billion in Dĩ An the same day [S24], plus branch withdrawals [S7], [S8], [S13]. Cumulative 24-hour tracking and opt-out triggers already run today in our rule engine. The branch extension using VNPT AI's GenAI Robot (aligned with VNPT AI–GRGBanking agreement of 26/05/2026 [S10]) is planned for Round 2, not connected yet, and time-boxed to 0.5 days."
+      "notes": "State Bank document 6190/NHNN-TT [S1] sets defaults of VND 400 million and 24 hours while allowing customers to raise limits or opt out; policy explainers [S17] note the limit applies per transfer and per payment account for online transfers only. Real cases show rapid multi-transfer losses — nearly VND 600 million in HCMC [S23] and over VND 1.98 billion in Dĩ An [S24] — as well as branch withdrawals [S7], [S8], [S13]. Important distinction: Second Thought watches all three workarounds; we do not claim to block them outright because customers retain control under the regulation. Right screenshot shows the real \"Thử qua mặt\" (Try to beat it) sandbox in our prototype: loading preset E7 (two VND 300 million transfers to new payees) sums VND 600 million within 24 hours, triggers the conversation, and escalates to \"Offer longer wait\". Branch continuity via VNPT AI's GenAI Robot (aligned with VNPT AI–GRGBanking [S10]) is planned for Round 2 and time-boxed to 0.5 days."
     },
     {
       "layout": "architecture_split",
       "eyebrow": "07 · AI ARCHITECTURE & VNPT STACK",
-      "title": "Fixed rules run today to decide; VNPT AI is planned in Round 2 to listen",
+      "title": "Fixed rules decide today; VNPT AI listens in Round 2",
       "rules_panel": {
         "heading": "Fixed rules (run today)",
         "states": [
@@ -153,7 +150,7 @@
         ],
         "footer": "Evidence only escalates; AI never decides [S5]."
       },
-      "vnpt_headers": ["VNPT AI (R2)", "Planned role (not connected)"],
+      "vnpt_headers": ["VNPT AI (Round 2)", "Planned role (not connected)"],
       "vnpt_rows": [
         {"product": "SmartVoice", "role": "Two-way speech, summary"},
         {"product": "SmartBot", "role": "Scripted Q&A dialogue"},
@@ -162,12 +159,12 @@
         {"product": "No eKYC", "role": "Real owner transfers", "excluded": true}
       ],
       "source_line": "Sources: [S5] Circular 53/2026 (human accountability) · [S10] VNPT AI–GRGBanking · [S11] Law 91/2025 & Decree 356/2025",
-      "notes": "State plainly what exists today: the deterministic rule engine, interactive prototype, and 120 synthetic tests run now; SmartBot, SmartVoice, SmartReader, and GenAI Robot are planned for Round 2 and are not connected yet. Clear separation of duties: the language model only maps speech to a fixed signal list; deterministic rules choose among 3 outcomes monotonically — later denials never erase evidence. VNPT AI roles stay strictly within documented capabilities: SmartVoice (STT, TTS, summary), SmartBot (dialogue over approved scam-pattern docs), SmartReader (OCR), SmartUX (adaptive UI SDK for older users, no API), and GenAI Robot (0.5-day branch extension). Later phase adds vnSocial. eKYC, vnFace, SmartVision, and Camera AI are excluded from core because the genuine account holder initiates the transfer, so identity checks do not reveal psychological manipulation. Core runs solely on VNPT AI. Complies with Circular 53/2026 [S5] and Law 91/2025/QH15 + Decree 356/2025 [S11]."
+      "notes": "State plainly what exists today: the fixed rule engine, interactive prototype, and synthetic evaluation (including our second unseen 120-case set B) run now; SmartBot, SmartVoice, SmartReader, and GenAI Robot are planned for Round 2 and are not connected yet. Clear separation of duties: the language model only maps speech to a fixed signal list; fixed rules choose among 3 outcomes and only move upward — later denials never erase evidence. VNPT AI roles stay strictly within documented capabilities: SmartVoice (STT, TTS, summary), SmartBot (dialogue over approved scam-pattern docs), SmartReader (OCR), SmartUX (adaptive UI SDK for older users, no API), and GenAI Robot (0.5-day branch extension). Later phase adds vnSocial. eKYC, vnFace, SmartVision, and Camera AI are excluded from core because the genuine account holder initiates the transfer, so identity checks do not reveal psychological manipulation. Core runs solely on VNPT AI. Complies with Circular 53/2026 [S5] and Law 91/2025/QH15 + Decree 356/2025 [S11]."
     },
     {
       "layout": "table_highlight",
       "eyebrow": "08 · DIFFERENTIATION",
-      "title": "A coached victim will not ask an assistant — the bank must start the talk",
+      "title": "Coached victims do not ask for help — the bank must speak first",
       "headers": ["Feature", "24h wait [S1]", "Starling [S9]", "FALKIN [S9c]", "Second Thought"],
       "col_widths": [0.22, 0.17, 0.19, 0.18, 0.24],
       "highlight_col": 4,
@@ -179,14 +176,14 @@
         ["Hosted in VN", "—", "Gemini [S9b]", "Not stated", "VNPT AI (R2)"],
         ["Specialist brief", "No", "Not stated", "Not stated", "Yes, plus branch"]
       ],
-      "note_bar": "Complements Chống Lừa Đảo [S26]: it checks whether a link, number or account has been reported; we check whether the customer is being coached. Not a partner and no data used (terms allow personal, non-commercial use only).",
+      "note_bar": "Complements Chống Lừa Đảo [S26]: they check lists; we check coached callers (no data used).",
       "source_line": "Sources: [S1] 6190/NHNN-TT · [S9][S9b] Starling · [S9c] FALKIN · [S26] Chống Lừa Đảo (about, terms)",
       "notes": "Transparent comparison internationally and locally: Starling Bank (UK, 5 million customers, over 10 fraud types) waits for the customer to start a check and uses Google Gemini for image checks [S9], [S9b]; FALKIN (UK) embeds a layer for messages, listings, and payment requests [S9c]. \"Not stated\" means public articles do not say. Locally, Chống Lừa Đảo [S26] (founded 27/12/2020, social enterprise; dashboard showed 23,280,647 malicious sites on 25/12/2026) checks whether a link, phone number, bank account, email, or crypto wallet has been reported; Second Thought checks whether the customer is being coached during a transfer. They complement each other. Clearly state: Chống Lừa Đảo is not a partner and we use none of its data because its terms allow personal, non-commercial use only [S26]. In Vietnam, we found no bank offering this in public sources as of 25/12/2026. Note SIMO sent 5.8 million warnings in 1 year, with nearly 1.9 million paused or cancelled worth nearly VND 7,200 billion [S2] — never claim unpaused warnings were scams."
     },
     {
       "layout": "grid_2x2",
-      "eyebrow": "09 · EDGE CASES & SAFE FAILURE",
-      "title": "Designed for 27 edge cases and safe fallback when AI services fail",
+      "eyebrow": "09 · EDGE CASES & FALLBACK",
+      "title": "27 edge cases: keeps working cleanly when AI services fail",
       "cards": [
         {
           "title": "Genuine customers",
@@ -210,40 +207,41 @@
         }
       ],
       "source_line": "Sources: [S5] Circular 53/2026 · [S11] Law 91/2025 · [S18] Luật sư VN (online kidnapping) · [S19] Circular 77/2025 · [S27] Chống Lừa Đảo",
-      "notes": "All 27 edge cases are specified and covered by automated rule tests. Highlights: (1) Genuine customers: sending to a real child, urgent house deposit (urgency alone is weak), tax/court fees, negations (\"no police called me\"), mentioning a scam in passing, regional Vietnamese / unaccented text / speech-to-text slips, and real customs duty. (2) Online kidnapping: Ho Chi Minh City case on 23/10/2026 involving a victim born in 2008 kept alone on Zoom in a hotel [S18] triggers urgent escalation and guidance to call family or 113; active calls switch to silent tap mode. (3) Remote-control app detection integrates with banking-app controls required under Circular 77/2025 from 01/03/2026 [S19]. (4) Anti-impersonation: because apps that fake displayed phone numbers are widespread — seeing the bank's number does not mean the bank is calling [S27] — Second Thought talks only inside the signed-in app and never asks for OTPs or passwords; API/OCR outages fall back to taps without lowering risk level; prompt injection is ignored. Complies with Law 91/2025/QH15, Decree 356/2025 [S11] (replacing Decree 13/2023 on 01/01/2026), and Circular 53/2026 [S5]."
+      "notes": "All 27 edge cases are specified and covered by automated rule tests. Highlights: (1) Genuine customers: sending to a real child, urgent house deposit (urgency alone is weak), tax/court fees, negations (\"no police called me\"), mentioning a scam in passing, regional Vietnamese / unaccented text / speech-to-text slips, and real customs duty. (2) Online kidnapping: Ho Chi Minh City case on 23/10/2026 involving a victim born in 2008 kept alone on Zoom in a hotel [S18] triggers urgent escalation and guidance to call family or 113; active calls switch to silent tap mode. (3) Remote-control app detection integrates with banking-app controls required under Circular 77/2025 from 01/03/2026 [S19]. (4) Anti-impersonation and fallback: because apps that fake displayed phone numbers are widespread — seeing the bank's number does not mean the bank is calling [S27] — Second Thought talks only inside the signed-in app and never asks for OTPs or passwords; API/speech/OCR outages fall back to tap questions without lowering the risk level; hidden instructions inside customer text or documents are ignored because text is treated strictly as data. Complies with Law 91/2025/QH15, Decree 356/2025 [S11], and Circular 53/2026 [S5]."
     },
     {
-      "layout": "eval_metrics",
-      "eyebrow": "10 · MEASURED ON SYNTHETIC DATA (120 CASES)",
-      "title": "Tested on 120 synthetic cases: beats purpose-only check, proves SmartBot need",
-      "metrics": [
+      "layout": "chart_and_insights",
+      "eyebrow": "10 · SECOND, UNSEEN SYNTHETIC TEST SET",
+      "title": "Second, unseen synthetic test set: 21/29 coached victims caught",
+      "chart": {
+        "title": "Coached victims caught (out of 29)",
+        "series_name": "Cases caught",
+        "categories": ["Wait only", "Ask purpose", "Second Thought\n(keywords)"],
+        "values": [0, 5, 21],
+        "max_value": 30,
+        "major_unit": 10
+      },
+      "chart_note": "All 60 scams: 0 · 19 · 41 (60/60 ceiling)",
+      "insights": [
         {
-          "label": "Coached victims caught",
-          "value": "26/31",
-          "detail": "Asking purpose only caught 0/31 (measured on synthetic data).",
-          "tone": "navy"
+          "tone": "amber",
+          "heading": "51.0% signals read → SmartBot needed",
+          "body": "On new sentences, keywords read 51.0% of signals (vs 76.3% tuned on set A). Adding keywords does not generalise; SmartBot (Round 2) is needed."
         },
         {
-          "label": "Genuine customers (60)",
-          "value": "0/60",
-          "detail": "Wrongly sent to a specialist; 6/60 offered longer wait.",
-          "tone": "teal"
-        },
-        {
-          "label": "Keyword rules on speech",
-          "value": "52.6%",
-          "detail": "Misses natural speech → needs SmartBot (Round 2).",
-          "tone": "amber"
+          "tone": "teal",
+          "heading": "Genuine: 8/60 & 1/60 (bug fixed)",
+          "body": "1/60 handover came from a bug reading \"Hồng\" as \"không\" — fixed to 7/60 and 0/60 (scams stay 41/60; all signals heard hits 60/60 ceiling)."
         }
       ],
-      "caveat": "Measured on synthetic data: 120 cases written by an AI model, not real-world accuracy.",
-      "source_line": "Scenario basis for synthetic cases: [S12] 25 scam scripts (CafeF) · [S25] Minh Hòa Police (Người Quan Sát)",
-      "notes": "Every number on this slide is measured on synthetic data (120 held-out cases written blind before inspecting the rule engine): 60 scams (across all 5 police groups [S12], including 31 coached victims) and 60 risky-looking genuine transfers. Comparison on synthetic data: wait-only caught 0/60; asking purpose only caught 11/60 overall (0/31 coached); Second Thought met target escalation on 44/60 (73.3%), flagged at least a longer wait on 56/60 (93.3%), and caught 26/31 coached victims (83.9%). Among genuine customers, 6/60 (10.0%) were offered a longer wait and 0/60 were wrongly sent to a specialist. Current keyword rules extracted only 91/173 spoken text signals (52.6%), missing deepfake video calls, regional speech, speech-to-text slips, and natural secrecy phrasing — directly explaining why SmartBot is planned for Round 2 while deterministic rules keep final decisions. Emphasise clearly: all 120 cases are synthetic and AI-authored, not real-world accuracy."
+      "warning": "Synthetic AI-written data (120 cases: 60 scams, 60 genuine) — not real-world accuracy.",
+      "source_line": "Scenario basis for synthetic set: [S12] 25 scripts (CafeF) · [S25] Minh Hòa Police · Command: node eval/run.mjs cases-b.jsonl",
+      "notes": "Every number on this slide is measured on our second, unseen synthetic test set (`eval/cases-b.jsonl`, written from the design document without inspecting the engine or set A; keyword rules were not tuned to set B): 120 synthetic cases comprising 60 scams (29 coached victims) and 60 risky-looking genuine transfers. The native bar chart shows coached victims caught out of 29: Wait only 0/29; Ask the purpose 5/29 (17.2%); Second Thought with keyword rules 21/29 (72.4%). Across all 60 scams: Wait only 0/60; Ask the purpose 19/60 (31.7%); Second Thought with keyword rules 41/60 (68.3%). Among genuine customers: 8/60 (13.3%) were offered a longer wait or worse and 1/60 (1.7%) was handed over by mistake because of a real bug reading the name \"Hồng\" as the negation \"không\"; fixed afterwards, genuine alarms dropped to 7/60 (11.7%, all legitimate split transfers offered a longer wait) and 0/60 handovers, with scams unchanged at 41/60. On spoken signals: although tuning raised keyword coverage to 76.3% on set A, on new sentences in set B keyword rules read only 51.0% (79 of 155) — measured proof that adding keywords does not generalise and SmartBot is needed in Round 2. If every signal is heard, the unchanged decision rules catch 60/60 (and 29/29 coached): an upper bound, partly true by construction because labels and rules come from the same design document, not a forecast. Warning: all 120 cases are synthetic and AI-written, not real-world accuracy."
     },
     {
       "layout": "two_panels",
       "eyebrow": "11 · MARKET, BREAK-EVEN & GTM",
-      "title": "Stopping ~3 cases a year protects funds equal to the bank's fee (assumptions)",
+      "title": "Stopping ~3 cases/year matches the bank's fee (assumptions)",
       "left": {
         "heading": "Break-even & Market · assumptions",
         "tone": "highlight",
@@ -258,51 +256,53 @@
         "tone": "standard",
         "items": [
           {"label": "Buyer", "text": "Fraud and digital-banking heads."},
-          {"label": "Channel", "text": "Add-on to VNPT AI bank clients."},
+          {"label": "Channel", "text": "Sold alongside VNPT AI to existing bank clients."},
           {"label": "Pilot", "text": "Shadow mode before 01/03/2027 [S1]."}
         ]
       },
       "source_line": "Sources: [S1] 6190/NHNN-TT · [S6] >15B cashless tx · [S7][S8][S13] Published cases · [S21] 256.7M accounts · [S22] Biometrics",
-      "notes": "All market and break-even figures use the middle scenario of the attached Excel workbook (judges can edit input cells to recompute) and are explicitly marked as assumptions, not measurements. Middle assumptions: TAM 35 banks, SAM 16 banks reachable via VNPT AI, SOM 4 banks live in 18–24 months; platform fee VND 1.0 billion/bank/year + 40,000 conversations × VND 8,000 = VND 1.32 billion/bank/year -> TAM VND 46.2 billion, SAM VND 21.1 billion, SOM VND 5.3 billion a year. At an assumed average case of VND 0.45 billion (referencing three published cases: VND 0.26, 0.40, and 0.921 billion [S7][S8][S13]), preventing about 3 cases a year (1.32 / 0.45) protects as much customer money as the bank's annual fee (note: protected funds belong to customers, not bank revenue). Middle impact assumes 120 coached cases/bank/year and 40% additional stopped. Sourced context: 01/03/2027 deadline [S1], over 15 billion cashless transactions in the first 6 months of 2026 (+34.28%) [S6], nearly 256.7 million personal payment accounts as of 06/2026 [S21], over 154.5 million biometrically checked personal records by 24/04/2026 and nearly 89% of people aged 15+ banked [S22]. No interviews yet — bank user testing is step 1 of Round 2."
+      "notes": "All market and break-even figures use the middle scenario of the attached Excel workbook (judges can edit input cells to recompute) and are explicitly marked as assumptions, not measurements. Middle assumptions: TAM 35 banks, SAM 16 banks reachable through VNPT AI's existing bank clients, SOM 4 banks live in 18–24 months; platform fee VND 1.0 billion/bank/year + 40,000 conversations × VND 8,000 = VND 1.32 billion/bank/year -> TAM VND 46.2 billion, SAM VND 21.1 billion, SOM VND 5.3 billion a year. At an assumed average case of VND 0.45 billion (referencing three published cases: VND 0.26, 0.40, and 0.921 billion [S7][S8][S13]), preventing about 3 cases a year (1.32 / 0.45) protects as much customer money as the bank's annual fee (note: protected funds belong to customers, not bank revenue). Middle impact assumes 120 coached cases/bank/year and 40% additional stopped. Sourced context: 01/03/2027 deadline [S1], over 15 billion cashless transactions in the first 6 months of 2026 (+34.28%) [S6], nearly 256.7 million personal payment accounts as of 06/2026 [S21], over 154.5 million biometrically checked personal records by 24/04/2026 and nearly 89% of people aged 15+ banked [S22]. No interviews yet — bank user testing is step 1 of Round 2."
     },
     {
-      "layout": "layers_stack",
-      "eyebrow": "12 · WHAT RUNS TODAY & ROUND 2 PLAN",
-      "title": "Running today: rules, prototype, synthetic tests — VNPT APIs in Round 2",
-      "layers": [
-        {
-          "badge": "Layer 0 · Runs today",
-          "body": "Rule engine, interactive prototype, 120 synthetic tests."
-        },
-        {
-          "badge": "Layer 1 · Planned R2",
-          "body": "SmartBot dialogue extracting signals (not connected yet)."
-        },
-        {
-          "badge": "Layer 2 · Planned R2",
-          "body": "Two-way SmartVoice, SmartReader OCR (not connected yet)."
-        },
-        {
-          "badge": "Layer 3 · 0.5-day R2 trial",
-          "body": "GenAI Robot continuing branch cases (not connected yet)."
-        }
-      ],
-      "milestone": "Complete demo even if upper layers drop · Round 2 delivery 01/01 (02/01 buffer).",
-      "notes": "State plainly what exists today: the rule engine, interactive prototype, and 120 synthetic tests run now (offline, zero third-party dependencies). SmartBot, SmartVoice, SmartReader, and GenAI Robot are planned for Round 2 and are not connected yet. Building in 4 layers lets 1 person guarantee a complete end-to-end demo even if any upper layer drops. Round 2 schedule: 27–28/12 demo UI and expanded synthetic test set; 29/12 receive VNPT AI APIs and measure voice latency the same day; 30/12 complete core MVP flow; 31/12–01/01 full flow, evaluation, security hardening, and submit evening of 01/01 (keeping 02/01 as buffer). Real user testing with a partner bank is the first step of Round 2."
+      "layout": "today_vs_round2",
+      "eyebrow": "12 · WHAT RUNS TODAY VS ROUND 2",
+      "title": "Clear split: what runs today versus what is built in Round 2",
+      "today": {
+        "heading": "Runs today · Round 1",
+        "badge": "LIVE NOW",
+        "items": [
+          {"label": "Fixed rules (Layer 0)", "text": "Runs offline with zero outside AI."},
+          {"label": "Interactive prototype", "text": "2 customers, script card, \"Thử qua mặt\"."},
+          {"label": "Synthetic evaluation", "text": "27 edge cases; 120 unseen cases (set B)."}
+        ]
+      },
+      "round2": {
+        "heading": "Planned · Round 2",
+        "badge": "NOT LIVE",
+        "items": [
+          {"label": "Layer 1 · SmartBot", "text": "Reads natural speech into fixed signals."},
+          {"label": "Layer 2 · Voice & OCR", "text": "Two-way SmartVoice; SmartReader OCR."},
+          {"label": "Layer 3 · GenAI Robot", "text": "Continues branch cases (0.5-day trial)."},
+          {"label": "First step", "text": "User testing with a partner bank."}
+        ]
+      },
+      "milestone": "Complete demo even if Round 2 layers drop · Submit Round 2 on 01/01 (02/01 buffer).",
+      "notes": "State clearly what runs today versus what is planned for Round 2. Running today (Round 1, fully offline, zero third-party dependencies): the Layer 0 fixed rule engine (`engine/`), the interactive browser prototype (`prototype/index.html`) covering both customers, script card, evidence page, and \"Thử qua mặt\", plus 27 edge-case tests and our second, unseen 120-case synthetic set B. Planned for Round 2 (not connected to APIs yet): Layer 1 SmartBot to read natural Vietnamese speech; Layer 2 two-way SmartVoice and SmartReader document OCR; Layer 3 a half-day trial on the GenAI Robot simulator for branch continuity; with real user testing alongside a partner bank as step one. Round 2 schedule: 27–28/12 refine demo UI and tests; 29/12 receive VNPT AI APIs and measure voice latency the same day; 30/12 complete core MVP flow; 31/12–01/01 evaluation, security hardening, and submit evening of 01/01 (02/01 buffer). Losing any upper layer still leaves today's complete working demo."
     },
     {
       "layout": "closing_sources",
       "eyebrow": "13 · CLOSING",
-      "title": "\"Khoan đã!\" — let customers hear the scammer's script before funds leave",
+      "title": "\"Khoan đã!\" — let customers hear the script before paying",
+      "title_size": 28,
       "closing_line": "Do not let the 24-hour wait [S1] pass in silence. We invite judges to play a coached victim on today's live prototype.",
       "sources_heading": "Plain status before the full source list",
       "sources_lines": [
-        "Runs today: rule engine, interactive prototype, 120 synthetic tests.",
+        "Runs today: fixed rules, interactive prototype, unseen set B (120 synthetic cases).",
         "Planned for Round 2 (not connected yet): SmartBot, SmartVoice, SmartReader, Robot.",
         "Every outside fact is traced to [S1–S27] on the next slide."
       ],
       "source_line": "Sources: [S1] SBV Doc 6190/NHNN-TT · Full list of 29 verified sources [S1–S27] on slide 14",
-      "notes": "Closing summary for judges: (1) The 24-hour waiting period from 01/03/2027 [S1] breaks psychological coaching only when paired with a proactive conversation; (2) Running today: rule engine, interactive prototype, and 120 synthetic tests; SmartBot, SmartVoice, SmartReader, and GenAI Robot are planned for Round 2 and not connected yet; (3) No interviews in Round 1, no real personal data, and no Chống Lừa Đảo data used [S26]; (4) Invite judges to test the live prototype as a coached victim and review all 29 verified sources on slide 14."
+      "notes": "Closing summary for judges: (1) The 24-hour waiting period from 01/03/2027 [S1] breaks psychological coaching only when paired with a proactive conversation; (2) Running today: fixed rule engine, interactive prototype, and unseen synthetic set B (21/29 coached victims caught, 41/60 scams caught); SmartBot, SmartVoice, SmartReader, and GenAI Robot are planned for Round 2 and not connected yet; (3) No interviews in Round 1, no real personal data, and no Chống Lừa Đảo data used [S26]; (4) Invite judges to test the live \"Thử qua mặt\" prototype and review all 29 verified sources on slide 14."
     },
     {
       "layout": "sources_list",

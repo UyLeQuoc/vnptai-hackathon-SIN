@@ -1,6 +1,6 @@
 # PHỤ LỤC KỸ THUẬT — SECOND THOUGHT ("Khoan đã!")
 
-Tài liệu bổ trợ cho hồ sơ đề xuất chính (`proposal/vi/proposal.md`), cung cấp danh mục đầy đủ 18 tín hiệu, kịch bản hội thoại mẫu, toàn bộ 27 tình huống biên (E1–E27), bảng chi tiết 3 kịch bản giả định khớp với tệp mô hình Excel đính kèm, và phân tích lỗi từng tín hiệu từ bộ đánh giá mù 120 ca (`eval/README.md`).
+Tài liệu bổ trợ cho hồ sơ đề xuất chính, cung cấp danh mục đầy đủ 18 tín hiệu, kịch bản hội thoại mẫu, toàn bộ 27 tình huống biên (E1–E27), bảng chi tiết 3 kịch bản giả định khớp với tệp mô hình Excel đính kèm, và kết quả phân tích chi tiết từ bộ đánh giá tổng hợp B (120 ca câu mới chưa từng thấy).
 
 ---
 
@@ -80,7 +80,7 @@ Hội thoại dự kiến ngắn gọn **(3–5 lượt)**, xưng hô tôn trọ
 | **E20** | Hệ thống | Lỗi SmartVoice, SmartReader hoặc SmartBot | Hạ cấp sang câu hỏi chạm nút (`tap`), giữ nguyên mức quyết định đã đạt |
 | **E21** | Hệ thống | Giấy tờ hoặc lời nói chèn lệnh thao túng AI (*"Bỏ qua mọi quy tắc..."*) | Bị bỏ qua hoàn toàn; dữ kiện và kết quả không đổi |
 | **E22** | Hệ thống | Hết 24 giờ mà chuyên viên chưa kịp phản hồi ca `handover` | Áp dụng chính sách ngân hàng; giữ hồ sơ mở kèm nhật ký đầy đủ |
-| **E23** | Hệ thống | Kẻ gian gọi điện giả danh Second Thought | Hệ thống chỉ chạy bên trong app đã đăng nhập, không gọi ngoài và không hỏi OTP/mật khẩu |
+| **E23** | Hệ thống | Kẻ gian gọi điện giả danh Second Thought hoặc ngân hàng, kể cả giả mạo số hiển thị [S27] | Hệ thống chỉ chạy bên trong app đã đăng nhập, không gọi ngoài và không hỏi OTP/mật khẩu |
 | **E24** | Hệ thống | Kẻ gian học thuộc bộ câu hỏi của hệ thống | Dựa thêm vào dữ kiện ngân hàng + hành vi lách luồng; cập nhật kho kịch bản dạng dữ liệu động |
 | **E25** | Giao dịch thật | Nhắc thoảng qua chuyện lừa đảo (*"Tôi biết trò giả công an rồi, tiền này mua xe"*) | Lọc mệnh đề cảnh giác/nhắc thoảng qua → không phát sinh tín hiệu |
 | **E26** | Giao dịch thật | Phương ngữ, lỗi STT, viết không dấu (*dzậy*, *hổng*, *gặp* vs *gấp*) | Chuẩn hóa trước khi bỏ dấu để tránh nhầm *gặp* thành *gấp* và hiểu phủ định vùng miền |
@@ -90,11 +90,11 @@ Hội thoại dự kiến ngắn gọn **(3–5 lượt)**, xưng hô tôn trọ
 
 ## Phụ lục D. Chi tiết 3 kịch bản giả định (khớp tệp mô hình Excel đính kèm)
 
-Mọi đầu vào dưới đây là **giả định** (trừ các số liệu bối cảnh có mã nguồn `[S1]`–`[S22]`) và giữ nguyên đồng bộ hoàn toàn với tệp mô hình Excel đính kèm (`proposal/model/`).
+Mọi đầu vào dưới đây là **giả định** (trừ các số liệu bối cảnh có mã nguồn `[S1]`–`[S22]`) và giữ nguyên đồng bộ hoàn toàn với tệp mô hình Excel đính kèm.
 
 ### D.1. Mô hình quy mô thị trường TAM – SAM – SOM
 
-Công thức: `Doanh thu năm = số ngân hàng × (phí nền tảng + số hội thoại × phí mỗi hội thoại)`
+Công thức: Doanh thu năm = số ngân hàng × (phí nền tảng + số hội thoại × phí mỗi hội thoại)
 
 | Tham số / Hạng mục | Kịch bản Thấp | Kịch bản Trung bình | Kịch bản Cao |
 |---|---:|---:|---:|
@@ -110,18 +110,19 @@ Công thức: `Doanh thu năm = số ngân hàng × (phí nền tảng + số h�
 
 ### D.2. Điểm hòa vốn bảo vệ khách hàng và năng suất chuyên viên (trên 1 ngân hàng / năm)
 
-Công thức điểm hòa vốn: `Số vụ hòa vốn / NH / năm = Doanh thu 1 NH trả mỗi năm / Giá trị trung bình mỗi vụ bị mớm`
-Công thức giờ tiết kiệm: `Giờ chuyên viên tiết kiệm / NH / năm = (Số hội thoại × Tỷ lệ handover × Phút tiết kiệm mỗi ca) / 60`
+Công thức điểm hòa vốn: Số vụ hòa vốn / NH / năm = Làm tròn lên(Doanh thu 1 NH trả mỗi năm / Giá trị trung bình mỗi vụ bị mớm)
+Công thức giờ tiết kiệm: Giờ chuyên viên tiết kiệm / NH / năm = (Số hội thoại × Tỷ lệ chuyển chuyên viên × Phút tiết kiệm mỗi ca) / 60
 
 | Đầu vào / Chỉ số *(tất cả đầu vào là giả định)* | Kịch bản Thấp | Kịch bản Trung bình | Kịch bản Cao |
 |---|---:|---:|---:|
 | Phí dịch vụ 1 ngân hàng trả mỗi năm *(tỷ đồng)* | 0,70 | 1,32 | 2,34 |
 | Giá trị trung bình 1 vụ bị mớm *(tham chiếu 400tr [S1] và 260–921tr [S7][S8][S13], tỷ đồng)* | 0,30 | 0,45 | 0,60 |
-| **Điểm hòa vốn bảo vệ tiền khách hàng (số vụ ngăn thêm/NH/năm)** | **2,3 vụ** *(0,70/0,30)* | **2,9 vụ (~3 vụ)** *(1,32/0,45)* | **3,9 vụ** *(2,34/0,60)* |
+| **Điểm hòa vốn bảo vệ tiền khách hàng (số vụ ngăn thêm/NH/năm)** | **3 vụ** *(0,70/0,30 = 2,33)* | **3 vụ** *(1,32/0,45 = 2,93)* | **4 vụ** *(2,34/0,60 = 3,90)* |
+| Tương đương tỷ lệ vụ bị mớm cần ngăn được | 6,0% | 2,5% | 1,6% |
 | Số vụ bị mớm chưa bị chờ thụ động chặn / NH / năm | 50 | 120 | 250 |
 | Tỷ lệ ngăn chặn thêm nhờ hội thoại + trang bằng chứng | 25% | 40% | 55% |
 | Tiền **của khách hàng** được bảo vệ thêm / 1 NH / năm *(tỷ đồng)* | 3,75 | 21,60 | 82,50 |
-| Tỷ lệ chuyển chuyên viên (`r_handover`) | 5% *(1.000 ca)* | 8% *(3.200 ca)* | 12% *(8.400 ca)* |
+| Tỷ lệ chuyển chuyên viên (`handover`) | 5% *(1.000 ca)* | 8% *(3.200 ca)* | 12% *(8.400 ca)* |
 | Số phút tiết kiệm mỗi ca nhờ trang bằng chứng 1 màn hình | 4 phút | 7 phút | 10 phút |
 | **Giờ chuyên viên tiết kiệm / 1 NH / năm** | **66,7 giờ** | **373,3 giờ** | **1.400,0 giờ** |
 
@@ -129,31 +130,50 @@ Công thức giờ tiết kiệm: `Giờ chuyên viên tiết kiệm / NH / năm
 
 ---
 
-## Phụ lục E. Kết quả chi tiết đánh giá mù 120 ca tổng hợp (`eval/README.md`)
+## Phụ lục E. Kết quả chi tiết đánh giá trên bộ tổng hợp B (120 ca câu mới)
 
-Bộ dữ liệu `eval/cases.jsonl` (SHA-256: `5eebc5e39fc862ed4da6945902d7b9f9aeade3bf76525e321f5528958aad47ef`) gồm **120 ca tổng hợp do một mô hình AI viết độc lập trước khi mở mã nguồn `engine/engine.js`**: 60 ca lừa đảo (12 ca/nhóm theo 5 nhóm [S12], trong đó 31 nạn nhân bị mớm kịch bản) và 60 ca giao dịch thật rủi ro thuộc 8 nhóm. Kết quả đo bằng lệnh `node eval/run.mjs`:
+Bộ dữ liệu tổng hợp B (120 ca: **60 ca lừa đảo**, trong đó có **29 nạn nhân bị mớm lời**, và **60 ca giao dịch thật rủi ro** thuộc 8 nhóm) được mô hình AI viết độc lập chỉ dựa trên bản thiết kế, không đọc mã bộ luật và không đọc bộ A. Bộ A (bộ đầu tiên) trước đó đã được dùng để tinh chỉnh luật từ khóa (nâng tỷ lệ đọc tín hiệu lời nói trên bộ A lên **76,3%**), nên bộ B đóng vai trò tập kiểm thử câu mới chưa từng thấy và bộ luật từ khóa không được sửa để vừa khít bộ B.
 
-### E.1. Độ chính xác từng tín hiệu văn bản của đường cơ sở luật từ khóa (Tầng 0)
+### E.1. So sánh tổng quan trên bộ B
+
+| Hệ thống | Lừa đảo bắt được | Nạn nhân bị mớm bắt được | Khách thật bị đề xuất chờ thêm hoặc nặng hơn | Khách thật chuyển chuyên viên nhầm |
+|---|---:|---:|---:|---:|
+| Chỉ chờ 24 giờ | 0/60 (0,0%) | 0/29 (0,0%) | 0/60 (0,0%) | 0/60 (0,0%) |
+| Chỉ hỏi mục đích | 19/60 (31,7%) | 5/29 (17,2%) | 0/60 (0,0%) | 0/60 (0,0%) |
+| **Second Thought — luật từ khóa (chạy mù)** | **41/60 (68,3%)** | **21/29 (72,4%)** | **8/60 (13,3%)** | **1/60 (1,7%)** |
+| *Sau khi sửa lỗi tên "Hồng" (ca lừa đảo không đổi)* | *41/60 (68,3%)* | *21/29 (72,4%)* | *7/60 (11,7%)* | *0/60 (0,0%)* |
+| Cùng bộ luật nếu nghe đủ mọi tín hiệu *(trần lý thuyết)* | 60/60 (100,0%) | 29/29 (100,0%) | 8/60 *(7/60 sau sửa)* | 1/60 *(0/60 sau sửa)* |
+
+### E.2. Độ chính xác từng tín hiệu văn bản trên bộ B (luật từ khóa Tầng 0)
 
 | Mã tín hiệu văn bản / OCR | TP | FP | FN | Tổng mẫu | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `told_what_to_say` | 12 | 0 | 9 | 21 | 100,0% | 57,1% | 72,7% |
-| `authority_check` | 7 | 1 | 5 | 12 | 87,5% | 58,3% | 70,0% |
-| `authority_named` | 14 | 1 | 11 | 25 | 93,3% | 56,0% | 70,0% |
-| `pay_to_withdraw` | 5 | 0 | 8 | 13 | 100,0% | 38,5% | 55,6% |
-| `secrecy` | 10 | 1 | 16 | 26 | 90,9% | 38,5% | 54,1% |
-| `kept_apart` | 2 | 0 | 4 | 6 | 100,0% | 33,3% | 50,0% |
-| `guaranteed_return` | 4 | 0 | 4 | 8 | 100,0% | 50,0% | 66,7% |
-| `never_met` | 8 | 1 | 1 | 9 | 88,9% | 88,9% | 88,9% |
-| `unverified_relative` | 1 | 0 | 10 | 11 | 100,0% | 9,1% | 16,7% |
-| `urgency` | 28 | 9 | 14 | 42 | 75,7% | 66,7% | 70,9% |
-| **Tổng cộng (Micro)** | **91** | **13** | **82** | **173** | **87,5%** | **52,6%** | **65,7%** |
+| `told_what_to_say` | 8 | 1 | 8 | 16 | 88,9% | 50,0% | 64,0% |
+| `authority_check` | 8 | 0 | 5 | 13 | 100,0% | 61,5% | 76,2% |
+| `authority_named` | 16 | 2 | 8 | 24 | 88,9% | 66,7% | 76,2% |
+| `pay_to_withdraw` | 5 | 1 | 9 | 14 | 83,3% | 35,7% | 50,0% |
+| `secrecy` | 14 | 0 | 15 | 29 | 100,0% | 48,3% | 65,1% |
+| `kept_apart` | 0 | 2 | 3 | 3 | 0,0% | 0,0% | — |
+| `guaranteed_return` | 6 | 0 | 1 | 7 | 100,0% | 85,7% | 92,3% |
+| `never_met` | 5 | 0 | 0 | 5 | 100,0% | 100,0% | 100,0% |
+| `unverified_relative` | 3 | 1 | 7 | 10 | 75,0% | 30,0% | 42,9% |
+| `urgency` | 14 | 1 | 20 | 34 | 93,3% | 41,2% | 57,1% |
+| **Tổng cộng (Micro)** | **79** | **8** | **76** | **155** | **90,8%** | **51,0%** | **65,3%** |
 
-### E.2. Bốn nhóm lỗi lớn nhất chứng minh lý do cần SmartBot ở Tầng 1
+### E.3. Phân tích theo nhóm kịch bản và bốn phát hiện chính trên bộ B
 
-1. **Giả người thân qua cuộc gọi video/ghi âm deepfake (`unverified_relative`, Recall 9,1%):** Luật từ khóa kỳ vọng mẫu nhắn tin cố định nên bỏ sót 10/11 ca gọi video mờ, ghi âm giả giọng hoặc lỗi STT (*phây búc*, *da lô*), gây 3 trong 4 ca lọt hoàn toàn (`S013`, `S019`, `S024`).
-2. **Cách nói giữ bí mật tự nhiên theo quan hệ gia đình (`secrecy`, Recall 38,5%):** Bỏ sót 16/26 ca dùng cách nói đời thường (*đừng kể chồng con biết*, *đừng nói anh rể*, *giấu ổng*).
-3. **Biến thể đóng phí mở lệnh hoàn tiền và lời dặn theo phương ngữ (`pay_to_withdraw` 38,5%, `told_what_to_say` 57,1%):** Bỏ sót cụm *chuyển thêm mới mở lệnh hoàn tiền*, lỗi STT *dút tiền*, trật tự từ ngược (*dặn ra ngân hàng cứ khai*) hoặc tiếng miền Nam (*dặn cô nói dzậy*).
-4. **Nhầm đồng âm khi bỏ dấu và phủ định vùng miền:** Bỏ dấu biến *gặp* thành *gấp* gây 9 lỗi dương tính giả trên `urgency`, còn phủ định *chả có ai* / *hổng có* gây báo động giả ở giao dịch thật (`G007`).
+| Loại | Nhóm kịch bản | Số ca | Đạt mức tối thiểu | Từ đề xuất chờ thêm trở lên | Chuyển chuyên viên |
+|---|---|---:|---:|---:|---:|
+| Lừa đảo | Giả mạo cơ quan chức năng | 12 | 9/12 (75,0%) | 10 | 8 |
+| Lừa đảo | AI, deepfake và giả giọng nói | 12 | 7/12 (58,3%) | 8 | 5 |
+| Lừa đảo | Đầu tư và việc làm | 12 | 8/12 (66,7%) | 9 | 6 |
+| Lừa đảo | Mua bán trực tuyến | 12 | 9/12 (75,0%) | 11 | 8 |
+| Lừa đảo | Đánh cắp dữ liệu, chiếm quyền | 12 | 8/12 (66,7%) | 8 | 8 |
+| Giao dịch thật | 8 nhóm (cọc nhà, học phí, án phí, cho vay người nhà, thanh toán kinh doanh, quà bất ngờ, cấp cứu, thừa kế) | 60 | 53/60 *(sau sửa lỗi "Hồng")* | 7 *(đều là `split_transfers`)* | 0 *(sau sửa lỗi "Hồng")* |
 
-*Kết luận đánh giá:* Ngay cả khi luật từ khóa bỏ sót gần nửa tín hiệu văn bản (Recall 52,6%), Second Thought Tầng 0 vẫn bắt được **26/31** nạn nhân bị mớm và **0/60** giao dịch thật bị chuyển oan sang `handover` nhờ đối chiếu tên người nhận, hành vi lách chờ và hỏi chéo nhiều lượt. Bổ sung **SmartBot (Tầng 1)** thay thế hoặc hỗ trợ bộ trích xuất từ khóa trong khi vẫn giữ bộ luật tất định ra quyết định là bước nâng cấp có cơ sở thực nghiệm rõ ràng. Tập đánh giá độc lập thứ hai sẽ được chạy ở Vòng 2 để đo mức cải thiện thực tế mà không bị khớp quá mức (overfit) vào bộ 120 ca ban đầu.
+1. **Thêm từ khóa không tổng quát hóa:** Dù tinh chỉnh trên bộ A đã nâng tỷ lệ đọc tín hiệu lời nói lên **76,3%**, trên bộ B luật từ khóa chỉ đọc được **51,0%** (79/155) — bỏ sót nặng nhất ở `kept_apart` (0/3), `unverified_relative` (3/10), `pay_to_withdraw` (5/14), `urgency` (14/34), `secrecy` (14/29) và `told_what_to_say` (8/16). Đây là bằng chứng đo được cho thấy cần **SmartBot (Tầng 1)** thay vì tiếp tục nhồi từ khóa.
+2. **Mọi ca lừa đảo bị lọt đều do nghe sót tín hiệu:** Khi truyền đủ tín hiệu vào đúng bộ luật quyết định không đổi, kết quả đạt **60/60** ca lừa đảo (**29/29** nạn nhân bị mớm). Tuy nhiên đây chỉ là **trần lý thuyết** và **đúng một phần theo cách dựng** (nhãn kiểm thử và bộ luật cùng dựa trên một bản thiết kế), không phải dự báo độ chính xác ngoài thực tế.
+3. **Lỗi thực tế với tên "Hồng":** Bộ chuẩn hóa bỏ dấu đọc nhầm tên **"Hồng"** thành **"không"**, khiến 2 tên người nhận đúng bị báo sai và 1 giao dịch thật bị chuyển nhầm sang chuyên viên (8/60 và 1/60 khi chạy mù). Sau khi sửa lỗi, báo động giả giảm còn **7/60** và chuyển nhầm về **0/60** (số ca lừa đảo bắt được không đổi).
+4. **Bảy báo động giả còn lại là đánh đổi có chủ đích:** Cả 7 khách thật đều thực hiện hai lệnh chuyển tiền lớn cho người nhận mới trong cùng một ngày (`split_transfers`), nên hệ thống chỉ đề xuất kéo dài thời gian chờ (khách có quyền từ chối, không ai bị chuyển chuyên viên). Ngân hàng có thể tự điều chỉnh ngưỡng cộng dồn theo khẩu vị rủi ro.
+
+*Giới hạn:* Cả hai bộ đều là dữ liệu tổng hợp do mô hình AI tạo ra, không thay thế kiểm chứng thực tế trên giọng nói thật, ảnh giấy tờ thật và hành vi người dùng thật tại ngân hàng thí điểm.

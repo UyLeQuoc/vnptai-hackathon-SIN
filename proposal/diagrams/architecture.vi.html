@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Second Thought — Kiến trúc 4 tầng và luồng dữ liệu</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 900px;
+    height: 710px;
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  }
+  svg { display: block; width: 900px; height: 710px; }
+  text { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 710" width="900" height="710">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0B2236"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F4F6E"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#C4870A"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <clipPath id="outer-clip">
+      <rect x="8" y="8" width="884" height="694" rx="10" ry="10"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer card frame -->
+  <rect x="8" y="8" width="884" height="694" rx="10" ry="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Top Header Banner -->
+  <g clip-path="url(#outer-clip)">
+    <rect x="8" y="8" width="884" height="60" fill="#0B2236"/>
+    <rect x="8" y="65" width="884" height="3.5" fill="#E6A517"/>
+  </g>
+  <text x="26" y="33" fill="#FFFFFF" font-size="18" font-weight="700" letter-spacing="0.2">SƠ ĐỒ 2. KIẾN TRÚC 4 TẦNG ĐỘC LẬP &amp; LUỒNG DỮ LIỆU NỘI ĐỊA</text>
+  <text x="26" y="54" fill="#D6E2EC" font-size="13.5">Tách biệt quyền chỉ đọc ngân hàng · Lõi điều phối nội địa · 100% VNPT AI tại Việt Nam [S5][S11]</text>
+
+  <!-- Status Legend Strip -->
+  <rect x="22" y="76" width="856" height="28" rx="6" fill="#F4F7FA" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="34" y="83" width="16" height="14" rx="3" fill="#0F4F6E"/>
+  <text x="56" y="94.5" fill="#0B2236" font-size="13" font-weight="700">Tầng 0: Chạy hôm nay (ngoại tuyến)</text>
+
+  <rect x="310" y="83" width="16" height="14" rx="3" fill="#FDF6E4" stroke="#E6A517" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="332" y="94.5" fill="#0B2236" font-size="13" font-weight="700">Tầng 1–2: API VNPT AI (Vòng 2)</text>
+
+  <rect x="572" y="83" width="16" height="14" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 2"/>
+  <text x="594" y="94.5" fill="#334155" font-size="13" font-weight="700">Tầng 3 / Mô phỏng (Vòng 2 tùy chọn)</text>
+
+  <!-- ==================== ZONE A: BANK INFRASTRUCTURE ==================== -->
+  <rect x="22" y="112" width="252" height="442" rx="8" fill="#F8FAFC" stroke="#0B2236" stroke-width="1.5"/>
+  <rect x="22" y="112" width="252" height="28" rx="8" fill="#0B2236"/>
+  <rect x="22" y="128" width="252" height="12" fill="#0B2236"/>
+  <text x="148" y="131" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">HẠ TẦNG NGÂN HÀNG</text>
+
+  <!-- A1: Signed-in App -->
+  <rect x="32" y="148" width="232" height="88" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="40" y="155" width="32" height="18" rx="4" fill="#0F4F6E"/>
+  <text x="56" y="168" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">L0</text>
+  <rect x="76" y="155" width="32" height="18" rx="4" fill="#E6A517"/>
+  <text x="92" y="168" fill="#0B2236" font-size="11" font-weight="700" text-anchor="middle">L2</text>
+  <text x="115" y="169" fill="#0B2236" font-size="13.8" font-weight="700">App đã đăng nhập</text>
+  <text x="40" y="191" fill="#1E293B" font-size="12.4">• Nút chạm (L0) &amp; Thoại / Ảnh (L2)</text>
+  <text x="40" y="209" fill="#1E293B" font-size="12.6">• SmartUX SDK chữ lớn (nếu kịp R2)</text>
+  <text x="40" y="227" fill="#475569" font-size="12">Không gọi ngoài / không hỏi OTP [S27]</text>
+
+  <!-- A2: Core Banking & SIMO -->
+  <rect x="32" y="248" width="232" height="88" rx="7" fill="#FFFFFF" stroke="#0B2236" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="40" y="268" fill="#0B2236" font-size="13.8" font-weight="700">Core Banking &amp; SIMO</text>
+  <rect x="194" y="254" width="62" height="18" rx="4" fill="#E2E8F0"/>
+  <text x="225" y="266.5" fill="#0B2236" font-size="10.5" font-weight="700" text-anchor="middle">CHỈ ĐỌC</text>
+  <text x="40" y="290" fill="#1E293B" font-size="12.6">• Hạn mức, tên TK nhận, đổi chờ [S1]</text>
+  <text x="40" y="308" fill="#1E293B" font-size="12.6">• Cờ gian lận &amp; thiết bị (TT 77 [S19])</text>
+  <text x="40" y="326" fill="#475569" font-size="12">Mô phỏng ở Vòng 2 · Không ghi/chuyển</text>
+
+  <!-- A3: Specialist Portal -->
+  <rect x="32" y="348" width="232" height="90" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="40" y="355" width="96" height="18" rx="4" fill="#0F4F6E"/>
+  <text x="88" y="368" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L0 · CHẠY HÔM NAY</text>
+  <text x="40" y="391" fill="#0B2236" font-size="14" font-weight="700">Cổng Chuyên viên</text>
+  <text x="40" y="410" fill="#1E293B" font-size="12.6">• Trang bằng chứng 1 màn hình</text>
+  <text x="40" y="428" fill="#1E293B" font-size="12.6">• Con người quyết định (TT 53 [S5])</text>
+
+  <!-- A4: Branch / GenAI Robot -->
+  <rect x="32" y="450" width="232" height="92" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="40" y="457" width="128" height="18" rx="4" fill="#475569"/>
+  <text x="104" y="470" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L3 · THỬ ½ NGÀY R2</text>
+  <text x="40" y="493" fill="#0B2236" font-size="14" font-weight="700">Quầy / GenAI Robot</text>
+  <text x="40" y="512" fill="#1E293B" font-size="12.6">• Nối tiếp cùng mã hồ sơ tại quầy</text>
+  <text x="40" y="530" fill="#475569" font-size="12">Tùy chọn: bỏ đi lõi app vẫn đủ 100%</text>
+
+  <!-- ==================== ZONE B: SECOND THOUGHT CORE ==================== -->
+  <rect x="330" y="112" width="270" height="442" rx="8" fill="#F4F9FC" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="330" y="112" width="270" height="28" rx="8" fill="#0F4F6E"/>
+  <rect x="330" y="128" width="270" height="12" fill="#0F4F6E"/>
+  <text x="465" y="131" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">ĐIỀU PHỐI SECOND THOUGHT (NỘI ĐỊA)</text>
+
+  <!-- B1: PII Masking -->
+  <rect x="340" y="148" width="250" height="76" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <text x="350" y="168" fill="#0B2236" font-size="14" font-weight="700">Ẩn danh PII (trước AI)</text>
+  <rect x="524" y="154" width="58" height="18" rx="4" fill="#E6A517"/>
+  <text x="553" y="167" fill="#0B2236" font-size="10.5" font-weight="700" text-anchor="middle">VÒNG 2</text>
+  <text x="350" y="191" fill="#1E293B" font-size="12.5">• Che tên, SĐT, STK (Luật 91 [S11])</text>
+  <text x="350" y="210" fill="#1E293B" font-size="12.5">• Đồng thuận tường minh · Lưu ngắn hạn</text>
+
+  <!-- B2: Schema Guard -->
+  <rect x="340" y="238" width="250" height="76" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <text x="350" y="258" fill="#0B2236" font-size="14" font-weight="700">Kiểm tra lược đồ JSON</text>
+  <rect x="522" y="244" width="60" height="18" rx="4" fill="#E6A517"/>
+  <text x="552" y="257" fill="#0B2236" font-size="10.5" font-weight="700" text-anchor="middle">L1 · R2</text>
+  <text x="350" y="281" fill="#1E293B" font-size="12.5">• Chỉ nhận 18 mã có trích dẫn thật</text>
+  <text x="350" y="300" fill="#1E293B" font-size="12.5">• Loại bỏ prompt injection (E21)</text>
+
+  <!-- Arrow B2 -> B3 -->
+  <line x1="465" y1="314" x2="465" y2="328" stroke="#C4870A" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-amber)"/>
+
+  <!-- B3: Rule Engine (Runs today - hero) -->
+  <rect x="340" y="331" width="250" height="100" rx="7" fill="#0B2236"/>
+  <rect x="340" y="331" width="6" height="100" rx="2" fill="#E6A517"/>
+  <rect x="354" y="339" width="114" height="18" rx="4" fill="#0F4F6E" stroke="#67A4BE" stroke-width="0.8"/>
+  <text x="411" y="352" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L0 · CHẠY HÔM NAY</text>
+  <text x="354" y="375" fill="#FFFFFF" font-size="14.5" font-weight="700">Bộ luật cố định engine/</text>
+  <text x="354" y="396" fill="#D6E2EC" font-size="12.6">• 18 tín hiệu · 5 thẻ "Khoan đã!"</text>
+  <text x="354" y="416" fill="#D6E2EC" font-size="12.6">• Đơn điệu · Không nói "an toàn"</text>
+
+  <!-- Arrow B3 -> B4 -->
+  <line x1="465" y1="431" x2="465" y2="447" stroke="#0F4F6E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- B4: Case Store & Audit Log -->
+  <rect x="340" y="450" width="250" height="92" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="1.8"/>
+  <rect x="350" y="457" width="114" height="18" rx="4" fill="#0F4F6E"/>
+  <text x="407" y="470" fill="#FFFFFF" font-size="10.8" font-weight="700" text-anchor="middle">L0 · CHẠY HÔM NAY</text>
+  <text x="350" y="493" fill="#0B2236" font-size="14" font-weight="700">Kho hồ sơ &amp; Nhật ký TT 53</text>
+  <text x="350" y="512" fill="#1E293B" font-size="12.6">• Mã hồ sơ chung App ↔ Quầy</text>
+  <text x="350" y="530" fill="#1E293B" font-size="12.6">• Nhật ký kiểm toán &amp; nút tắt khẩn [S5]</text>
+
+  <!-- ==================== ZONE C: VNPT AI IN VIETNAM ==================== -->
+  <rect x="654" y="112" width="224" height="442" rx="8" fill="#FFFDF6" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <rect x="654" y="112" width="224" height="28" rx="8" fill="#E6A517"/>
+  <rect x="654" y="128" width="224" height="12" fill="#E6A517"/>
+  <text x="766" y="131" fill="#0B2236" font-size="13" font-weight="700" text-anchor="middle">VNPT AI TẠI VIỆT NAM (R2)</text>
+
+  <!-- C1: SmartVoice -->
+  <rect x="664" y="148" width="204" height="80" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="672" y="155" width="76" height="18" rx="4" fill="#E6A517"/>
+  <text x="710" y="168" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">L2 · VÒNG 2</text>
+  <text x="672" y="190" fill="#0B2236" font-size="14" font-weight="700">SmartVoice</text>
+  <text x="672" y="210" fill="#1E293B" font-size="12.6">STT/TTS hai chiều &amp; tóm tắt</text>
+
+  <!-- Arrow C1 -> C2 -->
+  <line x1="766" y1="228" x2="766" y2="244" stroke="#C4870A" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-amber)"/>
+
+  <!-- C2: SmartBot -->
+  <rect x="664" y="247" width="204" height="82" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="672" y="254" width="76" height="18" rx="4" fill="#E6A517"/>
+  <text x="710" y="267" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">L1 · VÒNG 2</text>
+  <text x="672" y="289" fill="#0B2236" font-size="14" font-weight="700">SmartBot</text>
+  <text x="672" y="308" fill="#1E293B" font-size="12.5">Hội thoại &amp; trích 18 tín hiệu</text>
+  <text x="672" y="323" fill="#475569" font-size="11.8">(trên tài liệu kịch bản đã duyệt)</text>
+
+  <!-- C3: SmartReader -->
+  <rect x="664" y="344" width="204" height="84" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="672" y="351" width="76" height="18" rx="4" fill="#E6A517"/>
+  <text x="710" y="364" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">L2 · VÒNG 2</text>
+  <text x="672" y="386" fill="#0B2236" font-size="14" font-weight="700">SmartReader</text>
+  <text x="672" y="405" fill="#1E293B" font-size="12.5">OCR ảnh / quét giấy tờ</text>
+  <text x="672" y="420" fill="#475569" font-size="11.8">(không giám định ảnh giả)</text>
+
+  <!-- C4: Outside core / Not used -->
+  <rect x="664" y="444" width="204" height="98" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="672" y="463" fill="#334155" font-size="12.5" font-weight="700">Ngoài lõi Vòng 2:</text>
+  <text x="672" y="481" fill="#475569" font-size="12">• vnSocial: sau thi (duyệt tay)</text>
+  <text x="672" y="502" fill="#334155" font-size="12.2" font-weight="700">Không dùng (chính chủ):</text>
+  <text x="672" y="519" fill="#475569" font-size="11.8">eKYC, vnFace, SmartVision,</text>
+  <text x="672" y="534" fill="#475569" font-size="11.8">Camera AI</text>
+
+  <!-- ==================== DATA FLOW ARROWS (ZERO CROSSINGS) ==================== -->
+  <!-- Left Channel (x = 264..340) -->
+  <!-- 1. App -> PII Masking (Voice / Photo, R2) -->
+  <line x1="264" y1="176" x2="337" y2="176" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="302" y="168" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">Thoại/Ảnh</text>
+
+  <!-- 2. App <-> engine/ (L0 silent tap & cards, solid teal) -->
+  <path d="M 267 216 L 296 216 L 296 356 L 337 356" fill="none" stroke="#0F4F6E" stroke-width="2" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="276" y="220" width="44" height="16" rx="3" fill="#FFFFFF"/>
+  <text x="298" y="232" fill="#0F4F6E" font-size="10.8" font-weight="700" text-anchor="middle">L0 chạm</text>
+
+  <!-- 3. Core Banking -> engine/ (Read-only, solid navy) -->
+  <path d="M 264 296 L 314 296 L 314 388 L 337 388" fill="none" stroke="#0B2236" stroke-width="2" marker-end="url(#arr-navy)"/>
+  <rect x="275" y="281" width="48" height="14" rx="2" fill="#FFFFFF"/>
+  <text x="299" y="292" fill="#0B2236" font-size="10.8" font-weight="700" text-anchor="middle">Chỉ đọc</text>
+
+  <!-- 4. Case Store -> Specialist Portal (Evidence, solid teal) -->
+  <path d="M 340 472 L 300 472 L 300 404 L 267 404" fill="none" stroke="#0F4F6E" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <rect x="274" y="424" width="52" height="16" rx="3" fill="#FFFFFF"/>
+  <text x="300" y="436" fill="#0F4F6E" font-size="10.8" font-weight="700" text-anchor="middle">Bằng chứng</text>
+
+  <!-- 5. Case Store -> Branch / Robot (Same case ID, dashed slate) -->
+  <line x1="340" y1="504" x2="267" y2="504" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <rect x="275" y="488" width="52" height="14" rx="2" fill="#FFFFFF"/>
+  <text x="301" y="499" fill="#475569" font-size="10.5" font-weight="700" text-anchor="middle">Cùng mã</text>
+
+  <!-- Right Channel (x = 590..664) -->
+  <!-- 6. PII Masking -> SmartVoice -->
+  <line x1="590" y1="176" x2="661" y2="176" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="627" y="168" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">Âm thanh</text>
+
+  <!-- 7. SmartBot -> Schema Guard -->
+  <line x1="664" y1="278" x2="593" y2="278" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="627" y="270" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">18 mã</text>
+
+  <!-- 8. PII Masking -> SmartReader (routed cleanly at x=632) -->
+  <path d="M 590 206 L 632 206 L 632 368 L 661 368" fill="none" stroke="#C4870A" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <rect x="608" y="330" width="40" height="16" rx="3" fill="#FFFFFF"/>
+  <text x="628" y="342" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">Ảnh</text>
+
+  <!-- 9. SmartReader -> engine/ (OCR text) -->
+  <line x1="664" y1="398" x2="593" y2="398" stroke="#C4870A" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <text x="627" y="391" fill="#8C5F00" font-size="11" font-weight="700" text-anchor="middle">OCR</text>
+
+  <!-- ==================== BOTTOM STRIP: 4 INDEPENDENT LAYERS ==================== -->
+  <rect x="22" y="566" width="856" height="122" rx="8" fill="#F4F7FA" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="586" fill="#0B2236" font-size="13" font-weight="700">KIẾN TRÚC 4 TẦNG ĐỘC LẬP (ĐỘI 1 THÀNH VIÊN) — MẤT TẦNG TRÊN, LÕI VẪN CHẠY ĐỦ (HẠ CẤP AN TOÀN ←)</text>
+
+  <!-- Layer 0 card -->
+  <rect x="34" y="596" width="194" height="80" rx="7" fill="#EAF3F7" stroke="#0F4F6E" stroke-width="2"/>
+  <rect x="34" y="596" width="194" height="23" rx="6" fill="#0F4F6E"/>
+  <rect x="34" y="611" width="194" height="8" fill="#0F4F6E"/>
+  <text x="131" y="612" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">TẦNG 0 · CHẠY HÔM NAY</text>
+  <text x="44" y="638" fill="#0B2236" font-size="12.6" font-weight="700">engine/, nút chạm, 5 thẻ</text>
+  <text x="44" y="655" fill="#1E293B" font-size="12.2">Trang bằng chứng · Ngoại tuyến</text>
+  <text x="44" y="670" fill="#0F4F6E" font-size="11.5" font-weight="700">Tự chạy đủ demo &amp; 27 ca</text>
+
+  <!-- Fallback arrow L1 -> L0 -->
+  <line x1="248" y1="636" x2="231" y2="636" stroke="#0F4F6E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- Layer 1 card -->
+  <rect x="250" y="596" width="194" height="80" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <rect x="250" y="596" width="194" height="23" rx="6" fill="#E6A517"/>
+  <rect x="250" y="611" width="194" height="8" fill="#E6A517"/>
+  <text x="347" y="612" fill="#0B2236" font-size="12" font-weight="700" text-anchor="middle">TẦNG 1 · VÒNG 2</text>
+  <text x="260" y="638" fill="#0B2236" font-size="12.6" font-weight="700">SmartBot hội thoại tự do</text>
+  <text x="260" y="655" fill="#1E293B" font-size="12.2">Điền 18 mã tín hiệu cố định</text>
+  <text x="260" y="670" fill="#8C5F00" font-size="11.5" font-weight="700">Lỗi API → hạ về Tầng 0</text>
+
+  <!-- Fallback arrow L2 -> L1 -->
+  <line x1="464" y1="636" x2="447" y2="636" stroke="#C4870A" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+  <!-- Layer 2 card -->
+  <rect x="466" y="596" width="194" height="80" rx="7" fill="#FDF6E4" stroke="#E6A517" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <rect x="466" y="596" width="194" height="23" rx="6" fill="#E6A517"/>
+  <rect x="466" y="611" width="194" height="8" fill="#E6A517"/>
+  <text x="563" y="612" fill="#0B2236" font-size="12" font-weight="700" text-anchor="middle">TẦNG 2 · VÒNG 2</text>
+  <text x="476" y="638" fill="#0B2236" font-size="12.6" font-weight="700">SmartVoice &amp; SmartReader</text>
+  <text x="476" y="655" fill="#1E293B" font-size="12.2">Giọng nói hai chiều &amp; OCR</text>
+  <text x="476" y="670" fill="#8C5F00" font-size="11.5" font-weight="700">Trễ / lỗi → hạ Tầng 1 / 0</text>
+
+  <!-- Fallback arrow L3 -> L2 -->
+  <line x1="680" y1="636" x2="663" y2="636" stroke="#64748B" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-slate)"/>
+
+  <!-- Layer 3 card -->
+  <rect x="682" y="596" width="184" height="80" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <rect x="682" y="596" width="184" height="23" rx="6" fill="#475569"/>
+  <rect x="682" y="611" width="184" height="8" fill="#475569"/>
+  <text x="774" y="612" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">TẦNG 3 · TÙY CHỌN</text>
+  <text x="692" y="638" fill="#0B2236" font-size="12.6" font-weight="700">GenAI Robot tại quầy</text>
+  <text x="692" y="655" fill="#1E293B" font-size="12.2">Thử tối đa nửa ngày Vòng 2</text>
+  <text x="692" y="670" fill="#475569" font-size="11.5" font-weight="700">Bỏ đi lõi app vẫn đủ 100%</text>
+</svg>
+</body>
+</html>
