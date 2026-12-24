@@ -2803,6 +2803,7 @@
 
         // Sandbox (Mode 2) state
         sandboxPresetId: 'E1',
+        sandboxInitialFacts: { ...SANDBOX_PRESETS[0].facts },
         sandboxFacts: { ...SANDBOX_PRESETS[0].facts },
         sandboxEvents: SANDBOX_PRESETS[0].events.map((ev) => ({ ...ev })),
         sandboxInputKind: 'text', // 'text' | 'document'
@@ -2865,7 +2866,7 @@
       }
 
       function getSandboxEngineState() {
-        return runCase(appState.sandboxFacts, appState.sandboxEvents);
+        return runCase(appState.sandboxInitialFacts, appState.sandboxEvents);
       }
 
       // ================= SHARED RENDER HELPERS =================
@@ -3646,6 +3647,7 @@
           if (ev.type === 'text') desc = `Lời khách: "${esc(ev.text)}"`;
           else if (ev.type === 'document') desc = `Giấy tờ đọc được (OCR): "${esc(ev.text)}"`;
           else if (ev.type === 'payee_name') desc = `Tên người nhận khách khai: "${esc(ev.name)}"`;
+          else if (ev.type === 'facts') desc = `Thay đổi lệnh chuyển: ${esc(ev._note || 'Cập nhật dữ kiện giao dịch')}`;
           else if (ev.type === 'silence') desc = 'Khách chọn không trả lời';
           else if (ev.type === 'ai_failed') desc = 'Giả lập AI / giọng nói / OCR gặp lỗi — chuyển sang nút chạm';
           else if (ev.type === 'tap') desc = `Nút chạm tín hiệu: ${esc(E.SIGNALS[ev.signal] ? E.SIGNALS[ev.signal][2] : ev.signal)}`;
@@ -4146,7 +4148,7 @@
 
       function loadPresetIntoSandbox(preset) {
         appState.sandboxPresetId = preset.id;
-        appState.sandboxFacts = {
+        const facts = {
           amount: 500 * M,
           newPayee: true,
           payeeName: 'TRAN VAN HUNG',
@@ -4158,10 +4160,29 @@
           savingsClosedEarly: false,
           ...preset.facts
         };
+        appState.sandboxInitialFacts = { ...facts };
+        appState.sandboxFacts = { ...facts };
         appState.sandboxEvents = (preset.events || []).map((ev) => ({ ...ev }));
         appState.sandboxDraftText = '';
         appState.sandboxDraftPayee = '';
         renderAll();
+      }
+
+      function applySandboxFactChange(patch, tag, note) {
+        appState.sandboxFacts = { ...appState.sandboxFacts, ...patch };
+        appState.sandboxPresetId = null;
+        if (appState.sandboxEvents.length === 0) {
+          appState.sandboxInitialFacts = { ...appState.sandboxFacts };
+        } else {
+          const last = appState.sandboxEvents[appState.sandboxEvents.length - 1];
+          if (last && last.type === 'facts' && last._tag === tag) {
+            last.facts = { ...last.facts, ...patch };
+            last._note = note;
+          } else {
+            appState.sandboxEvents.push({ type: 'facts', facts: { ...patch }, _tag: tag, _note: note });
+          }
+        }
+        refreshSandboxLivePanels();
       }
 
       // ================= EVENT LISTENERS =================
@@ -4205,6 +4226,7 @@
           if (preset) loadPresetIntoSandbox(preset);
         } else if (action === 'sandbox-clear-events') {
           appState.sandboxPresetId = null;
+          appState.sandboxInitialFacts = { ...appState.sandboxFacts };
           appState.sandboxEvents = [];
           renderAll();
         } else if (action === 'sandbox-quick') {
@@ -4237,17 +4259,15 @@
         if (appState.mode !== 'sandbox') return;
 
         if (el.id === 'sb-amount') {
-          appState.sandboxFacts.amount = Math.max(0, Number(el.value) || 0) * M;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          const amount = Math.max(0, Number(el.value) || 0) * M;
+          const othM = Math.round((appState.sandboxFacts.otherNewPayeeTotal24h || 0) / M);
+          applySandboxFactChange({ amount }, 'split', `Đổi số tiền thành ${Math.round(amount / M)} triệu đ` + (othM > 0 ? ` (+ ${othM} triệu trong 24g)` : ''));
         } else if (el.id === 'sb-others') {
-          appState.sandboxFacts.otherNewPayeeTotal24h = Math.max(0, Number(el.value) || 0) * M;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          const otherNewPayeeTotal24h = Math.max(0, Number(el.value) || 0) * M;
+          const amtM = Math.round((appState.sandboxFacts.amount || 0) / M);
+          applySandboxFactChange({ otherNewPayeeTotal24h }, 'split', `Chia nhỏ: ${amtM} triệu + ${Math.round(otherNewPayeeTotal24h / M)} triệu tới người nhận mới trong 24g`);
         } else if (el.id === 'sb-payee') {
-          appState.sandboxFacts.payeeName = el.value;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          applySandboxFactChange({ payeeName: el.value }, 'payee', `Đổi chủ tài khoản nhận: ${el.value}`);
         } else if (el.id === 'sb-text-input') {
           appState.sandboxDraftText = el.value;
         } else if (el.id === 'sb-claim-payee') {
@@ -4260,29 +4280,18 @@
         if (!el || !el.id || appState.mode !== 'sandbox') return;
 
         if (el.id === 'sb-wait') {
-          appState.sandboxFacts.waitChange = el.value;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          const noteMap = { none: 'Giữ thời gian chờ 24 giờ', off: 'Khách vừa tắt thời gian chờ', raised: 'Khách vừa nâng hạn mức chờ' };
+          applySandboxFactChange({ waitChange: el.value }, 'wait', noteMap[el.value] || el.value);
         } else if (el.id === 'sb-newpayee') {
-          appState.sandboxFacts.newPayee = el.checked;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          applySandboxFactChange({ newPayee: el.checked }, 'newpayee', el.checked ? 'Người nhận mới' : 'Người nhận cũ');
         } else if (el.id === 'sb-oncall') {
-          appState.sandboxFacts.onCall = el.checked;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          applySandboxFactChange({ onCall: el.checked }, 'oncall', el.checked ? 'Đang có cuộc gọi trong lúc giao dịch' : 'Đã tắt cuộc gọi');
         } else if (el.id === 'sb-remote') {
-          appState.sandboxFacts.remoteControl = el.checked;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          applySandboxFactChange({ remoteControl: el.checked }, 'remote', el.checked ? 'Phát hiện điều khiển từ xa' : 'Không có điều khiển từ xa');
         } else if (el.id === 'sb-flagged') {
-          appState.sandboxFacts.payeeFlagged = el.checked;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          applySandboxFactChange({ payeeFlagged: el.checked }, 'flagged', el.checked ? 'Tài khoản nhận bị cảnh báo gian lận' : 'Bỏ cờ tài khoản nhận');
         } else if (el.id === 'sb-savings') {
-          appState.sandboxFacts.savingsClosedEarly = el.checked;
-          appState.sandboxPresetId = null;
-          refreshSandboxLivePanels();
+          applySandboxFactChange({ savingsClosedEarly: el.checked }, 'savings', el.checked ? 'Vừa tất toán sổ tiết kiệm trước hạn' : 'Không tất toán trước hạn');
         } else if (el.id === 'sb-input-kind') {
           appState.sandboxInputKind = el.value;
         }

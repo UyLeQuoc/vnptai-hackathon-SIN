@@ -25,7 +25,8 @@ Check the decision rules with `node --test engine/*.test.js`.
 ## Roles
 
 - **Lead: Claude.** Plans, splits work, reviews every result, integrates, commits.
-- **Workers: Antigravity through Orca, model `gemini-4-neon-xhigh`.** Use as many as the task has
+- **Claude also writes the deliverables:** proposal, slide content, diagrams, scripts (decided 25/12).
+- **Workers do the code: Antigravity through Orca, model `gemini-4-neon-xhigh`.** Use as many as the task has
   independent parts, up to about 4 at once. Do small or tightly coupled work directly.
 
 Start a worker in this checkout:

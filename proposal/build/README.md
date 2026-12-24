@@ -26,12 +26,12 @@ python3 -m venv "$VENV"
 
 The two proposal diagrams (business & decision flow; four-layer independent architecture & Vietnam data flow) are authored as self-contained HTML/SVG files using only local system `Arial` (no web fonts or network downloads) in the slide palette (`#0B2236` navy, `#0F4F6E` teal, `#E6A517` amber), explicitly marking what runs today (Layer 0) against planned Round 2 VNPT AI APIs and optional extensions:
 
-- `proposal/diagrams/flow.vi.html` → `proposal/diagrams/flow.vi.png` (`1800×1300` px at 2x, printed 16 cm wide)
-- `proposal/diagrams/flow.en.html` → `proposal/diagrams/flow.en.png` (`1800×1300` px at 2x, printed 16 cm wide)
-- `proposal/diagrams/architecture.vi.html` → `proposal/diagrams/architecture.vi.png` (`1800×1420` px at 2x, printed 16 cm wide)
-- `proposal/diagrams/architecture.en.html` → `proposal/diagrams/architecture.en.png` (`1800×1420` px at 2x, printed 16 cm wide)
+- `proposal/diagrams/flow.vi.html` → `proposal/diagrams/flow.vi.png` (`1760×1380` px at 2x, printed 16 cm wide; smallest text `9.3 pt`)
+- `proposal/diagrams/flow.en.html` → `proposal/diagrams/flow.en.png` (`1760×1380` px at 2x, printed 16 cm wide; smallest text `9.3 pt`)
+- `proposal/diagrams/architecture.vi.html` → `proposal/diagrams/architecture.vi.png` (`1760×1220` px at 2x, printed 16 cm wide; smallest text `9.3 pt`)
+- `proposal/diagrams/architecture.en.html` → `proposal/diagrams/architecture.en.png` (`1760×1220` px at 2x, printed 16 cm wide; smallest text `9.3 pt`)
 
-Re-render all four PNGs with local headless Chrome:
+Re-render all four PNGs and run the Chrome `getBoundingClientRect()` containment, overlap, font-size, and terminology verifier:
 
 ```sh
 python3 proposal/diagrams/render.py
@@ -80,8 +80,9 @@ CLI options:
 Layout and formatting features:
 
 - **A4 geometry**: 210 × 297 mm, 22 mm margins (166 mm / 9,411 twips usable width), running header on pages 2+, and `PAGE / NUMPAGES` footer.
-- **Executive cover block**: Navy (`#0B2236`) title banner with amber (`#E6A517`) rule plus structured metadata grid showing product/team (**Second Thought**), track, topic, and date.
-- **Table of Contents**: Native Word `TOC \o "1-3" \h \z \u` field with `<w:updateFields w:val="true"/>` in `word/settings.xml`, pre-populated with clickable internal bookmark links (`w:hyperlink w:anchor="sec_..."`) to every H1–H3 heading.
+- **Executive cover block**: Unified full-width table (`166 mm`) combining the navy (`#0B2236`) title banner with amber (`#E6A517`) accent rule and structured metadata rows showing product/team (**Second Thought**), track, topic, and date.
+- **Table of Contents**: Clean clickable internal bookmark links (`w:hyperlink w:anchor="sec_..."`) to every H1–H3 heading, omitting rubric point suffixes like `(5 điểm)` in the TOC while preserving them in headings, and omitting fake page numbers (and never showing reader notes about updating fields).
+- **Page breaks**: Uses paragraph `<w:pageBreakBefore/>` instead of `<w:br w:type="page"/>` so macOS Quick Look never draws a stray empty box character.
 - **Language-aware Mermaid replacement**: Replaces the 1st and 2nd ```` ```mermaid ```` blocks with `flow.{lang}.png` and `architecture.{lang}.png` at 16 cm printed width, paired with localized captions (or `%% title: ...` inside the block). Falls back to `diagram-N.png` or a styled code box if absent.
 - **Tables**: Strictly fitted to A4 usable width (`w:tblLayout="fixed"`, `sum(gridCol) <= 9411 twips`), repeated header rows (`<w:tblHeader/>`), row split protection (`<w:cantSplit/>`), compact column sizing for dense 6–8 column tables, and clickable links inside cells.
 - **Small-type source list**: Headings matching References / *Tài liệu tham khảo* automatically switch list items and entries to compact `8.2 pt` hanging-indent typography, resetting to normal body size if an appendix follows.
@@ -94,20 +95,25 @@ Layout and formatting features:
 - All data tables have `<w:tblHeader/>` and total width `<= 166.0 mm` (`oversized=0`).
 - All external hyperlinks resolve to valid `http(s)://` package relationships.
 - Embedded diagram dimensions (`160.0 mm` wide) and zero missing Mermaid fallbacks.
-- `PAGE`/`NUMPAGES` footer fields, native `TOC` field, `updateFields=true`, bookmarks, small-type reference font size, and zero style theme-font leaks.
+- `PAGE`/`NUMPAGES` footer fields, zero raw `<w:br w:type="page"/>` breaks (`pageBreakBefore` used), TOC links and bookmarks, small-type reference font size, and zero style theme-font leaks.
 
-For a secondary visual sanity check on macOS without Word or LibreOffice:
+For visual checks on macOS without Word or LibreOffice, use **both** Quick Look (`qlmanage`) and `textutil`:
 
 ```sh
 CHK="${TMPDIR:-/tmp}/st-docx-check"
 mkdir -p "$CHK"
+# 1. macOS Quick Look (renders shading, borders, images, links via Apple's Office importer)
+qlmanage -t -s 1400 -o "$CHK" proposal/dist/SecondThought_DeXuat_VI.docx
+qlmanage -p -o "$CHK" proposal/dist/SecondThought_DeXuat_VI.docx
+
+# 2. textutil HTML + headless Chrome
 textutil -convert html -output "$CHK/proposal.html" proposal/dist/SecondThought_DeXuat_VI.docx
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --disable-gpu --window-size=900,1400 \
   --screenshot="$CHK/preview.png" "file://$CHK/proposal.html"
 ```
 
-> **Important limitation — not a real Word check:** macOS `textutil -convert html` only checks text flow, headings, TOC outline, bold/italic markup, and table structure. It strips `<w:shd>` cell shading (so white text on navy headers appears white-on-white), drops `<w:drawing>` embedded PNGs, omits external `<a href>` targets, and ignores page headers/footers and real Word pagination. Open the `.docx` in Microsoft Word (and press `F9` / Update Field on the TOC) before final submission to verify true page breaks, shading, images, and clickable links.
+> **Important limitation — not a real Word check:** Neither `qlmanage` nor `textutil` uses Microsoft Word's layout engine. Quick Look renders shading, embedded PNGs, and clickable links accurately enough to spot layout bugs, while `textutil` strips `<w:shd>` shading, `<w:drawing>` images, `<a href>` targets, headers/footers, and pagination. Open the `.docx` once in Microsoft Word before final submission to verify true pagination and page breaks.
 
 ### 3. JSON → 16:9 PowerPoint (`.pptx`)
 

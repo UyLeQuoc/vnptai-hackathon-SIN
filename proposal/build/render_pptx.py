@@ -306,9 +306,9 @@ def draw_chart_shape(
     plot_l = x + pad_x + y_lbl_w
     plot_r = x + w - pad_x
     plot_t = y + pad_top + title_h + 0.34 * dpi  # headroom for top data labels
-    # Bottom headroom for up to 2 wrapped lines of category labels
+    # Bottom headroom for up to 2 wrapped lines of category labels with clean clearance
     cat_lh = 18.0 * (dpi / 72.0) * 1.18
-    plot_b = y + h - (cat_lh * 2.15 + 0.10 * dpi)
+    plot_b = y + h - (cat_lh * 2.55 + 0.14 * dpi)
     plot_w = max(plot_r - plot_l, 40.0)
     plot_h = max(plot_b - plot_t, 40.0)
 
@@ -368,7 +368,7 @@ def draw_chart_shape(
                     lines.append(cur)
                     cur = wd
             lines.append(cur)
-        cy = plot_b + 0.08 * dpi
+        cy = plot_b + 0.06 * dpi
         for ln in lines:
             lw = float(cat_fnt.getlength(ln))
             draw.text((cx - lw / 2.0, cy), ln, font=cat_fnt, fill=navy)
