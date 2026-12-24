@@ -14,10 +14,12 @@ Written 2026-12-25, revised the same day after a sceptical-judge review by a wor
 
 First place cannot be promised. This plan aims to remove the avoidable ways of losing it.
 
-## Track 1 idea: "Khoan Đã" (working name)
+## Track 1 idea: HoldOn ("Khoan đã!")
+
+Team name: Second Thought. Facts and wording for all deliverables: `proposal/brief.md`.
 
 **From 01/03/2027 banks must be able to hold large first-time transfers for at least 24 hours.
-Khoan Đã uses that wait: an AI agent inside the banking app talks to the customer, looks for signs
+HoldOn uses that wait: an AI agent inside the banking app talks to the customer, looks for signs
 that a scammer is directing them, and hands a clear case to a human specialist.**
 
 Topic 01, BFSI: risk management and customer experience.
@@ -66,24 +68,31 @@ create a phone channel for scammers to imitate.
 | SmartVoice | Speech both ways; conversation summary for the specialist | Yes |
 | SmartBot | Dialogue and answers from approved scam-pattern documents | Yes |
 | SmartReader | OCR of documents the customer received | Yes |
+| GenAI Robot (simulator) | At the branch: greets the customer, continues the same case, leads them to a specialist. Scam victims do come to the counter ([example](https://vnba.org.vn/vi/lpbank-lien-tiep-ngan-chan-cac-vu-lua-dao-chiem-doat-tai-san-19719.htm)) | Half-day trial, dropped if it does not work |
 | SmartUX | SDK that adapts the interface, such as larger text for older users | If time allows |
 | vnSocial | Trending topics for an analyst, who approves new scam patterns | Later |
 | eKYC | Not in the core: the real account holder makes these transfers, so liveness does not stop them | No |
 
 ### Difference from what exists
 
-| | Bank or SIMO warning | Plain 24-hour wait | Starling Bank (UK) | Khoan Đã |
-|---|---|---|---|---|
-| Talks with the customer | No | No | Yes | Yes |
-| Built around the Vietnamese waiting period | No | Yes | No | Yes |
-| Cross-checks answers for coaching | No | No | Not stated | Yes |
-| Reads documents the scammer sent | No | No | Not stated | Yes |
-| Evidence page for a specialist | No | No | Not stated | Yes |
-| Vietnamese speech and scam patterns | Text only | n/a | No | Yes |
+| | Bank or SIMO warning | Plain 24-hour wait | Starling Bank (UK) | FALKIN (UK) | HoldOn |
+|---|---|---|---|---|---|
+| Talks with the customer | No | No | Yes, voice or text | Not stated | Yes, voice or tap |
+| **Who starts it** | Bank | Bank | **Customer describes a payment** | Bank embeds it | **Bank, on a held transfer** |
+| Uses the Vietnamese waiting period | No | Yes | No | No | Yes |
+| Cross-checks answers for coached victims | No | No | Not stated | Not stated | Yes |
+| Reads images or documents | No | No | Yes: listings, messages | Messages, listings, payment requests | Yes: fake official papers |
+| Evidence page for a specialist | No | No | Not stated; suggests calling support | Not stated | Yes |
+| Same case continues at the branch | No | No | Not stated | Not stated | Yes, extension |
+| AI hosted in Vietnam | n/a | n/a | No: Google Gemini | Not stated | Yes, VNPT AI |
 
-[Starling's agent](https://thepaypers.com/fraud-and-fincrime/news/starling-bank-adds-ai-agent-to-detect-romance-and-investment-fraud)
-asks targeted questions before a risky payment, so we must say plainly that the idea is proven abroad
-and new in how it fits Vietnam. "Not stated" means the article does not say. Kakao Bank (Korea)
+Sources: Starling's [agent](https://securitybrief.co.uk/story/starling-launches-ai-scam-checker-for-five-million)
+and [image checks](https://techround.co.uk/news/starling-bank-ai-scams-spot-how);
+[FALKIN](https://tech.eu/2025/11/11/falkin-raises-2m-to-protect-bank-customers-from-ai-powered-scams/).
+"Not stated" means the articles do not say.
+
+**The core difference: a victim coached to lie does not ask an assistant for help.** HoldOn starts from
+the held transfer. Say plainly that conversational scam checks are proven abroad. Kakao Bank (Korea)
 reportedly uses an AI callbot for flagged transfers, but
 [the article](https://mbiz.heraldcorp.com/article/10926876) blocked us; verify before citing. Two
 searches found no Vietnamese bank doing this. That is weak evidence, so ask bank contacts.
@@ -127,7 +136,7 @@ built from published scam warnings. Set targets after the first baseline.
 
 | Idea | Topic | Verdict |
 |---|---|---|
-| **Khoan Đã** | 01 | First choice: demonstrable with standard APIs, clear deadline-driven buyer |
+| **HoldOn** | 01 | First choice: demonstrable with standard APIs, clear deadline-driven buyer |
 | Branch coordinator: camera metadata spots queues, a robot serves by voice | 05 | **Stronger on originality** and on VNPT fit, given its [GRGBanking agreement](https://daibieunhandan.vn/vnpt-ai-va-grgbanking-hop-tac-cung-cap-phygital-banking-tai-viet-nam-10418435.html) on robots and kiosks. Second because the simulator is unseen and time is short. Choose it if the team knows robotics |
 | Tender copilot | 06 | Paying customers and a separate prize, but crowded |
 | Voice-first dossier check at the commune one-stop desk | 04 | Useful, but common and slow to sell |

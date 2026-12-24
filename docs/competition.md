@@ -1,6 +1,6 @@
 # VNPT AI Hackathon - Sovereign Intelligence, NOW!: competition fact sheet
 
-"VNPT AI Hackathon 2026" is our shorthand; the page does not use it.
+Also shown as "VNPT AI Hackathon 2026" on the banner image.
 
 Source: <https://vnptai.io/sovereign-intelligence-now>, read in full on 2026-12-25.
 
