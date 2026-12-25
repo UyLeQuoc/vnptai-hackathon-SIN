@@ -20,6 +20,8 @@ Both victims followed the scammers' instructions. The Hà Tĩnh case also shows 
 
 AI only listens and reads. Fixed rules choose the next step, and a bank specialist decides, with all the evidence on one page. The system never says a transfer is "safe", and it has no function that moves money or releases a transfer.
 
+**See it for yourself:** the working prototype is at [second-thought-vn.vercel.app](https://second-thought-vn.vercel.app) (no sign-in, fictional data, Vietnamese interface) and the 100-second film is at [youtu.be/uCkspYqLQYo](https://youtu.be/uCkspYqLQYo).
+
 | A judge may ask | Short answer |
 |---|---|
 | Does it work? | On 120 newly written synthetic cases, the keyword rules caught **21 of 29** coached victims. Asking only for the purpose caught 5 of 29. The cost: 15 of 60 genuine customers were offered a longer wait, which they may refuse; none was handed over by mistake |

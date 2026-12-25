@@ -77,7 +77,7 @@ class Slide:
         border = f"border:{sw}px {'dashed' if dash else 'solid'} #{stroke};" if stroke else ""
         self.h.append(f'<div style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;{"background:#" + fill + ";" if fill else ""}border-radius:{r}px;{border}"></div>')
 
-    def text(self, x, y, w, h, s, size=20, color=None, bold=False, align="l", v="t", gap=6, lead=1.05, title=False):
+    def text(self, x, y, w, h, s, size=20, color=None, bold=False, align="l", v="t", gap=6, lead=1.05, title=False, link=None):
         color = color or (WHITE if self.dark else INK)
         if title:
             shape = self.s.shapes.title
@@ -85,6 +85,8 @@ class Slide:
             self.title_text = re.sub(r"[*\[\]~]", "", s)
         else:
             shape = self.s.shapes.add_textbox(emu(x), emu(y), emu(w), emu(h))
+        if link:  # on the box, not the words: PowerPoint recolours linked words
+            shape.click_action.hyperlink.address = link
         tf = shape.text_frame
         tf.word_wrap = True
         tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
@@ -103,11 +105,14 @@ class Slide:
                 f.color.rgb = rgb(c)
                 spans.append(f'<span style="color:#{c};font-weight:{700 if b else 400}">{html.escape(t)}</span>')
             out.append(f'<p style="margin:0 0 {gap if i < len(paras) - 1 else 0}px">{"".join(spans)}</p>')
+        body = "".join(out)
+        if link:
+            body = f'<a href="{link}" style="color:inherit;text-decoration:none">{body}</a>'
         flex = {"t": "flex-start", "m": "center", "b": "flex-end"}[v]
         ta = {"l": "left", "c": "center", "r": "right"}[align]
         # 1.5% narrower than in PowerPoint, so a small difference in text width cannot add a line there
         self.h.append(f'<div class="t" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;justify-content:{flex}">'
-                      f'<div style="width:{w * 0.985:.1f}px;font-size:{size}px;line-height:{lead * NATURAL:.4f};text-align:{ta}">{"".join(out)}</div></div>')
+                      f'<div style="width:{w * 0.985:.1f}px;font-size:{size}px;line-height:{lead * NATURAL:.4f};text-align:{ta}">{body}</div></div>')
 
     def icon(self, name, x, y, s=48, way=None, pad=None, tile=None):
         way = way or ("white" if self.dark else "teal")

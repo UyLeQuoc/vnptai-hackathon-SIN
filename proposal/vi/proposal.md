@@ -20,6 +20,8 @@ Cả hai đều làm đúng theo lời kẻ gian. Nhưng vụ Hà Tĩnh còn cho
 
 AI chỉ nghe và đọc. Một bộ quy tắc cố định chọn cách xử lý. Người quyết định cuối cùng là chuyên viên ngân hàng, với mọi bằng chứng gom sẵn trên một trang. Hệ thống không bao giờ nói một giao dịch là "an toàn", và không có chức năng chuyển tiền hay cho lệnh đi sớm.
 
+**Mời giám khảo xem tận mắt:** bản mẫu bấm được tại [second-thought-vn.vercel.app](https://second-thought-vn.vercel.app) (không cần đăng nhập, dữ liệu hư cấu) và phim 100 giây tại [youtu.be/uCkspYqLQYo](https://youtu.be/uCkspYqLQYo).
+
 | Giám khảo sẽ hỏi | Trả lời ngắn |
 |---|---|
 | Có hiệu quả không? | Thử trên 120 tình huống giả lập mới viết, bản dò từ khóa nhận ra **21 trên 29** nạn nhân bị mớm lời. Nếu chỉ hỏi mục đích chuyển tiền thì nhận ra 5. Đổi lại, 15 trên 60 khách chuyển tiền thật được khuyên chờ thêm, và họ được quyền từ chối; không ai bị chuyển nhầm cho chuyên viên |

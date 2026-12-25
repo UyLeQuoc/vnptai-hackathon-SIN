@@ -16,6 +16,7 @@ LANG, OUT = sys.argv[1], pathlib.Path(sys.argv[2]).resolve()
 VI = LANG == "vi"
 SHOT, PLATE = ROOT / "proposal/dist/shots", ROOT / "proposal/art/plates"
 PALE, DIM, GOLD = "DCE7EE", "A9BECB", "FFC94A"
+SITE, FILM = "https://second-thought-vn.vercel.app", "https://youtu.be/uCkspYqLQYo"
 D = Deck(ROOT / "proposal/dist/icons", ROOT / "proposal/dist/art", "Second Thought" + (" (Khoan đã!)" if VI else " (Hold on!)"), LANG)
 
 
@@ -214,6 +215,7 @@ for i, (head, gap, act) in enumerate([
     s.text(x, 641, 244, 44, act, 17, TEAL, True, lead=1.05)
 s.text(884, 44, 340, 80, t("Mời giám khảo\nthử qua mặt", "Judges are\ninvited to beat it"), 32, WHITE, True, lead=1, gap=0)
 s.text(884, 142, 340, 110, t("Có chối thì dấu vết vẫn còn. Càng lách càng thêm bằng chứng.", "Denying erases nothing. Every way round leaves more evidence."), 21, GOLD, lead=1.14)
+s.text(884, 252, 340, 28, SITE.split("//")[1], 20, WHITE, True, link=SITE)
 s.text(884, 330, 340, 24, t("Số bằng chứng sau mỗi bước", "Pieces of evidence after each step"), 15, DIM)
 for i, (n, lab) in enumerate([("1", t("Nói dối", "Lie")), ("1", t("Chối", "Deny")), ("2", t("Tắt chờ", "Wait off")), ("3", t("Chia nhỏ", "Split"))]):
     x = 884 + i * 90
@@ -445,7 +447,9 @@ s = slide(t("Bà Lan đâu có thiếu\nlời cảnh báo.\n[[Bà chỉ cần m�
           t("Kết bằng lời mời thử tận tay. AI nghe và đọc, quy tắc cố định chọn cách xử lý, con người quyết định.", "Close with the invitation to try it live. AI listens and reads, fixed rules choose the step, a person decides."), NAVY, plate="logo", y=150, w=640, h=270, size=t(54, 47),
           alt=t("Biểu tượng Second Thought: hai thanh vàng trong bong bóng lời thoại", "The Second Thought mark: two amber bars in a speech bubble"))
 s.text(64, 456, 540, 70, t("Mời giám khảo đóng vai nạn nhân và thử qua mặt bản mẫu đang chạy.", "Judges are invited to play the victim and try to beat the running prototype."), 23, PALE, lead=1.14)
-s.text(64, 620, 600, 30, t("Second Thought. Khoan đã, trước khi tiền đi mất.", "Second Thought. Hold on, before the money goes."), 20, WHITE, True)
+for i, (lab, url) in enumerate([(t("Bản mẫu", "Prototype"), SITE), (t("Phim 100 giây", "100-second film"), FILM)]):
+    s.text(64, 536 + i * 32, 600, 28, f"{lab}: **{url.split('//')[1]}**", 20, GOLD, link=url)
+s.text(64, 632, 600, 30, t("Second Thought. Khoan đã, trước khi tiền đi mất.", "Second Thought. Hold on, before the money goes."), 20, WHITE, True)
 
 # 21. Sources ----------------------------------------------------------------
 s = slide(t("Nguồn tham khảo", "Sources"), t("Đường dẫn đầy đủ nằm trong bản đề xuất và phần ghi chú của trang này.", "Full links are in the proposal and in the notes of this slide."))

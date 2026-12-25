@@ -56,10 +56,13 @@ And anyone can try to beat it, by lying, denying it, switching off the wait or s
 
 ## Try it
 
+Online, with no sign-in: **<https://second-thought-vn.vercel.app>**. Film: **<https://youtu.be/uCkspYqLQYo>**.
+
 ```sh
 open prototype/index.html          # or open the file in any browser
 node --test engine/*.test.js       # 33 tests of the decision rules
 node eval/run.mjs cases-b.jsonl    # measure the rules on set B
+sh prototype/publish.sh            # put the prototype online again (needs the Vercel login)
 ```
 
 In the prototype, open "Thử qua mặt" and try to beat the rules: lie, deny it, switch off the wait, split the

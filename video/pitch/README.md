@@ -1,5 +1,7 @@
 # The pitch film
 
+Watch it: <https://youtu.be/uCkspYqLQYo>
+
 100 seconds, 1920 × 1080, 60 frames a second, spoken in Vietnamese with English captions.
 The app on screen is the interface of [`prototype/`](../../prototype), rebuilt as live HTML so that it can move.
 The picture, the music and the sound effects are made by the code in this folder. The voices are AI voices.
