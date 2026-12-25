@@ -158,7 +158,12 @@ Teams must send every required round 1 document within 24 hours of the round end
 | Video | A link, not an upload. Not marked as required |
 | Two declarations | The work is the team's own; the organisers may use it for judging and non-commercial publicity |
 
-The page does not say whether a submission can be replaced, so submit once, when final.
+**Submitted on 25/12/2026 at 10:12** (9 files, 24 MB in total, and the film link). The page then shows
+"Bài thi đã nộp" with a "Nộp lại bài thi" (submit again) button.
+
+The portal checks the real file type, not the extension. Files straight from python-docx and python-pptx are
+refused with only "Xảy ra lỗi trong quá trình upload!"; `proposal/build/repack.py` fixes the part order, and
+`file --mime-type` shows the type the portal will see.
 
 **Track 2** (<https://hackathon.vnptai.io/track-2>):
 

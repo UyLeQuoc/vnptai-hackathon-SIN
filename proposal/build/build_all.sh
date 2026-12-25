@@ -16,4 +16,5 @@ node proposal/build/shots.mjs >/dev/null
 "$PY" proposal/build/make_deck.py vi "$OUT/SecondThought_Slides_VI" &
 "$PY" proposal/build/make_deck.py en "$OUT/SecondThought_Slides_EN" &
 wait
+"$PY" proposal/build/repack.py "$OUT"/SecondThought_*.docx "$OUT"/SecondThought_*.pptx
 ls -la "$OUT" | awk '{print $5, $9}'
