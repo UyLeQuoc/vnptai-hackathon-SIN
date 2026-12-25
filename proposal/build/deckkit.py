@@ -5,6 +5,7 @@ Inline marks in text: **bold**, [[amber]], ~~muted~~. A newline starts a new par
 """
 import html, pathlib, re
 
+from lxml import etree
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
@@ -12,6 +13,9 @@ from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.opc.package import Part
+from pptx.opc.packuri import PackURI
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
@@ -20,6 +24,7 @@ INK, MUTED, WHITE = "14232F", "55677A", "FFFFFF"
 TINT, SAND, ROSE, LINE = "EEF4F7", "FDF5E3", "FBECE8", "CBD8E0"
 FONT = "Arial"
 NATURAL = 1.149  # Arial's own line height, which PowerPoint uses for "single"
+ASVG = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 MARK = re.compile(r"(\*\*.+?\*\*|\[\[.+?\]\]|~~.+?~~)")
 
 
@@ -47,7 +52,7 @@ def runs(line, color, bold):
 
 class Slide:
     def __init__(self, deck, bg):
-        self.deck, self.bg, self.h, self.title_text = deck, bg, [], ""
+        self.deck, self.bg, self.h, self.title_text, self.under = deck, bg, [], "", 0
         self.s = deck.prs.slides.add_slide(deck.prs.slide_layouts[5])  # Title Only
         self.s.background.fill.solid()
         self.s.background.fill.fore_color.rgb = rgb(bg)
@@ -125,6 +130,25 @@ class Slide:
         self.h.append(f'<div style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;overflow:hidden;border-radius:{r}px;{"outline:1.3px solid #" + frame if frame else ""}">'
                       f'<img src="{path.resolve().as_uri()}" style="position:absolute;left:{-iw * c[0]}px;top:{-ih * c[1]}px;width:{iw}px;height:{ih}px"></div>')
 
+    def back(self, p):
+        """Send a picture behind everything else, the title included."""
+        tree = self.s.shapes._spTree; tree.remove(p._element); tree.insert(2 + self.under, p._element); self.h.insert(self.under, self.h.pop()); self.under += 1
+
+    def art(self, name, x=0, y=0, w=1280, h=720, alt="", behind=True):
+        """A drawing from proposal/art: the SVG for new versions of PowerPoint, the PNG for everything else."""
+        svg, png = self.deck.arts / f"{name}.svg", self.deck.arts / f"{name}.png"
+        p = self.s.shapes.add_picture(str(png), emu(x), emu(y), emu(w), emu(h)); p._element.nvPicPr.cNvPr.set("descr", alt)
+        part = self.deck.svg.get(name) or self.deck.svg.setdefault(name, Part(PackURI(f"/ppt/media/art-{name}.svg"), "image/svg+xml", self.deck.prs.part.package, svg.read_bytes()))
+        blip = p._element.find(".//" + qn("a:blip")); ext = etree.SubElement(etree.SubElement(blip, qn("a:extLst")), qn("a:ext"), uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}")
+        etree.SubElement(ext, "{%s}svgBlip" % ASVG, nsmap={"asvg": ASVG}).set(qn("r:embed"), self.s.part.relate_to(part, RT.IMAGE))
+        self.h.append(f'<img src="{svg.resolve().as_uri()}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px">')
+        if behind:
+            self.back(p)
+
+    def plate(self, path, x=0, y=0, w=1280, h=720, crop=None, alt=""):
+        """A still from the 3D film, behind the text."""
+        self.pic(path, x, y, w, h, crop, alt); self.back(self.s.shapes[-1])
+
     def arrow(self, x1, y1, x2, y2, color=TEAL, sw=3, dash=False):
         c = self.s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, emu(x1), emu(y1), emu(x2), emu(y2))
         c.line.color.rgb = rgb(color); c.line.width = Pt(sw * 0.75)
@@ -163,7 +187,7 @@ class Slide:
             self.h.append(f'<div style="left:{x + bw * i}px;top:{y + base + 8}px;width:{bw}px;text-align:center;font:{size}px/1.15 Arial;color:#{INK}">{html.escape(cats[i])}</div>')
         self.h.append(f'<div style="left:{x}px;top:{y + base}px;width:{w}px;height:1.5px;background:#{LINE}"></div>')
 
-    def table(self, x, y, widths, row_h, rows, size=16, head=NAVY, styles=None):
+    def table(self, x, y, widths, row_h, rows, size=16, head=NAVY, styles=None, rule=0):
         """styles(r, c, text) -> (fill, color, bold) or None."""
         n, m = len(rows), len(widths)
         hs = row_h if isinstance(row_h, list) else [row_h] * n
@@ -185,13 +209,17 @@ class Slide:
                 cell = tb.cell(r, c); cell.fill.solid(); cell.fill.fore_color.rgb = rgb(fill)
                 cell.margin_left = cell.margin_right = emu(10); cell.margin_top = cell.margin_bottom = emu(3)
                 cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                if rule:  # white lines between the cells
+                    pr = cell._tc.get_or_add_tcPr()
+                    for k, side in enumerate(("lnL", "lnR", "lnT", "lnB")):
+                        ln = pr.makeelement(qn(f"a:{side}"), {"w": str(int(rule * 9525)), "cmpd": "sng"}); fl = etree.SubElement(ln, qn("a:solidFill")); etree.SubElement(fl, qn("a:srgbClr"), val=WHITE); pr.insert(k, ln)
                 p = cell.text_frame.paragraphs[0]; p.alignment = PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER
                 sp = []
                 for t2, c3, b3 in runs(t, col, b):
                     q = p.add_run(); q.text = t2; q.font.name, q.font.size, q.font.bold = FONT, Pt(size * 0.75), b3
                     q.font.color.rgb = rgb(c3)
                     sp.append(f'<span style="color:#{c3};font-weight:{700 if b3 else 400}">{html.escape(t2)}</span>')
-                self.h.append(f'<div class="t" style="left:{xx}px;top:{yy}px;width:{widths[c]}px;height:{hs[r]}px;background:#{fill};justify-content:center">'
+                self.h.append(f'<div class="t" style="left:{xx}px;top:{yy}px;width:{widths[c]}px;height:{hs[r]}px;background:#{fill};{f"box-shadow:inset 0 0 0 {rule / 2}px #fff;" if rule else ""}justify-content:center">'
                               f'<div style="margin:0 10px;width:{(widths[c] - 20) * .985:.1f}px;font-size:{size}px;line-height:{NATURAL};text-align:{"left" if c == 0 else "center"}">{"".join(sp)}</div></div>')
                 xx += widths[c]
             yy += hs[r]
@@ -201,9 +229,9 @@ class Slide:
 
 
 class Deck:
-    def __init__(self, icons, title, lang):
+    def __init__(self, icons, arts, title, lang):
         self.prs = Presentation(); self.prs.slide_width, self.prs.slide_height = emu(1280), emu(720)
-        self.icons, self.slides, self.lang = pathlib.Path(icons), [], lang
+        self.icons, self.slides, self.lang, self.arts, self.svg = pathlib.Path(icons), [], lang, pathlib.Path(arts), {}
         cp = self.prs.core_properties; cp.title, cp.author, cp.language = title, "Second Thought", lang
         self.name = title
 
@@ -211,6 +239,9 @@ class Deck:
         s = Slide(self, bg); self.slides.append(s); return s
 
     def save(self, path):
+        el, ids = self.prs.part._element, [k for k, r in self.prs.part.rels.items() if r.reltype == RT.NOTES_MASTER]
+        if ids and el.find(qn("p:notesMasterIdLst")) is None:  # python-pptx leaves this out, and Keynote then refuses the file
+            lst = etree.Element(qn("p:notesMasterIdLst")); etree.SubElement(lst, qn("p:notesMasterId")).set(qn("r:id"), ids[0]); el.find(qn("p:sldMasterIdLst")).addnext(lst)
         self.prs.save(path)
 
     def page(self):

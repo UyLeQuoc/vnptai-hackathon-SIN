@@ -84,12 +84,12 @@ AI listens and reads. Fixed rules choose the next step. A person decides.
 
 | Path | Contents |
 |---|---|
-| [`proposal/`](proposal) | Proposal and appendix ([Vietnamese](proposal/vi/proposal.md), [English](proposal/en/proposal.md)), diagrams, icons, build scripts |
+| [`proposal/`](proposal) | Proposal and appendix ([Vietnamese](proposal/vi/proposal.md), [English](proposal/en/proposal.md)), drawings, diagrams, icons, build scripts |
 | [`proposal/brief.md`](proposal/brief.md) | Every outside fact we use, with its source and link |
 | [`engine/`](engine) | Decision rules and their tests |
 | [`prototype/`](prototype) | Clickable prototype in one HTML file |
 | [`eval/`](eval) | Synthetic cases and the measuring script |
-| [`video/`](video) | Script and builder for the demo video |
+| [`video/film3d/`](video/film3d) | The 92-second 3D film: treatment, voices, music and renderer |
 | [`docs/`](docs) | [Competition rules](docs/competition.md), [design](docs/design.md), [strategy](docs/strategy.md), [landscape](docs/landscape.md) |
 
 Build the Word files, slides and diagrams: see [`proposal/build/README.md`](proposal/build/README.md).

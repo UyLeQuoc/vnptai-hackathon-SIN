@@ -17,13 +17,24 @@ and exact claims are in [`proposal/brief.md`](proposal/brief.md). Our own assump
 | lxml | 6.2.1 | BSD-3-Clause | Used by both builders |
 | Pillow | 13.0.0 | MIT-CMU | Images and slide previews |
 | XlsxWriter | 3.3.7 | BSD-2-Clause | Building the market model |
-| FFmpeg | 9.0.2 | GPL-3.0 build | Encoding the demo video; not distributed |
+| three.js | 0.188.0 | MIT | Drawing the 3D film |
+| VieNeu-TTS v3 Turbo (`vieneu`) | 3.9.1 | Apache-2.0, copyright 2025-2026 Pham Nguyen Ngoc Bao | The AI voices in the film |
+| Inter | 4 | SIL OFL 1.1 | Letters and captions in the film |
+| fontTools | 4.69.1 | MIT | Turning letters into outlines |
+| NumPy, SciPy | 2.5.5, 1.18.1 | BSD-3-Clause | Music, sound effects and mixing |
+| soundfile | 0.14.0 | BSD-3-Clause | Reading and writing sound |
+| whisper.cpp and the Whisper small model | 1.9.5 | MIT | Checking that each spoken line is clear |
+| FFmpeg | 9.0.2 | GPL-3.0 build | Encoding the film; not distributed |
+
+whisper.cpp only checks the voices and leaves nothing in the film.
 
 The rule engine (`engine/`) and the prototype (`prototype/`) use no third-party library.
 
-## Icons, logo and diagrams
+## Pictures, icons, music
 
-Drawn for this project (`proposal/icons/make_icons.py`, `proposal/diagrams/`). No icon library is used.
+Drawn or written for this project: icons and logo (`proposal/icons/`), slide drawings (`proposal/art/art.py`),
+diagrams (`proposal/diagrams/`), the 3D film and its stills, the music and the sound effects (`video/film3d/`).
+No icon, stock picture, sample or music library is used. The voices in the film are AI voices, and the film says so.
 
 ## Data
 
@@ -33,9 +44,9 @@ Drawn for this project (`proposal/icons/make_icons.py`, `proposal/diagrams/`). N
 
 ## AI tools used in development
 
-- Claude (Anthropic), through Claude Code: planning, research, rules, proposal text, slides, diagrams,
-  icons and logo, review.
-- Gemini (Google), through Antigravity: early drafts, prototype code, test cases, file and video builders.
+- Claude (Anthropic), through Claude Code: planning, research, rules, proposal text, slides, drawings,
+  diagrams, icons and logo, the 3D film and its music, review.
+- Gemini (Google), through Antigravity: early drafts, prototype code, test cases and the first file builders.
 
 ## VNPT AI
 

@@ -152,7 +152,7 @@ built from published scam warnings. Set targets after the first baseline.
 | Proposal, Vietnamese and English (docx) | Required content |
 | Slides, Vietnamese and English (pptx) | Required content |
 | Market and impact model (xlsx) | Judges can change an assumption and see the result |
-| Demo video of 2 to 3 minutes (link) | Optional, but shows the rules really running |
+| 3D film, 92 seconds (link) | Optional; tells the story, with real prototype screens and measured results |
 
 ## Track 2 plan
 

@@ -5,6 +5,7 @@ set -e
 PY="${PYTHON:-${TMPDIR:-/tmp/}second-thought-venv/bin/python}"
 OUT=proposal/dist; mkdir -p "$OUT"
 "$PY" proposal/icons/make_icons.py --png "$OUT/icons" >/dev/null
+"$PY" proposal/art/art.py "$OUT/art"
 "$PY" proposal/diagrams/render.py >/dev/null
 node proposal/build/shots.mjs >/dev/null
 "$PY" proposal/build/make_docx.py proposal/vi/proposal.md "$OUT/SecondThought_DeXuat_VI.docx" --lang vi &

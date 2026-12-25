@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Second Thought, the 3D film</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import { Rig, THREE, loadFont } from './engine.js'; import { build } from './film.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') ?? 1920), H = W * 9 / 16, S = W / 1920;
+try {
+  const TL = await (await fetch('/assets/timeline.json')).json(); await loadFont('/assets/inter.json'); await document.fonts.ready;
+  const rig = new Rig(document.getElementById('c'), W, H), film = await build(rig, TL, '/assets');
+  // captions and the small print: drawn flat, over the picture
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), over = new THREE.CanvasTexture(cv); over.premultiplyAlpha = true; over.generateMipmaps = false; over.minFilter = THREE.LinearFilter; let last = null;
+  const caps = []; const ids = Object.keys(TL.lines); ids.forEach((id, i) => { const L = TL.lines[id], next = TL.lines[ids[i + 1]]?.at ?? 1e9, stop = Math.min(L.at + L.dur + .55, next - .08), two = Array.isArray(L.show), mid = two ? L.words[L.split] - .05 : stop;
+    const vi = [L.show].flat(), en = [L.en].flat(); vi.forEach((v, k) => caps.push({ a: k ? mid : L.at - .06, b: k === vi.length - 1 ? stop : mid, vi: L.caption === 'en' ? null : v, en: en[k] })); });
+  const M = film.marks, notes = [[M.enterB + .9, M.dive, 'Nguồn: CafeF, 11/2026 [S13]'], [M.tC + .3, M.shut, 'Nguồn: Công văn 6190/NHNN-TT, 20/07/2026 [S1]'], [M.open + .4, M.f0 + .3, 'Ảnh chụp bản mẫu đang chạy. Nhân vật và số liệu hư cấu'], [M.f0 + .6, M.g0, 'Bộ B: 120 tình huống tổng hợp do AI viết, 29 ca bị dặn lời']];
+  const draw = (t) => {
+    const c = caps.find((c) => t >= c.a && t < c.b), n = notes.find((n) => t >= n[0] && t < n[1]), key = (c ? c.a : '') + '|' + (n ? n[2] : '') + '|' + (t < 6); if (key === last) return; last = key; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.scale(S, S); g.textBaseline = 'middle';
+    const pill = (x, y, w, h, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    if (c) { g.textAlign = 'center'; const f1 = '650 40px Inter', f2 = '500 27px Inter'; g.font = f1; const w1 = c.vi ? g.measureText(c.vi).width : 0; g.font = f2; const w2 = g.measureText(c.en).width, w = Math.max(w1, w2) + 72, h = c.vi ? 116 : 62, y = 1080 - 46 - h; pill(960 - w / 2, y, w, h, 22, 'rgba(7,24,38,.84)'); if (c.vi) { g.font = f1; g.fillStyle = '#fff'; g.fillText(c.vi, 960, y + 43); } g.font = f2; g.fillStyle = c.vi ? '#b9d0dc' : '#fff'; g.fillText(c.en, 960, y + h - (c.vi ? 32 : 30)); }
+    const small = (s, x, al) => { g.textAlign = al; g.font = '550 21px Inter'; const w = g.measureText(s).width + 32; pill(al === 'left' ? x : x - w, 34, w, 40, 20, 'rgba(7,24,38,.5)'); g.fillStyle = '#eef4f7'; g.fillText(s, al === 'left' ? x + 16 : x - 16, 55); };
+    small('Phim mô phỏng, giọng đọc AI', 1884, 'right'); if (n) small(n[2], 36, 'left'); over.needsUpdate = true;
+  };
+  const shoot = (t, n, i = 0) => { draw(t); rig.frame(film, t, { n, overlay: q.has('clean') ? null : over, seed: i }); };
+  if (q.has('clean')) { cv.width = cv.height = 2; rig.grade.u.o.value = over; }
+  const px = new Uint8Array(W * H * 4), gl = rig.gl.getContext(), read = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+  window.still = async (t, n = 16, name = t.toFixed(2)) => { shoot(t, n); await fetch('/still?name=' + name + `&w=${W}&h=${H}`, { method: 'POST', body: read().slice() }); };
+  window.plate = async (name, t, x = 0, y = 0, zoom = 1, n = 48) => { rig.view = { x, y, zoom }; rig.bare = true; shoot(t, n); rig.view = null; rig.bare = false; await fetch('/still?name=' + name + `&w=${W}&h=${H}`, { method: 'POST', body: read().slice() }); };
+  window.run = async (from, to, fps, n, job) => { let busy = Promise.resolve(); const t0 = performance.now(); for (let i = from; i < to; i++) { shoot(i / fps, n, i); const b = read().slice(); await busy; busy = fetch(`/frame?job=${job}`, { method: 'POST', body: b }); } await busy; return (performance.now() - t0) / (to - from); };
+  window.marks = film.marks; window.duration = TL.duration; window.ready = 'yes';
+} catch (e) { console.error(e); window.ready = 'error: ' + e.stack; }
+</script>

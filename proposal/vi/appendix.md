@@ -194,7 +194,7 @@ Với 60 giao dịch thật, sau khi sửa lỗi có 15 khách được đề xu
 
 ## Phụ lục F. Phần mềm, giấy phép và công cụ AI
 
-Bộ luật và nguyên mẫu do đội tự làm, không dùng thư viện của bên thứ ba. Bộ biểu tượng, sơ đồ và logo cũng tự làm. Phần mềm dưới đây chỉ dùng để dựng tài liệu và video.
+Bộ luật và nguyên mẫu do đội tự làm, không dùng thư viện của bên thứ ba. Biểu tượng, tranh minh họa, sơ đồ, logo, phim 3D, nhạc và hiệu ứng âm thanh cũng tự làm. Phần mềm dưới đây chỉ dùng để dựng tài liệu và phim.
 
 | Phần mềm | Phiên bản | Giấy phép | Dùng để |
 |---|---:|---|---|
@@ -203,9 +203,15 @@ Bộ luật và nguyên mẫu do đội tự làm, không dùng thư viện củ
 | lxml | 6.2.1 | BSD-3-Clause | Xử lý XML cho hai công cụ trên |
 | Pillow | 13.0.0 | MIT-CMU | Xử lý ảnh |
 | XlsxWriter | 3.3.7 | BSD-2-Clause | Dựng tệp Excel |
-| FFmpeg | 9.0.2 | GPL-3.0 | Mã hóa video; không phân phối kèm |
+| three.js | 0.188.0 | MIT | Dựng phim 3D |
+| VieNeu-TTS v3 Turbo | 3.9.1 | Apache-2.0 | Giọng đọc AI trong phim |
+| Phông Inter | 4 | SIL OFL 1.1 | Chữ và phụ đề trong phim |
+| fontTools | 4.69.1 | MIT | Chuyển chữ thành khối 3D |
+| NumPy, SciPy, soundfile | 2.5.5, 1.18.1, 0.14.0 | BSD-3-Clause | Nhạc, hiệu ứng và trộn âm |
+| whisper.cpp | 1.9.5 | MIT | Kiểm tra giọng đọc có rõ không |
+| FFmpeg | 9.0.2 | GPL-3.0 | Mã hóa phim; không phân phối kèm |
 
 - **Dữ liệu:** mọi khách hàng, hội thoại và tình huống thử đều là dữ liệu tổng hợp, không có dữ liệu cá nhân thật. Các vụ việc có thật được dẫn từ báo chí, không nêu họ tên nạn nhân.
-- **Công cụ AI:** Claude (Anthropic) dùng để nghiên cứu, viết bộ luật, viết tài liệu và thiết kế slide, sơ đồ, biểu tượng. Gemini (Google) dùng để lập trình nguyên mẫu, viết tình huống thử và công cụ dựng tệp. Người dự thi chọn hướng đi và chịu trách nhiệm về nội dung.
+- **Công cụ AI:** Claude (Anthropic) dùng để nghiên cứu, viết bộ luật, viết tài liệu và thiết kế slide, tranh, sơ đồ, phim 3D và nhạc. Giọng đọc trong phim là giọng AI. Gemini (Google) dùng để lập trình nguyên mẫu, viết tình huống thử và công cụ dựng tệp. Người dự thi chọn hướng đi và chịu trách nhiệm về nội dung.
 - **VNPT AI:** SmartBot, SmartVoice, SmartReader và GenAI Robot là sản phẩm của VNPT AI. Nguyên mẫu Vòng 1 chưa gọi các sản phẩm này.
 - **Không dùng:** mã nguồn hay ý tưởng của đội thi khác, dữ liệu của Chống Lừa Đảo [S26], mã nguồn của Scam-Shield [S32], giọng đọc của macOS.
