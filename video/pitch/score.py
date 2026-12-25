@@ -93,7 +93,7 @@ logo, same, ask, beat = M["logo"], M["same"], M["ask"], M["beat"]; put(fx, logo 
 g0 = up(same - .6); band_(g0, ask - .1, drums=1, riff=.7); put(fx, same - .25, whoosh(.9, 220, 4200, .55), .3, -.3, .2); put(fx, same - .1, whoosh(.9, 220, 4200, .55), .3, .3, .2)
 for a, p in ((same + .45, -.4), (w("same")[2] - .02, -.4), (w("same")[2] + .07, .4), (w("same")[2] + .75, 0), (w("same")[2] + 1.25, 0)): put(fx, a, popp(500 if a == same + .45 else 620), .3, p, .2)
 hoa, lan = M["hoa"], M["lan"]; put(fx, hoa + .05, whoosh(.9, 300, 3800, .5), .2, .4, .2); put(fx, lan - .05, whoosh(1.0, 300, 3800, .5), .22, -.4, .2); [put(fx, w("hoa")[4], bell(n, 2), .15, .3, .5) for n in (74, 81)]; put(fx, w("hoa")[2] - .1, popp(480), .3, .3, .2); put(fx, w("stranger")[2] - .1, popp(480), .3, -.3, .2)
-v = w("stranger")[6] - .1; put(fx, v, boom(1.4, 96, 38), .6, -.2, .3); [put(fx, v, bell(n, 1.8, 1.6), .11, -.2, .5) for n in (57, 58, 64)]
+v = w("stranger")[7] - .1; put(fx, v, boom(1.4, 96, 38), .6, -.2, .3); [put(fx, v, bell(n, 1.8, 1.6), .11, -.2, .5) for n in (57, 58, 64)]
 put(fx, ask + .2, whoosh(.8, 200, 5200, .6), .32, .2, .3); bed(ask, beat + .2, [43, 50, 55, 59, 62, 69], 1.05, 1300, .3, .4); land(w("ask")[0] - .05, .5, (43, 50, 59, 62, 69)); [put(music, up(ask + 1.0) + i * BEAT, keys(n, 2.2), .09, .25 * (-1) ** i, .5, .4) for i, n in enumerate((74, 71, 69, 66, 67, 69))]; put(fx, M["tapDeny"], click(), .6, .3, .15)
 
 # 6. go on, beat it: the band at full strength, one more hit for each piece of evidence
@@ -104,13 +104,15 @@ put(fx, page - .1, whoosh(1.0, 200, 5200, .55), .36, 0, .3); land(page + .5, .6)
 
 # 7. three jobs, three chords
 tw = M["trioW"]
-for a, b, ns in ((tw[0], tw[3], (55, 59, 62, 66, 69)), (tw[3], tw[7], (57, 61, 64, 69, 71)), (tw[7], test, (50, 57, 62, 66, 73))): land(a, .5, ns); bed(a, b + .15, [n - 12 for n in ns[:2]] + list(ns), .9, 1700, .03, .2)
-[put(fx, tw[3] + .25 + .2 * i, tick(1500 + 300 * i), .3, .4, .2) for i in range(3)]; put(fx, tw[9] + .42, click(), .75, .5, .15); [put(fx, tw[9] + .5, bell(n, 2), .13, .5, .5) for n in (81, 86)]
+for a, b, ns in ((tw[0], tw[3], (55, 59, 62, 66, 69)), (tw[3], tw[9], (57, 61, 64, 69, 71)), (tw[9], test, (50, 57, 62, 66, 73))): land(a, .5, ns); bed(a, b + .15, [n - 12 for n in ns[:2]] + list(ns), .9, 1700, .03, .2)
+[put(fx, tw[3] + .25 + .2 * i, tick(1500 + 300 * i), .3, .4, .2) for i in range(3)]; put(fx, tw[11] + .42, click(), .75, .5, .15); [put(fx, tw[11] + .5, bell(n, 2), .13, .5, .5) for n in (81, 86)]
 
 # 8. twenty-nine, five, twenty-one
 rest, need = M["rest"], M["need"]; bed(test - .05, M["five"] + .1, [47, 54, 59, 62], .9, 900, .3, .3); [put(fx, test + .14 + .02 * i, popp(300 + 9 * i), .09, np.sin(i), .3) for i in range(29)]; [put(music, s, boom(.5, 74, 43), .3, 0, .05) for s in np.arange(up(test + .4), M["twentyone"] - .3, BEAT * 2)]
 [put(fx, M["five"] + .05 * i, bell(59 + 2 * i, 1.0, .6), .15, -.5 + .2 * i, .4) for i in range(5)]; x = M["twentyone"]; put(fx, x - .5, whoosh(.55, 400, 6000, .95), .26, 0, .1); [put(fx, x + .042 * i, bell(SC[i // 2] + 12 * (i % 2), 1.4, .8), .1, -.7 + .07 * i, .5) for i in range(21)]; land(x + .9, .9); band_(x, rest + .1, ("D", "A"), 2, 1.0, 1.1, 1.1)
-bed(rest - .1, need + .1, [43, 50, 57, 59, 62], .95, 1300, .2, .3); [put(music, s, keys([74, 71, 69, 66, 67, 71, 74, 78][i % 8], 1.8), .09, .3 * (-1) ** i, .45, .4) for i, s in enumerate(np.arange(up(rest + .3), need - .2, BEAT))]; rw = w("rest"); [put(fx, s, bell(n, 2.2), .15, .4, .5) for s, n in ((rw[6], 74), (rw[8], 78), (rw[8] + .55, 81))]
+bed(rest - .1, need + .1, [43, 50, 57, 59, 62], .95, 1300, .2, .3); [put(music, s, keys([74, 71, 69, 66, 67, 71, 74, 78][i % 8], 1.8), .09, .3 * (-1) ** i, .45, .4) for i, s in enumerate(np.arange(up(rest + .3), need - .2, BEAT))]
+tools = M["tools"]; band_(tools + .1, need - .1, ("G", "D"), 1, .5, .9, .9); put(fx, tools - .1, whoosh(.8, 260, 4600, .5), .28, 0, .3)
+for i, (s, n) in enumerate(zip(M["toolW"], (74, 78, 81))): put(fx, s, bell(n, 2.4), .17, -.5 + .5 * i, .5); put(fx, s, popp(420 + 90 * i), .3, -.5 + .5 * i, .2)
 
 # 9. warnings pile up, everything stops, one question
 clear, one, end = M["clear"], M["one"], M["end"]; bed(need, clear + .25, [26, 38, 41, 44], 1.2, 480, .3, .15)

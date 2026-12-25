@@ -1,6 +1,6 @@
 # The pitch film
 
-89 seconds, 1920 × 1080, 60 frames a second, spoken in Vietnamese with English captions.
+100 seconds, 1920 × 1080, 60 frames a second, spoken in Vietnamese with English captions.
 The app on screen is the interface of [`prototype/`](../../prototype), rebuilt as live HTML so that it can move.
 The picture, the music and the sound effects are made by the code in this folder. The voices are AI voices.
 
@@ -12,7 +12,7 @@ The picture, the music and the sound effects are made by the code in this folder
 | `voice.py` | Speaks each line several times, reads the takes back with Whisper, keeps the clearest |
 | `timeline.py` | Puts the lines on the beat (104 a minute) and finds when each word starts |
 | `stage.js` | Easing, springs, soft light behind the scenes, and the 3D phone: a three.js body with a live HTML screen |
-| `film.js`, `film.css` | The twelve scenes. Every frame depends only on the time, so any frame can be drawn alone |
+| `film.js`, `film.css` | The twelve scenes, among them the VNPT AI products planned for Round 2. Every frame depends only on the time, so any frame can be drawn alone |
 | `score.py` | Music and sound effects, written in numpy, placed on the cuts and kept under the voice |
 | `index.html`, `render.mjs` | Draw the frames in headless Chrome and encode them with FFmpeg. Motion blur averages four draws a frame |
 

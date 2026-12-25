@@ -26,7 +26,7 @@ def words(x, text):
             if j - i > SR * .05: gaps.append((j - i, i, j))
             i = j
         else: i += 1
-    weight = lambda w: 1.7 if re.search(r"Second|Smart|AI", w) else 1.0
+    weight = lambda w: 3.6 if w == "VNPT" else 1.7 if re.search(r"Second|Smart|AI", w) else 1.0  # V-N-P-T is read letter by letter
     total, acc, cut = sum(weight(w) for p in phrases for w in p), 0, []
     for p in phrases[:-1]:  # a long pause close to where the comma should be
         acc += sum(map(weight, p)); want = a + (b - a) * acc / total; left = [g for g in gaps if not cut or g[1] > cut[-1][1]]

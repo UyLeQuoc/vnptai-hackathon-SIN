@@ -23,7 +23,7 @@ def t(vi, en):
     return vi if VI else en
 
 
-def slide(title, source="", notes="", bg=WHITE, x=64, y=44, w=1152, h=88, size=38, art=None, plate=None, foot=None, tc=None, alt=""):
+def slide(title, source="", notes="", bg=WHITE, x=64, y=44, w=1152, h=88, size=38, art=None, plate=None, foot=None, tc=None, num=None, alt=""):
     """Art or a 3D picture fills the slide; the title, the text and the footer stay editable on top."""
     s = D.slide(bg)
     if art:
@@ -37,7 +37,7 @@ def slide(title, source="", notes="", bg=WHITE, x=64, y=44, w=1152, h=88, size=3
         s.text(64, 690, 1080, 18, source, 13, foot)
     for i in (0, 1):
         s.box(1178 + i * 7, 691, 4, 13, NAVY if bg == "F0B02A" else AMBER, r=1)
-    s.text(1192, 690, 28, 18, str(len(D.slides)), 13, foot, align="r")
+    s.text(1192, 690, 28, 18, str(len(D.slides)), 13, num or foot, align="r")
     s.notes(notes)
     return s
 
@@ -200,7 +200,7 @@ s.art("desk_front", 118, 414, 224, 246.4, alt=t("Chuyên viên đeo tai nghe", "
 # 10. Three ways round -------------------------------------------------------
 s = slide(t("Có ba cách lách thời gian chờ.\nHệ thống để ý cả ba", "The wait has three ways round.\nWe watch all of them"),
           t("Nguồn: [S1] Công văn 6190/NHNN-TT. [S17] Luật sư Việt Nam, VOV.", "Sources: [S1] State Bank document 6190. [S17] Luật sư Việt Nam, VOV."),
-          t("Phần trình diễn: mời giám khảo tự tay nói dối, chối, tắt thời gian chờ rồi chia nhỏ tiền. Số bằng chứng là kết quả thật của bộ quy tắc trong bản mẫu.", "Live demo: judges lie, deny, switch off the wait, then split the money. The counts are what the real rule engine returns in the prototype."), art="detours", w=740, y=32, size=34,
+          t("Phần trình diễn: mời giám khảo tự tay nói dối, chối, tắt thời gian chờ rồi chia nhỏ tiền. Số bằng chứng là kết quả thật của bộ quy tắc trong bản mẫu.", "Live demo: judges lie, deny, switch off the wait, then split the money. The counts are what the real rule engine returns in the prototype."), art="detours", w=740, y=32, size=34, num=DIM,
           alt=t("Bản đồ: cổng 24 giờ ở giữa, ba đường vòng, mỗi đường có hai thanh vàng canh", "A map: the 24-hour gate in the middle, three ways round it, two amber bars on each"))
 for x, y, n in ((330, 160, "1"), (246, 430, "2"), (166, 550, "3")):
     s.box(x, y, 32, 32, NAVY, 16); s.text(x, y, 32, 32, n, 18, WHITE, True, align="c", v="m")
@@ -354,6 +354,7 @@ for i, (a, b) in enumerate([(t("Luật Trí tuệ nhân tạo [S34]", "Law on AI
     s.box(64, y, 600, 62, TINT, 12)
     s.text(86, y, 236, 62, a, 18.5, TEAL, True, v="m", lead=1.05)
     s.text(342, y, 310, 62, b, 18.5, INK, v="m", lead=1.08)
+s.box(1178, 691, 4, 13, AMBER, r=1); s.box(1185, 691, 4, 13, AMBER, r=1); s.text(1192, 690, 28, 18, str(len(D.slides)), 13, MUTED, align="r")
 s.art("net", 740, 8, 520, 390, alt=t("Tấm lưới giữ chín quả bóng, một quả lọt ra ngoài", "A net holding nine balls, one slipping past"), behind=False)
 s.text(764, 420, 470, 36, t("Vẫn có thể lọt", "What can still get through"), 28, RED, True)
 s.text(764, 468, 460, 190, t("Nạn nhân nói dối trót lọt, chuyển một khoản dưới hạn mức và không để lại dấu vết nào khác.\n**Chúng tôi chưa thử với người dùng thật.** Đó là việc đầu tiên khi thí điểm.",
