@@ -19,7 +19,7 @@ and exact claims are in [`proposal/brief.md`](proposal/brief.md). Our own assump
 | XlsxWriter | 3.3.7 | BSD-2-Clause | Building the market model |
 | three.js | 0.188.0 | MIT | Drawing the 3D film |
 | VieNeu-TTS v3 Turbo (`vieneu`) | 3.9.1 | Apache-2.0, copyright 2025-2026 Pham Nguyen Ngoc Bao | The AI voices in the film |
-| Inter | 4 | SIL OFL 1.1 | Letters and captions in the film |
+| Inter | 4 | SIL OFL 1.1 | Letters in the prototype and the film |
 | fontTools | 4.69.1 | MIT | Turning letters into outlines |
 | NumPy, SciPy | 2.5.5, 1.18.1 | BSD-3-Clause | Music, sound effects and mixing |
 | soundfile | 0.14.0 | BSD-3-Clause | Reading and writing sound |

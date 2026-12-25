@@ -1,0 +1,4 @@
+Inter, Copyright 2016-2026 The Inter Project Authors (https://github.com/rsms/inter)
+
+inter.woff2 is a subset (Latin and Vietnamese) of the variable font, licensed under the
+SIL Open Font License, Version 1.1: https://openfontlicense.org

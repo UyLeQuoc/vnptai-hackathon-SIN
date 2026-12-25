@@ -14,7 +14,7 @@ const ev = async (e) => { const r = await send('Runtime.evaluate', { expression:
 const open = async (w) => {
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: 1000, deviceScaleFactor: 2.5, mobile: false });
   await send('Page.navigate', { url: page }); await wait(700);
-  await ev(`(()=>{const s=document.createElement('style');s.textContent='.top-bar,.bottom-dock{display:none!important}*{animation:none!important;transition:none!important}';document.head.append(s)})()`);
+  await ev(`(()=>{const s=document.createElement('style');s.textContent='.top,.steps{display:none!important}*{animation:none!important;transition:none!important}.frame{zoom:1!important;box-shadow:0 0 0 1.5px #39444c!important}';document.head.append(s)})()`);
 };
 // Union of the boxes of every element found, plus a margin.
 const shot = async (name, js, pad = 0) => {
@@ -25,21 +25,15 @@ const shot = async (name, js, pad = 0) => {
   const s = await send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true });
   fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(s.data, 'base64')); console.log(name, Math.round(b.width), 'x', Math.round(b.height));
 };
-const step = (i) => ev(`(document.getElementById('tab-story').click(),document.querySelector('[data-action="goto-step"][data-step-index="${i}"]').click())`);
-await send('Page.enable'); await open(1280); await step(0);
-await shot('phone-hoa', `document.querySelector('.phone-shell--safe')`); await shot('phone-lan', `document.querySelector('.phone-shell--warn')`);
-await step(1); await shot('phone-script', `document.querySelector('.phone-shell--warn')`);
-await step(2); await shot('phone-paper', `document.querySelector('.phone-shell--warn')`);
-await step(3); await shot('evidence', `document.querySelector('.desktop-console')`);
-await step(4); await shot('branch', `document.querySelector('.branch-stage')`);
-// "Try to beat it": lie, deny, switch the wait off, split the money. The result only goes up.
-const set = (id, v, type) => ev(`(()=>{const e=document.getElementById('${id}');e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('${type}',{bubbles:true}))})()`);
-await ev(`(document.getElementById('tab-sandbox').click(),document.querySelector('[data-action="sandbox-clear-events"]').click())`);
-await set('sb-text-input', 'Tôi chuyển cho con làm nhà, họ bảo đừng nói với gia đình', 'input');
-await ev(`document.getElementById('sb-text-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))`); await wait(150);
-await ev(`document.querySelector('[data-action="sandbox-quick"][data-val*="Không có ai dặn"]').click()`); await wait(150);
-await set('sb-wait', 'off', 'change'); await wait(150); await set('sb-amount', '300', 'input'); await set('sb-others', '300', 'input'); await wait(200);
-await shot('sandbox', `document.querySelector('#screen-root')`);
-await shot('sandbox-log', `(()=>{const h=[...document.querySelectorAll('#sandbox-evidence-root *')].find(e=>e.children.length===0&&e.textContent.includes('Nhật ký quy tắc'));let n=h;while(n&&!n.textContent.includes('#5'))n=n.parentElement;return [h,...[...n.children].slice([...n.children].findIndex(c=>c.contains(h)))]})()`, 10);
-if (process.argv.includes('--html')) fs.writeFileSync(path.join(out, 'sandbox.html'), await ev(`document.querySelector('#screen-root').innerHTML`));
+await send('Page.enable'); await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }); await open(1440);
+await ev(`document.body.style.background='transparent'`);
+const step = (i, js = '') => ev(`(ST_APP.go('story'),ST_APP.step(${i}),${js || 0},0)`), frame = (i) => `document.querySelectorAll('.frame')[${i}]`;
+await step(0); await shot('phone-hoa', frame(0), 2); await shot('phone-lan', frame(1), 2);
+await step(1); await shot('phone-script', frame(0), 2); await step(1, `document.querySelector('[data-act=told]').click()`); await shot('phone-told', frame(0), 2);
+await step(2); await shot('phone-paper', frame(0), 2);
+await step(3); await shot('evidence', `document.querySelector('.desk')`);
+await step(4); await shot('phone-handed', frame(0), 2);
+// "Try to beat it": lie, switch the wait off, deny, split the money. The result only goes up.
+await ev(`(ST_APP.go('try'),document.querySelector('[data-sw=wait]').click(),document.querySelectorAll('[data-quick]')[2].click(),document.querySelector('[data-sw=split]').click())`);
+await ev(`document.body.style.background='var(--bg)'`); await shot('sandbox', `document.querySelector('.try')`, 28);
 ws.close(); chrome.kill(); await wait(200); fs.rmSync(prof, { recursive: true, force: true }); process.exit(0);

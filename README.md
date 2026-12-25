@@ -26,6 +26,10 @@ A specialist then decides, with every signal and its quote on one page:
 
 ![Evidence page for the bank specialist](docs/images/evidence.png)
 
+And anyone can try to beat it, by lying, denying it, switching off the wait or splitting the money:
+
+![Try to beat it](docs/images/sandbox.png)
+
 *Prototype screenshots, Vietnamese interface. All people and data are fictional.*
 
 ## What runs today, and what does not
@@ -87,7 +91,7 @@ AI listens and reads. Fixed rules choose the next step. A person decides.
 | [`proposal/`](proposal) | Proposal and appendix ([Vietnamese](proposal/vi/proposal.md), [English](proposal/en/proposal.md)), drawings, diagrams, icons, build scripts |
 | [`proposal/brief.md`](proposal/brief.md) | Every outside fact we use, with its source and link |
 | [`engine/`](engine) | Decision rules and their tests |
-| [`prototype/`](prototype) | Clickable prototype in one HTML file |
+| [`prototype/`](prototype) | Clickable prototype, plain HTML, CSS and JavaScript with no build step |
 | [`eval/`](eval) | Synthetic cases and the measuring script |
 | [`video/film3d/`](video/film3d) | The 92-second 3D film: treatment, voices, music and renderer |
 | [`docs/`](docs) | [Competition rules](docs/competition.md), [design](docs/design.md), [strategy](docs/strategy.md), [landscape](docs/landscape.md) |
