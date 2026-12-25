@@ -279,11 +279,11 @@ flowchart TD
 
 #### The prototype today
 
-![Figure 1. The same sentence, "for my child's house" (Vietnamese interface). Left: Mr Hòa, the two names match and the normal wait continues. Middle: Mrs Lan, the payee is a stranger. Right: the system says the scammer's usual line first. Fictional people and data.](../../docs/images/screens.jpg)
+![Figure 2. The same sentence, "for my child's house" (Vietnamese interface). Left: Mr Hòa, the two names match and the normal wait continues. Middle: Mrs Lan, the payee is a stranger. Right: the system says the scammer's usual line first. Fictional people and data.](../../docs/images/screens.jpg)
 
 Each phone screen does one thing. The text is large, the sentences are short and the buttons are wide enough for older customers. Yellow is kept for the moment Second Thought speaks, so customers can tell at once that this is not one more warning. A button for "I do not want to answer yet" is always there.
 
-![Figure 2. The specialist's evidence page: each piece of evidence with its quote and source on the left, three choices for a person to make on the right. Fictional data.](../../docs/images/desk.jpg)
+![Figure 3. The specialist's evidence page: each piece of evidence with its quote and source on the left, three choices for a person to make on the right. Fictional data.](../../docs/images/desk.jpg)
 
 **27 edge cases** are listed and built into the design (Appendix C). The easiest to get wrong:
 

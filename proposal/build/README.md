@@ -131,7 +131,7 @@ textutil -convert html -output "$CHK/proposal.html" proposal/dist/SecondThought_
 "$VENV/bin/python" proposal/build/make_deck.py en proposal/dist/SecondThought_Slides_EN
 ```
 
-- `make_deck.py` holds the text of all 20 slides in both languages, as `t(vi, en)` pairs.
+- `make_deck.py` holds the text of all 21 slides in both languages, as `t(vi, en)` pairs.
 - `deckkit.py` turns each slide into native PowerPoint text, shapes and a table over full-page artwork, and into the same page as PDF.
 - The artwork is our own: SVG drawings from `proposal/art/art.py`, and 3D pictures in `proposal/art/plates/`
   (redrawn with `video/film3d/render.mjs plates`). PowerPoint gets the SVG, with a PNG for programs that cannot read it.

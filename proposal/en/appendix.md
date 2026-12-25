@@ -213,5 +213,5 @@ We built the rules and the prototype ourselves, with no third-party libraries. T
 
 - **Data:** all customers, conversations and test cases are synthetic, with no real personal data. Real cases are cited from the press, without victims' full names.
 - **AI tools:** Claude (Anthropic) was used for research, the rules, writing the documents and designing the prototype's interface, the slides, illustrations, diagrams, film and music. The voices in the film are AI voices. Gemini (Google) was used to code the first prototype, write test cases and build the file tools. The contestant chose the direction and is responsible for the content.
-- **VNPT AI:** SmartBot, SmartVoice, SmartReader and GenAI Robot are products of VNPT AI. The Round 1 prototype does not call them yet.
+- **VNPT AI:** SmartBot, SmartVoice, SmartReader and GenAI Robot are products of VNPT AI. The Round 1 prototype does not call them yet. The icons shown for them are our own drawings, not VNPT logos.
 - **Not used:** other teams' code or ideas, data from Chống Lừa Đảo [S26], code from Scam-Shield [S32], macOS voices.

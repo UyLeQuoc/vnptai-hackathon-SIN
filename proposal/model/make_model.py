@@ -18,7 +18,7 @@ INPUTS = [
     ("price", "Phí mỗi cuộc trò chuyện", "Fee per conversation", "đồng", 5000, 8000, 12000, "Giả định", "#,##0"),
     ("cases", "Số vụ bị mớm lời mà chỉ chờ thì không chặn được, mỗi ngân hàng mỗi năm", "Coached cases per bank per year that waiting alone does not stop", "vụ", 50, 120, 250, "Giả định. Ngân hàng không công bố", "#,##0"),
     ("value", "Giá trị trung bình một vụ", "Average value of one case", "tỷ đồng", 0.3, 0.45, 0.6, "Giả định. Ba vụ đã công bố: 0,26; 0,40; 0,921 tỷ [S7][S8][S13]", "0.00"),
-    ("rate", "Tỷ lệ vụ ngăn thêm được", "Share of those cases stopped", "%", 0.25, 0.4, 0.55, "Giả định. Phải đo khi chạy song song tại ngân hàng", "0%"),
+    ("rate", "Tỷ lệ vụ ngăn thêm được", "Share of those cases stopped", "%", 0.25, 0.4, 0.55, "Giả định. Phải đo lại khi chạy thử tại ngân hàng", "0%"),
     ("handover", "Tỷ lệ chuyển cho chuyên viên", "Share handed to a specialist", "%", 0.05, 0.08, 0.12, "Giả định", "0%"),
     ("minutes", "Số phút tiết kiệm mỗi hồ sơ nhờ trang bằng chứng", "Minutes saved per case by the evidence page", "phút", 4, 7, 10, "Giả định", "#,##0"),
 ]

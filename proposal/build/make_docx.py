@@ -130,7 +130,7 @@ HEADING_ICONS = [
 LOCALE_STRINGS: Dict[str, Dict[str, str]] = {
     "vi": {
         "eyebrow": "VNPT AI HACKATHON 2026  ·  SOVEREIGN INTELLIGENCE, NOW!",
-        "subtitle": "Hội thoại giúp ngân hàng nhận ra khách đang bị kẻ gian mớm lời, ngay trong 24 giờ chờ chuyển tiền",
+        "subtitle": "Trợ lý AI giúp ngân hàng nhận ra khách đang bị kẻ gian mớm lời, ngay trong 24 giờ chờ chuyển tiền",
         "header_label": "Đề xuất Vòng 1 — VNPT AI Hackathon 2026",
         "lbl_team": "Đội thi và sản phẩm",
         "val_team": 'Second Thought (một thành viên)',
@@ -147,7 +147,7 @@ LOCALE_STRINGS: Dict[str, Dict[str, str]] = {
             "(nét liền xanh: chạy hôm nay; nét đứt vàng: Vòng 2)."
         ),
         "caption_arch": (
-            "Hình 2. Kiến trúc hệ thống và luồng dữ liệu giữa ngân hàng, Second Thought và VNPT AI "
+            "Hình 4. Kiến trúc hệ thống và luồng dữ liệu giữa ngân hàng, Second Thought và VNPT AI "
             "(nét liền xanh: chạy hôm nay; nét đứt vàng: Vòng 2)."
         ),
         "caption_other": "Hình {n}. Sơ đồ minh họa {n}",
@@ -172,7 +172,7 @@ LOCALE_STRINGS: Dict[str, Dict[str, str]] = {
             "(solid teal: runs today; dashed amber: Round 2)."
         ),
         "caption_arch": (
-            "Figure 2. System architecture and data flow across the bank, Second Thought, and VNPT AI "
+            "Figure 4. System architecture and data flow across the bank, Second Thought, and VNPT AI "
             "(solid teal: runs today; dashed amber: Round 2)."
         ),
         "caption_other": "Figure {n}. Diagram {n}",

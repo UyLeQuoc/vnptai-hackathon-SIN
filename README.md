@@ -1,7 +1,7 @@
 <p align="center"><img src="proposal/icons/logo.svg" width="96" alt="Second Thought logo: a speech bubble with a pause sign"></p>
 <h1 align="center">Second Thought</h1>
 <p align="center"><b>"Khoan đã!"</b> means "Hold on!"<br>
-A conversation that helps banks notice when a scammer is coaching the customer, during the 24-hour wait on a transfer.</p>
+An AI assistant that helps banks notice when a scammer is coaching the customer, during the 24-hour wait on a transfer.</p>
 <p align="center">VNPT AI Hackathon 2026 · Track 1 · Topic 01, Banking and finance · one-person team</p>
 
 ---
@@ -42,6 +42,17 @@ And anyone can try to beat it, by lying, denying it, switching off the wait or s
 | SmartBot, SmartVoice, SmartReader, GenAI Robot (VNPT AI) | **Not connected.** Planned for Round 2 |
 | Bank core, SIMO, call status, messages to relatives | Simulated, and labelled so |
 | Interviews or tests with real users | **None yet.** First step of a pilot |
+
+## What Round 2 adds from VNPT AI
+
+| | Product | What we use it for | Connected on | If it fails |
+|---|---|---|---|---|
+| <img src="proposal/icons/voice.svg" width="32" alt=""> | **SmartVoice** | Hears the customer, reads our questions aloud | 30 Dec | Switch to buttons |
+| <img src="proposal/icons/bot.svg" width="32" alt=""> | **SmartBot** | Understands what people say, finds 10 signals and quotes them | 29 Dec | Go back to keywords |
+| <img src="proposal/icons/scan.svg" width="32" alt=""> | **SmartReader** | Reads text in photos of "arrest warrants" and fee notices | 31 Dec | Retake the photo, or skip |
+| <img src="proposal/icons/robot.svg" width="32" alt=""> | **GenAI Robot** | Greets customers at the branch and opens the same case, in the simulator | 1 Jan | The teller opens the case |
+
+*This is a plan: none of these is connected yet. The icons are our own drawings, not VNPT logos.*
 
 ## Try it
 
@@ -93,7 +104,7 @@ AI listens and reads. Fixed rules choose the next step. A person decides.
 | [`engine/`](engine) | Decision rules and their tests |
 | [`prototype/`](prototype) | Clickable prototype, plain HTML, CSS and JavaScript with no build step |
 | [`eval/`](eval) | Synthetic cases and the measuring script |
-| [`video/pitch/`](video/pitch) | The 89-second pitch film: voices, scenes, music and renderer |
+| [`video/pitch/`](video/pitch) | The 100-second pitch film: voices, scenes, music and renderer |
 | [`video/film3d/`](video/film3d) | The first cut, in 3D. Its scenes supply the pictures on the slides |
 | [`docs/`](docs) | [Competition rules](docs/competition.md), [design](docs/design.md), [strategy](docs/strategy.md), [landscape](docs/landscape.md) |
 
