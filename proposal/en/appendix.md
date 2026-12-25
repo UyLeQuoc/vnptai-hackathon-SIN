@@ -194,7 +194,7 @@ Of the 60 genuine transfers, 15 were offered a longer wait after the bug fix. Ei
 
 ## Appendix F. Software, licences and AI tools
 
-We built the rules and the prototype ourselves, with no third-party libraries. The icons, illustrations, diagrams, logo, 3D film, music and sound effects are also our own. The software below is used only to build the documents and the film.
+We built the rules and the prototype ourselves, with no third-party libraries. The icons, illustrations, diagrams, logo, pitch film, 3D pictures, music and sound effects are also our own. The software below is used only to build the documents and the film.
 
 | Software | Version | Licence | Used for |
 |---|---:|---|---|
@@ -203,15 +203,15 @@ We built the rules and the prototype ourselves, with no third-party libraries. T
 | lxml | 6.2.1 | BSD-3-Clause | XML for the two tools above |
 | Pillow | 13.0.0 | MIT-CMU | Image processing |
 | XlsxWriter | 3.3.7 | BSD-2-Clause | Building the Excel file |
-| three.js | 0.188.0 | MIT | Drawing the 3D film |
+| three.js | 0.188.0 | MIT | The 3D phone in the film and the 3D pictures on the slides |
 | VieNeu-TTS v3 Turbo | 3.9.1 | Apache-2.0 | AI voices in the film |
-| Inter typeface | 4 | SIL OFL 1.1 | Letters and captions in the film |
-| fontTools | 4.69.1 | MIT | Turning letters into 3D shapes |
+| Inter typeface | 4 | SIL OFL 1.1 | Letters in the prototype and the film |
+| fontTools | 4.69.1 | MIT | Turning letters into 3D shapes for the slides |
 | NumPy, SciPy, soundfile | 2.5.5, 1.18.1, 0.14.0 | BSD-3-Clause | Music, effects and sound mix |
 | whisper.cpp | 1.9.5 | MIT | Checking that the voices are clear |
 | FFmpeg | 9.0.2 | GPL-3.0 | Encoding the film; not distributed |
 
 - **Data:** all customers, conversations and test cases are synthetic, with no real personal data. Real cases are cited from the press, without victims' full names.
-- **AI tools:** Claude (Anthropic) was used for research, the rules, writing the documents and designing the slides, illustrations, diagrams, 3D film and music. The voices in the film are AI voices. Gemini (Google) was used to code the prototype, write test cases and build the file tools. The contestant chose the direction and is responsible for the content.
+- **AI tools:** Claude (Anthropic) was used for research, the rules, writing the documents and designing the prototype's interface, the slides, illustrations, diagrams, film and music. The voices in the film are AI voices. Gemini (Google) was used to code the first prototype, write test cases and build the file tools. The contestant chose the direction and is responsible for the content.
 - **VNPT AI:** SmartBot, SmartVoice, SmartReader and GenAI Robot are products of VNPT AI. The Round 1 prototype does not call them yet.
 - **Not used:** other teams' code or ideas, data from Chống Lừa Đảo [S26], code from Scam-Shield [S32], macOS voices.

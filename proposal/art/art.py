@@ -205,9 +205,9 @@ def gates():
 
 
 def desk():
-    """A screen to hold the evidence page (the screenshot goes at 470,128, 746 x 500)."""
-    a = Art(); a.sky("#F4F8FA", "#C6D7E1", 820, 330, 800); a.rect(0, 660, 1280, 60, a.grad("#8FB0C2", "v", .2, -.1)); a.rect(790, 640, 110, 26, NAVY); a.rect(716, 656, 258, 12, a.grad(NAVY), 6)
-    a.rect(466, 126, 766, 526, "#000000", 18, opacity=.16); a.rect(456, 114, 774, 528, a.grad(NAVY, "h", .16, -.3), 18)
+    """A screen to hold the evidence page (the screenshot goes at 470,140, 746 x 442)."""
+    a = Art(); a.sky("#F4F8FA", "#C6D7E1", 820, 330, 800); a.rect(0, 660, 1280, 60, a.grad("#8FB0C2", "v", .2, -.1)); a.rect(790, 590, 110, 72, NAVY); a.rect(716, 656, 258, 12, a.grad(NAVY), 6)
+    a.rect(466, 138, 766, 468, "#000000", 18, opacity=.16); a.rect(456, 126, 774, 470, a.grad(NAVY, "h", .16, -.3), 18)
     return a
 
 

@@ -26,8 +26,8 @@ python3 -m venv "$VENV"
 PYTHON="$VENV/bin/python" proposal/build/build_all.sh
 ```
 
-This draws the icons, slide artwork, diagrams and prototype screenshots, then builds the four Word files and both decks.
-The market model (`proposal/model/`) and the 3D film (`video/film3d/`) are built separately.
+This draws the icons, slide artwork, diagrams, prototype screenshots and the two figures made from them (`screens.py`), then builds the four Word files and both decks.
+The market model (`proposal/model/`) and the pitch film (`video/pitch/`) are built separately.
 
 ## Usage
 
@@ -133,7 +133,7 @@ textutil -convert html -output "$CHK/proposal.html" proposal/dist/SecondThought_
 
 - `make_deck.py` holds the text of all 20 slides in both languages, as `t(vi, en)` pairs.
 - `deckkit.py` turns each slide into native PowerPoint text, shapes and a table over full-page artwork, and into the same page as PDF.
-- The artwork is our own: SVG drawings from `proposal/art/art.py`, and stills of the 3D film in `proposal/art/plates/`
+- The artwork is our own: SVG drawings from `proposal/art/art.py`, and 3D pictures in `proposal/art/plates/`
   (redrawn with `video/film3d/render.mjs plates`). PowerPoint gets the SVG, with a PNG for programs that cannot read it.
 - The last slide reads its sources from `proposal/{vi,en}/proposal.md`.
 - After each build it prints text that overflows its box, leaves the slide, or ends with a lone word.

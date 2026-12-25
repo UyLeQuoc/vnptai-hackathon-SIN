@@ -1,9 +1,10 @@
-# The 3D film
+# First cut of the film, in 3D
 
-92 seconds, 1920 × 1080, 60 frames a second, spoken in Vietnamese with Vietnamese and English captions.
+This 92-second film was replaced by [`video/pitch/`](../pitch). It is kept because its scenes supply the 3D
+pictures on the slides: `render.mjs plates proposal/art/plates.json --w 1920 --clean` draws them again.
+It was made with an earlier interface of the prototype, so its app screens are out of date.
+
 Everything is made by the code in this folder: the picture, the music and the sound effects. The voices are AI voices.
-
-![Six frames of the film](frames.jpg)
 
 | File | Job |
 |---|---|
@@ -34,11 +35,10 @@ $PY video/film3d/voice.py "$VOICE/takes" --takes 5
 $PY video/film3d/timeline.py "$VOICE/takes" "$ST_FILM/assets"
 node video/film3d/render.mjs still 1 --marks | head -1 > "$ST_FILM/assets/marks.json"
 $PY video/film3d/score.py "$ST_FILM/assets"
-node video/film3d/render.mjs film proposal/dist/SecondThought_Demo.mp4 --fps 60 --n 20 --jobs 4 --crf 19
+node video/film3d/render.mjs film film3d.mp4 --fps 60 --n 20 --jobs 4 --crf 19
 ```
 
-On an Apple laptop the last step took 100 seconds. `render.mjs still 7.4,32` draws single frames, and
-`render.mjs plates proposal/art/plates.json --w 1920 --clean` draws the pictures used in the slides.
+On an Apple laptop the last step took 100 seconds. `render.mjs still 7.4,32` draws single frames.
 
 A new voice run gives slightly different takes. "Khoan đã!" was cut by hand from a longer take.
 

@@ -93,7 +93,8 @@ AI listens and reads. Fixed rules choose the next step. A person decides.
 | [`engine/`](engine) | Decision rules and their tests |
 | [`prototype/`](prototype) | Clickable prototype, plain HTML, CSS and JavaScript with no build step |
 | [`eval/`](eval) | Synthetic cases and the measuring script |
-| [`video/film3d/`](video/film3d) | The 92-second 3D film: treatment, voices, music and renderer |
+| [`video/pitch/`](video/pitch) | The 89-second pitch film: voices, scenes, music and renderer |
+| [`video/film3d/`](video/film3d) | The first cut, in 3D. Its scenes supply the pictures on the slides |
 | [`docs/`](docs) | [Competition rules](docs/competition.md), [design](docs/design.md), [strategy](docs/strategy.md), [landscape](docs/landscape.md) |
 
 Build the Word files, slides and diagrams: see [`proposal/build/README.md`](proposal/build/README.md).

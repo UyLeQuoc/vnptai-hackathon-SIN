@@ -146,7 +146,7 @@ class Slide:
             self.back(p)
 
     def plate(self, path, x=0, y=0, w=1280, h=720, crop=None, alt=""):
-        """A still from the 3D film, behind the text."""
+        """A 3D picture, behind the text."""
         self.pic(path, x, y, w, h, crop, alt); self.back(self.s.shapes[-1])
 
     def arrow(self, x1, y1, x2, y2, color=TEAL, sw=3, dash=False):

@@ -277,6 +277,14 @@ flowchart TD
     E --> R3["Chuyển chuyên viên kèm trang bằng chứng"]
 ```
 
+#### Giao diện nguyên mẫu đang chạy
+
+![Hình 1. Cùng câu "chuyển cho con làm nhà". Trái: bác Hòa, hai tên khớp, lệnh chờ như bình thường. Giữa: bà Lan, người nhận là người lạ. Phải: hệ thống đọc trước câu kẻ gian hay dặn. Nhân vật và dữ liệu hư cấu.](../../docs/images/screens.jpg)
+
+Mỗi màn hình trên điện thoại chỉ có một việc. Chữ lớn, câu ngắn, nút bấm đủ rộng cho người lớn tuổi. Màu vàng chỉ dành cho lúc Second Thought lên tiếng, nên khách nhận ra ngay đây không phải một cảnh báo như mọi khi. Khách luôn có nút "Tôi chưa muốn trả lời".
+
+![Hình 2. Trang bằng chứng của chuyên viên: bên trái là từng bằng chứng kèm câu trích và nguồn, bên phải là ba lựa chọn do con người quyết định. Dữ liệu hư cấu.](../../docs/images/desk.jpg)
+
 **27 tình huống biên** đã được liệt kê và đưa vào thiết kế (Phụ lục C). Những tình huống dễ sai nhất:
 
 - Khách thừa nhận rồi chối: kết quả không giảm.

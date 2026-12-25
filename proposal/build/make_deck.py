@@ -3,7 +3,7 @@
     python proposal/build/make_deck.py vi proposal/dist/SecondThought_Slides_VI
 writes <out>.pptx, <out>.pdf and <out>-review.png, and prints every text that does not fit.
 Needs the icons (proposal/icons/make_icons.py --png), the drawings (proposal/art/art.py) and the screenshots
-(proposal/build/shots.mjs) in proposal/dist, and the stills of the 3D film in proposal/art/plates.
+(proposal/build/shots.mjs) in proposal/dist, and the 3D pictures in proposal/art/plates.
 """
 import pathlib, re, subprocess, sys, tempfile, time
 
@@ -24,7 +24,7 @@ def t(vi, en):
 
 
 def slide(title, source="", notes="", bg=WHITE, x=64, y=44, w=1152, h=88, size=38, art=None, plate=None, foot=None, tc=None, alt=""):
-    """Art or a film still fills the slide; the title, the text and the footer stay editable on top."""
+    """Art or a 3D picture fills the slide; the title, the text and the footer stay editable on top."""
     s = D.slide(bg)
     if art:
         s.art(art, alt=alt)
@@ -53,8 +53,8 @@ s.text(64, 446, 490, 120, t("Hội thoại giúp ngân hàng nhận ra khách đ
 s.text(64, 632, 620, 44, t("VNPT AI Hackathon 2026, Vòng 1. Bảng 1, Chủ đề 01: Tài chính – Ngân hàng\nĐội Second Thought (một thành viên), 25/12/2026",
                            "VNPT AI Hackathon 2026, Round 1. Track 1, Topic 01: Banking and finance\nTeam Second Thought (one member), 25 December 2026"), 15, DIM, gap=4)
 s.text(760, 632, 456, 44, t("Câu trả lời kẻ gian dặn sẵn để đối phó với ngân hàng [S13]", "“It is for my child's house”: the answer a scammer prepared for the bank [S13]"), 15, DIM, align="r", v="b")
-s.notes(t("Kẻ gian không chỉ lừa nạn nhân chuyển tiền. Chúng dặn sẵn cả câu trả lời dành cho ngân hàng. Second Thought dùng thời gian chờ để nói ra câu đó trước. Hình lấy từ phim 3D của dự án.",
-          "Scammers do more than make people send money. They also prepare the answer for the bank. Second Thought uses the wait to say that line first. The picture comes from the project's own 3D film."))
+s.notes(t("Kẻ gian không chỉ lừa nạn nhân chuyển tiền. Chúng dặn sẵn cả câu trả lời dành cho ngân hàng. Second Thought dùng thời gian chờ để nói ra câu đó trước. Hình 3D do đội tự dựng.",
+          "Scammers do more than make people send money. They also prepare the answer for the bank. Second Thought uses the wait to say that line first. The 3D picture is our own."))
 
 # 2. Two real cases ----------------------------------------------------------
 s = slide(t("Hai nạn nhân của “công an giả”, hai kết cục khác nhau", "Two victims of fake police, two different endings"),
@@ -152,43 +152,47 @@ s.text(64, 606, 620, 56, t("Không bao giờ nói “an toàn”.\nKhông thể 
 # 7. Same sentence, two outcomes --------------------------------------------
 s = slide(t("Cùng câu “chuyển cho con làm nhà”, hai kết quả khác nhau", "Same sentence, “for my child's house”, two outcomes"),
           t("Màn hình chụp từ nguyên mẫu đang chạy. Nhân vật và dữ liệu hư cấu.", "Screens from the running prototype (Vietnamese interface). Fictional people and data."),
-          t("Câu nói không buộc tội ai. Chỉ sự mâu thuẫn với dữ kiện mới được tính.", "The sentence itself accuses no one. Only a mismatch with the facts counts."), y=30, h=60,
-          alt=t("Hai điện thoại với cùng một câu; câu của bà Lan treo trên dây rối", "Two phones with the same sentence; Mrs Lan's hangs on puppet strings"))
-s.plate(PLATE / "phones.jpg", 0, 108, 1280, 612, crop=(0, .15, 0, 0), alt=t("Hai điện thoại với cùng một câu; câu của bà Lan treo trên dây rối", "Two phones with the same sentence; Mrs Lan's hangs on puppet strings"))
-for x, col, ic, head, a, b, body in [
-    (356, "1E7A50", "match", t("Bác Hòa", "Mr Hòa"), "Nguyễn Văn Nam", "NGUYEN VAN NAM", t("Tên khớp. Vẫn chờ như bình thường, không ai bị nghi ngờ.", "The name matches. The normal wait continues; nobody is accused.")),
-    (992, RED, "mismatch", t("Bà Lan", "Mrs Lan"), "Nguyễn Văn Tuấn", "TRAN VAN HUNG", t("Người nhận là người lạ. Thẻ “Khoan đã!” mở ra và hỏi tiếp.", "The payee is a stranger. The “Hold on!” card opens and asks more."))]:
-    s.text(x, 236, 240, 44, head, 34, NAVY, True, lead=1)
-    s.text(x, 296, 240, 20, t("Tên con đã khai", "Child's name given"), 15, MUTED)
-    s.text(x, 316, 240, 28, a, 20, INK, True)
-    s.text(x, 354, 240, 20, t("Chủ tài khoản nhận", "Receiving account"), 15, MUTED)
-    s.text(x, 374, 240, 28, b, 20, col, True)
-    s.text(x, 424, 236, 130, body, 19, INK, lead=1.12)
+          t("Câu nói không buộc tội ai. Chỉ sự mâu thuẫn với dữ kiện mới được tính.", "The sentence itself accuses no one. Only a mismatch with the facts counts."), y=30, h=60)
+for x, tint, col, shot, head, a, b, verdict, body, alt in [
+    (64, "E6F1EC", "1E7A50", "phone-hoa", t("Bác Hòa", "Mr Hòa"), "Nguyễn Văn Nam", "NGUYEN VAN NAM", t("Hai tên khớp", "The names match"), t("Vẫn chờ như bình thường, không ai bị nghi ngờ.", "The normal wait continues; nobody is accused."),
+     t("Điện thoại của bác Hòa: hai tên khớp nhau", "Mr Hòa's phone: the two names match")),
+    (652, "FAEBE8", RED, "phone-lan", t("Bà Lan", "Mrs Lan"), "Nguyễn Văn Tuấn", "TRAN VAN HUNG", t("Người nhận là người lạ", "The payee is a stranger"), t("Màn “Khoan đã” mở ra và hỏi tiếp.", "The “Hold on” screen opens and asks more."),
+     t("Điện thoại của bà Lan: hai tên không khớp", "Mrs Lan's phone: the two names do not match"))]:
+    s.box(x, 108, 564, 564, tint, 24)
+    s.pic(SHOT / f"{shot}.png", x + 28, 124, 252, 531, alt=alt)
+    s.text(x + 308, 150, 236, 44, head, 34, NAVY, True, lead=1)
+    s.text(x + 308, 222, 236, 20, t("Tên con đã khai", "Child's name given"), 15, MUTED)
+    s.text(x + 308, 243, 236, 28, a, 20, INK, True)
+    s.text(x + 308, 288, 236, 20, t("Chủ tài khoản nhận", "Receiving account"), 15, MUTED)
+    s.text(x + 308, 309, 236, 28, b, 20, INK, True)
+    s.text(x + 308, 384, 236, 62, verdict, 24, col, True, lead=1.04)
+    s.text(x + 308, 450, 232, 110, body, 19, INK, lead=1.14)
 
 # 8. Hold on -----------------------------------------------------------------
 s = slide(t("“Khoan đã bà ơi. Kẻ gian hay dặn: ngân hàng hỏi thì cứ nói chuyển cho con làm nhà. Có ai dặn bà như vậy không ạ?”",
             "“Hold on. Scammers often say: if the bank asks, tell them it is for your child's house. Did anyone tell you to say that?”"),
           t("Nguồn: [S16] Robb và Wendel, 2023. Ảnh chụp nguyên mẫu, dữ liệu hư cấu.", "Source: [S16] Robb and Wendel, 2023. Prototype screenshot (Vietnamese interface), fictional data."),
           t("Người đang được dặn vẫn có thể tiếp tục nói dối. Nhưng khi ngân hàng đọc đúng câu đó, họ có lý do để dừng lại. Bước đọc ảnh giấy tờ đang được mô phỏng; Vòng 2 dùng SmartReader.",
-            "A coached customer can keep lying. But when the bank says the exact line, they have a reason to stop. Reading a document photo is simulated today; Round 2 uses SmartReader."), "F0B02A", art="pause", y=64, w=690, h=300, size=t(50, 46), foot="5A4206")
+            "A coached customer can keep lying. But when the bank says the exact line, they have a reason to stop. Reading a document photo is simulated today; Round 2 uses SmartReader."), "F0B02A", art="pause", y=64, w=t(690, 660), h=300, size=t(50, 43), foot="5A4206")
 s.text(64, 396, 640, 64, t("Đọc câu kẻ gian đã dặn, **trước khi khách phải nói dối**. Không hỏi “bác có bị lừa không?”, vì nạn nhân thật lòng tin là không.",
                            "Say the scammer's line **before the customer has to lie**. We never ask “are you being scammed?”: the victim sincerely believes not."), 21, INK, lead=1.12)
 s.box(64, 512, 640, 142, NAVY, 14)
 s.text(90, 512, 590, 142, t("[[Cơ sở.]] Trong thí nghiệm với hơn 4.000 người Mỹ, xem trước mẫu lừa đảo giúp nhận ra tốt hơn mà không mất niềm tin vào tin nhắn thật [S16]. Chúng tôi **chưa đo** điều này ở Việt Nam.",
                             "[[Basis.]] In experiments with over 4,000 US adults, seeing scam patterns first improved detection without lowering trust in real messages [S16]. We have **not measured** this in Vietnam."), 18.5, WHITE, v="m", lead=1.14)
-s.pic(SHOT / "phone-script.png", 776, 44, 404, 622, alt=t("Thẻ kịch bản “Khoan đã” trên nguyên mẫu", "The “Hold on” script card in the prototype"), r=26)
+s.pic(SHOT / "phone-told.png", 1002, 112, 230, 485, alt=t("Khách đáp “Có, họ dặn tôi”: trợ lý cảm ơn và đọc câu kẻ gian thường nói tiếp", "The customer says “Yes, they told me”: the assistant thanks her and reads the scammer's usual next line"))
+s.pic(SHOT / "phone-script.png", 744, 46, 293, 617, alt=t("Màn “Khoan đã” trên nguyên mẫu", "The “Hold on” screen in the prototype"))
 
 # 9. Evidence page -----------------------------------------------------------
 s = slide(t("Chuyên viên nhận đủ bằng chứng trên một trang", "The specialist gets all the evidence on one page"),
           t("Ảnh chụp nguyên mẫu, dữ liệu hư cấu. Nguồn: [S5] Thông tư 53/2026/TT-NHNN.", "Prototype screenshot (Vietnamese interface), fictional data. Source: [S5] Circular 53/2026/TT-NHNN."),
           t("Thông tư 53 yêu cầu con người xem lại quyết định của máy khi có tranh chấp. Trang này được thiết kế cho việc đó.",
             "Circular 53 requires a person to review disputed automated decisions. This page is designed for that."), art="desk", y=36, h=60, foot="22384A", alt=t("Màn hình của chuyên viên", "The specialist's screen"))
-s.pic(SHOT / "evidence.png", 470, 128, 746, 500, crop=(0, 0, 0, 1 - 500 / (746 * 1021 / 1240)), alt=t("Trang bằng chứng", "Evidence page"), r=6)
+s.pic(SHOT / "evidence.png", 470, 140, 746, 442, alt=t("Trang bằng chứng", "Evidence page"), r=6)
 for i, (head, body) in enumerate([
     (t("Có câu trích thật", "With real quotes"), t("Thấy khách đã nói gì, giấy tờ viết gì.", "What the customer said, what the document says.")),
     (t("Người thật quyết định", "A person makes the call"), t("Giữ và hẹn ra quầy, gọi xác minh, hoặc chờ bình thường. Có ghi lý do.", "Hold and book a visit, call to verify, or keep waiting. Reasons are logged.")),
-    (t("Nối tiếp ra quầy", "Continues at the branch"), t("Sáng hôm sau, giao dịch viên mở đúng hồ sơ đó.", "Next morning a teller opens the same case."))]):
-    y = 128 + [0, 88, 206][i]
+    (t("Nối tiếp ra quầy", "Continues at the branch"), t("Sáng hôm sau, giao dịch viên mở đúng hồ sơ đó.", "Next day, a teller opens the same case."))]):
+    y = 128 + [0, t(88, 104), t(206, 214)][i]
     s.text(64, y, 360, 30, head, 23, TEAL, True)
     s.text(64, y + 32, 350, 70, body, 18.5, INK, lead=1.12)
 s.art("desk_front", 118, 414, 224, 246.4, alt=t("Chuyên viên đeo tai nghe", "A specialist with a headset"), behind=False)

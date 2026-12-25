@@ -8,6 +8,7 @@ OUT=proposal/dist; mkdir -p "$OUT"
 "$PY" proposal/art/art.py "$OUT/art"
 "$PY" proposal/diagrams/render.py >/dev/null
 node proposal/build/shots.mjs >/dev/null
+"$PY" proposal/build/screens.py
 "$PY" proposal/build/make_docx.py proposal/vi/proposal.md "$OUT/SecondThought_DeXuat_VI.docx" --lang vi &
 "$PY" proposal/build/make_docx.py proposal/en/proposal.md "$OUT/SecondThought_Proposal_EN.docx" --lang en &
 "$PY" proposal/build/make_docx.py proposal/vi/appendix.md "$OUT/SecondThought_PhuLuc_VI.docx" --lang vi &

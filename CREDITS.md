@@ -17,10 +17,10 @@ and exact claims are in [`proposal/brief.md`](proposal/brief.md). Our own assump
 | lxml | 6.2.1 | BSD-3-Clause | Used by both builders |
 | Pillow | 13.0.0 | MIT-CMU | Images and slide previews |
 | XlsxWriter | 3.3.7 | BSD-2-Clause | Building the market model |
-| three.js | 0.188.0 | MIT | Drawing the 3D film |
+| three.js | 0.188.0 | MIT | The 3D phone in the pitch film and the 3D pictures on the slides |
 | VieNeu-TTS v3 Turbo (`vieneu`) | 3.9.1 | Apache-2.0, copyright 2025-2026 Pham Nguyen Ngoc Bao | The AI voices in the film |
 | Inter | 4 | SIL OFL 1.1 | Letters in the prototype and the film |
-| fontTools | 4.69.1 | MIT | Turning letters into outlines |
+| fontTools | 4.69.1 | MIT | Turning letters into outlines for the 3D pictures |
 | NumPy, SciPy | 2.5.5, 1.18.1 | BSD-3-Clause | Music, sound effects and mixing |
 | soundfile | 0.14.0 | BSD-3-Clause | Reading and writing sound |
 | whisper.cpp and the Whisper small model | 1.9.5 | MIT | Checking that each spoken line is clear |
@@ -33,7 +33,8 @@ The rule engine (`engine/`) and the prototype (`prototype/`) use no third-party 
 ## Pictures, icons, music
 
 Drawn or written for this project: icons and logo (`proposal/icons/`), slide drawings (`proposal/art/art.py`),
-diagrams (`proposal/diagrams/`), the 3D film and its stills, the music and the sound effects (`video/film3d/`).
+diagrams (`proposal/diagrams/`), the pitch film with its music and sound effects (`video/pitch/`),
+and the 3D pictures on the slides (`video/film3d/`).
 No icon, stock picture, sample or music library is used. The voices in the film are AI voices, and the film says so.
 
 ## Data
@@ -45,8 +46,8 @@ No icon, stock picture, sample or music library is used. The voices in the film 
 ## AI tools used in development
 
 - Claude (Anthropic), through Claude Code: planning, research, rules, proposal text, slides, drawings,
-  diagrams, icons and logo, the 3D film and its music, review.
-- Gemini (Google), through Antigravity: early drafts, prototype code, test cases and the first file builders.
+  diagrams, icons and logo, the prototype's interface, the film and its music, review.
+- Gemini (Google), through Antigravity: early drafts, the first prototype, test cases and the first file builders.
 
 ## VNPT AI
 

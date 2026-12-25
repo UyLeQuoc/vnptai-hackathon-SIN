@@ -1,0 +1,33 @@
+{
+ "engine": "VieNeu-TTS v3 Turbo (Apache-2.0)",
+ "cast": {"narrator": "Mai Anh", "scammer": "Hải Đăng", "lan": "Ngọc Linh"},
+ "bpm": 104, "tail": 3.0,
+ "lines": [
+  {"id": "scam", "who": "scammer", "gap": 0.95, "say": "Ngân hàng hỏi, thì bác cứ nói là chuyển cho con làm nhà nhé.", "en": "If the bank asks, just say it is for your child's house."},
+  {"id": "lan", "who": "lan", "gap": 1.15, "say": "Tôi chuyển cho con làm nhà.", "en": "It is for my child's house."},
+  {"id": "bank", "who": "narrator", "gap": 0.55, "caption": "both", "say": "Ngân hàng đã hỏi đúng câu. Nhưng kẻ gian đã dặn sẵn câu trả lời.", "en": "The bank asked the right question. The scammer had already supplied the answer."},
+  {"id": "real", "who": "narrator", "gap": 0.6, "beat": 1, "say": "Lời dặn ấy có thật.", "en": "That coaching is real."},
+  {"id": "hatinh", "who": "narrator", "gap": 0.35, "caption": "both", "say": "Tháng mười một, một khách ở Hà Tĩnh được dặn nói đúng như vậy.", "show": "Tháng 11, một khách ở Hà Tĩnh được dặn nói đúng như vậy.", "en": "In November, a customer in Hà Tĩnh was told to say exactly this."},
+  {"id": "kept", "who": "narrator", "gap": 0.35, "caption": "both", "say": "Nhân viên ngân hàng nhận ra. Chín trăm hai mươi mốt triệu đồng còn nguyên.", "show": "Nhân viên ngân hàng nhận ra. 921 triệu đồng còn nguyên.", "en": "Bank staff noticed. All VND 921 million was kept."},
+  {"id": "nobody", "who": "narrator", "gap": 0.65, "beat": 1, "say": "Nhưng trong ứng dụng, không có ai ở đó để nhận ra.", "en": "But inside an app, there is no one to notice."},
+  {"id": "wait24", "who": "narrator", "gap": 0.55, "caption": "both", "say": "Theo quy định mới, lệnh lớn phải có thời gian chờ, ít nhất hai mươi bốn giờ.", "show": "Theo quy định mới, lệnh lớn phải có thời gian chờ, ít nhất 24 giờ.", "en": "Under new rules, large transfers must have a waiting period of at least 24 hours."},
+  {"id": "line", "who": "narrator", "gap": 0.4, "caption": "both", "say": "Nhưng trong lúc chờ, kẻ gian vẫn ở đầu dây bên kia.", "en": "But during the wait, the scammer is still on the line."},
+  {"id": "hold", "who": "narrator", "gap": 1.0, "beat": 2, "say": "Khoan đã!", "en": "Hold on!"},
+  {"id": "speak", "who": "narrator", "gap": 1.1, "beat": 1, "caption": "both", "say": "Second Thought lên tiếng đúng lúc đó.", "en": "That is when Second Thought speaks up."},
+  {"id": "same", "who": "narrator", "gap": 0.95, "beat": 1, "say": "Hai người, cùng một câu nói.", "en": "Two people, the same sentence."},
+  {"id": "hoa", "who": "narrator", "gap": 0.6, "say": "Bác Hòa chuyển đúng cho con trai. Cứ chờ như bình thường.", "en": "Mr Hòa's payee is his son. His wait simply continues."},
+  {"id": "stranger", "who": "narrator", "gap": 0.55, "say": "Bà Lan thì chuyển cho một người lạ.", "en": "Mrs Lan's payee is a stranger."},
+  {"id": "ask", "who": "narrator", "gap": 0.95, "beat": 1, "say": "Khoan đã bà ơi. Có ai dặn bà nói như vậy không ạ?", "en": "Hold on, ma'am. Did anyone tell you to say that?"},
+  {"id": "deny", "who": "narrator", "gap": 1.35, "beat": 1, "say": "Chối, bằng chứng vẫn còn đó.", "en": "Deny it: the evidence stays."},
+  {"id": "off", "who": "narrator", "gap": 0.55, "beat": 1, "say": "Tắt thời gian chờ, thêm một bằng chứng.", "en": "Switch off the wait: one more piece of evidence."},
+  {"id": "split", "who": "narrator", "gap": 0.55, "beat": 1, "say": "Chia nhỏ tiền, lại thêm một bằng chứng nữa.", "en": "Split the money: one more again."},
+  {"id": "page", "who": "narrator", "gap": 0.7, "beat": 1, "caption": "both", "say": "Tất cả nằm trên một trang.", "en": "It all lands on one page."},
+  {"id": "trio", "who": "narrator", "gap": 2.0, "beat": 1, "say": "AI lắng nghe. Luật chọn bước đi. Con người quyết định.", "en": "AI listens. Rules choose the step. A person decides."},
+  {"id": "test", "who": "narrator", "gap": 1.0, "beat": 1, "say": "Bộ thử mô phỏng có hai mươi chín nạn nhân bị dặn lời.", "show": "Bộ thử mô phỏng có 29 nạn nhân bị dặn lời.", "en": "Our simulated test has 29 coached victims."},
+  {"id": "five", "who": "narrator", "gap": 0.35, "say": "Chỉ hỏi mục đích, nhận ra năm người.", "en": "Asking only the purpose catches 5."},
+  {"id": "twentyone", "who": "narrator", "gap": 0.45, "beat": 1, "say": "Second Thought nhận ra hai mươi mốt.", "en": "Second Thought catches 21."},
+  {"id": "rest", "who": "narrator", "gap": 1.0, "caption": "both", "say": "Số còn lại là việc của SmartBot và SmartVoice, ở vòng hai.", "show": "Số còn lại là việc của SmartBot và SmartVoice, ở Vòng 2.", "en": "The rest is the job of SmartBot and SmartVoice in Round 2."},
+  {"id": "need", "who": "narrator", "gap": 1.0, "beat": 1, "say": "Bà Lan không thiếu lời cảnh báo. Bà cần một câu hỏi đúng lúc.", "en": "Mrs Lan had enough warnings. She needed one question at the right time."},
+  {"id": "end", "who": "narrator", "gap": 1.1, "beat": 2, "say": "Second Thought. Khoan đã, trước khi tiền đi.", "en": "Second Thought. Hold on, before the money goes."}
+ ]
+}
