@@ -6,12 +6,12 @@ This part adds detail to the proposal: the 18 signals, sample questions, 27 edge
 
 ## Appendix A. 18 signals and 5 script cards
 
-Each signal belongs to one act of our five-act model, drawn from published cases [S12][S13][S18][S23][S24] and police advice [S25]. The code is the name used in the source code.
+Each signal belongs to one act of our five-act model, drawn from published cases [S12][S13][S18][S23][S24] and police advice [S25]. The code is the name used in the source code. AI looks only for the 10 signals that come from the customer's words and documents; the system records the other eight itself.
 
 | No. | Signal | Code | Act | Level | Where it comes from |
 |---:|---|---|---|---|---|
 | 1 | The receiving account is on a watch list | `payee_flagged` | Route of the money | Hard | Bank, SIMO |
-| 2 | The phone is being controlled remotely | `remote_control` | Route of the money | Hard | The app's security layer [S19] |
+| 2 | The phone is being controlled remotely | `remote_control` | Route of the money | Hard | The app's security layer |
 | 3 | Someone told the customer what to say to the bank | `told_what_to_say` | Cover story | Hard | Customer's words |
 | 4 | An "authority" demands a transfer for verification | `authority_check` | Hook | Hard | Customer's words, documents |
 | 5 | More money must be paid before a withdrawal | `pay_to_withdraw` | Hook | Hard | Customer's words, documents |
@@ -53,7 +53,7 @@ The conversation is planned at 3 to 5 turns. It is respectful and never asks "ar
 
 | Step | Sample question | What the system does |
 |---|---|---|
-| **1. Check the story** | "You are sending to a new account. Who is the payee, and what is their full name?" | Compares the name given with the payee's account name. If it matches, stop asking. If not, record signal 6 |
+| **1. Check the story** | "This is the bank's AI assistant. You are sending to a new account. Who is the payee, and what is their full name?" | Compares the name given with the payee's account name. If it matches, stop asking. If not, record signal 6 |
 | **2. Read the script first** | "Hold on. Scammers often say: if the bank asks, tell them it is for your child's house. Did anyone tell you that?" | Shows the best-matching card. If the customer says yes, record signal 3 and hand over |
 | **3. Ask about isolation** | "Did anyone tell you to keep this from your family, or not to hang up?" | Records signals 9 and 10. If that person claims to be an authority, treat as an emergency and suggest calling a relative or 113 [S18] |
 | **4. Look at documents** | "If they sent a photo of an arrest warrant or a fee notice, take a picture here and the bank will look at it with you." | SmartReader reads the text (Round 2), then the rules look for signals 4, 5 and 11 |
@@ -80,7 +80,7 @@ The conversation is planned at 3 to 5 turns. It is respectful and never asks "ar
 | E11 | Promised high, guaranteed returns | Offers a longer wait |
 | E12 | A relative writes from an unknown account asking for money | Offers a longer wait, suggests calling a familiar number |
 | E13 | An online partner never met in person | Offers a longer wait |
-| E14 | The phone is being controlled remotely [S19] | Hands over to a specialist |
+| E14 | The phone is being controlled remotely | Hands over to a specialist |
 | | **Genuine transfers that look risky** | |
 | E15 | Sends VND 500 million for a child's house, the name matches | Normal wait, no accusation |
 | E16 | House deposit, the seller is pushing | One weak signal, normal wait |
@@ -149,12 +149,12 @@ We have two synthetic sets of 120 cases each. Set A was used to tune the keyword
 | Method | Scams caught | Coached victims caught | Genuine customers offered a longer wait or more | Genuine customers handed over by mistake |
 |---|---:|---:|---:|---:|
 | 24-hour wait only | 0/60 | 0/29 | 0/60 | 0/60 |
-| Ask the purpose only | 19/60 (31.7%) | 5/29 (17.2%) | 0/60 | 0/60 |
-| **Second Thought, keyword rules, first run** | **41/60 (68.3%)** | **21/29 (72.4%)** | **8/60 (13.3%)** | **1/60 (1.7%)** |
-| After fixing the "Hồng" name bug | 41/60 (68.3%) | 21/29 (72.4%) | 7/60 (11.7%) | 0/60 |
-| If every signal were heard (upper bound) | 60/60 | 29/29 | 7/60 | 0/60 |
+| Ask the purpose only | 19/60 (31.7%) | 5/29 (17.2%) | 3/60 (5.0%) | 0/60 |
+| **Second Thought, keyword rules, first run** | **41/60 (68.3%)** | **21/29 (72.4%)** | **16/60 (26.7%)** | **1/60 (1.7%)** |
+| After fixing the "Hồng" name bug | 41/60 (68.3%) | 21/29 (72.4%) | 15/60 (25.0%) | 0/60 |
+| If every signal were heard (upper bound) | 60/60 | 29/29 | 18/60 (30.0%) | 0/60 |
 
-The last row is not a forecast. The test cases and the rules share one design, so this result is partly true by construction.
+The last row is not a forecast. The test cases and the rules share one design, so this result partly reflects how the test was built.
 
 ### E.2. Each signal in speech and documents
 
@@ -186,7 +186,7 @@ When the keyword rules report a signal, they are right 90.8% of the time (79 of 
 
 The last column adds up to 41 of 60, the number counted as caught in table E.1. Every missed case was missed because a signal was not heard.
 
-Of the 60 genuine transfers, 7 were offered a longer wait after the bug fix. All 7 sent two large amounts to new payees in one day. The bank can adjust this threshold.
+Of the 60 genuine transfers, 15 were offered a longer wait after the bug fix. Eight are within what the design accepts: the wait was just switched off, or secrecy was mentioned. Seven go beyond it, all because two large amounts were sent to new payees in one day. The bank can adjust this threshold.
 
 **Limits:** both sets were written by AI. They do not replace real voices, real documents and real users.
 

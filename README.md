@@ -61,7 +61,8 @@ numbers below are for the keyword rules, before any VNPT AI product is connected
 | Ask the purpose only | 19/60 | 5/29 | 0/60 |
 | **Second Thought, keyword rules** | **41/60** | **21/29** | 1/60 on the first run, 0/60 after a bug fix |
 
-- 7 of 60 genuine customers are still offered a longer wait, which they may refuse (8 on the first run).
+- The cost: 15 of 60 genuine customers are offered a longer wait, which they may refuse (16 on the first run).
+  Set B holds only genuine transfers that look risky, so this is not the rate among ordinary customers.
 - Keywords hear only **51%** of the signals in new sentences (76% on the set we tuned on). That gap is the
   reason to add SmartBot.
 - Synthetic data does not prove real-world accuracy.

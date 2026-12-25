@@ -117,12 +117,12 @@ node eval/run.mjs cases-b.jsonl
 
 SHA-256 `d6c476ca05c72dd3aec79df1e2048fd3bb426907364db1f0ad2a606f5eee65ad`; 60 scams (29 coached), 60 genuine.
 
-| System | Scams caught | Coached victims caught | Genuine, offered more waiting or worse | Genuine, handed over |
-|---|---:|---:|---:|---:|
-| Wait only | 0/60 | 0/29 | 0/60 | 0/60 |
-| Ask the purpose only | 19/60 (31.7%) | 5/29 (17.2%) | 0/60 | 0/60 |
-| **Second Thought, keyword rules** | **41/60 (68.3%)** | **21/29 (72.4%)** | **8/60 (13.3%)** | **1/60 (1.7%)** |
-| Same decision rules, every signal heard (upper bound) | 60/60 | 29/29 | 8/60 | 1/60 |
+| System | Scams caught | Coached victims caught | Genuine, offered more waiting or worse | Of which above the design maximum | Genuine, handed over |
+|---|---:|---:|---:|---:|---:|
+| Wait only | 0/60 | 0/29 | 0/60 | 0/60 | 0/60 |
+| Ask the purpose only | 19/60 (31.7%) | 5/29 (17.2%) | 3/60 (5.0%) | 0/60 | 0/60 |
+| **Second Thought, keyword rules** | **41/60 (68.3%)** | **21/29 (72.4%)** | **16/60 (26.7%)** | 8/60 (13.3%) | **1/60 (1.7%)** |
+| Same decision rules, every signal heard (upper bound) | 60/60 | 29/29 | 19/60 (31.7%) | 8/60 | 1/60 |
 
 What it shows:
 
@@ -132,7 +132,8 @@ What it shows:
    all 60. This is an upper bound and partly true by construction: the labels and the rules come from the
    same design document. It is a ceiling for layer 1, not a forecast.
 3. **One real bug.** "HONG" (the name Hồng) was read as "không", so two correct payee names were reported as
-   wrong, and one genuine customer was handed over. Fixed after this run: 7/60 and 0/60; scams unchanged.
+   wrong, and one genuine customer was handed over. Fixed after this run: 15/60 offered more waiting (7/60 above
+   the design maximum) and 0/60 handed over; scams unchanged. The upper bound becomes 18/60.
 4. **The other seven false alarms** are people who really send two large transfers to new payees in one day.
    The split rule offers them a longer wait. That is a deliberate cost; the bank can tune the limit.
 

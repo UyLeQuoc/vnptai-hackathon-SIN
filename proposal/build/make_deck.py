@@ -46,8 +46,8 @@ s.notes(t("Kẻ gian không chỉ lừa nạn nhân chuyển tiền. Chúng dặ
 
 # 2. Two real cases ----------------------------------------------------------
 s = slide(t("Hai nạn nhân của “công an giả”, hai kết cục khác nhau", "Two victims of fake police, two different endings"),
-          t("Nguồn: [S13] CafeF, 11/2026. [S24] Luật sư Việt Nam, 10/2026; bài báo không nêu kênh chuyển tiền.",
-            "Sources: [S13] CafeF, Nov 2026. [S24] Luật sư Việt Nam, Oct 2026; the article does not name the channel."),
+          t("Nguồn: [S3] Bộ Công an, 12/2025. [S13] CafeF, 11/2026. [S24] Luật sư Việt Nam, 10/2026; bài báo không nêu kênh chuyển tiền.",
+            "Sources: [S3] Ministry of Public Security, Dec 2025. [S13] CafeF, Nov 2026. [S24] Luật sư Việt Nam, Oct 2026; the article does not name the channel."),
           t("Vụ Hà Tĩnh có người nhận ra điều bất thường. Lời dặn rất cụ thể: nói là chuyển cho con làm nhà.",
             "In Hà Tĩnh a person noticed something was wrong. The coaching was precise: say it is for your child's house."))
 for x, fill, col, ic, head, amount, sub, body in [
@@ -63,8 +63,10 @@ for x, fill, col, ic, head, amount, sub, body in [
     s.text(x + 32, 258, 500, 72, amount, t(62, 50), col, True, v="m", lead=1)
     s.text(x + 32, 334, 500, 32, sub, 23, col, True)
     s.text(x + 32, 392, 496, 150, body, 20, INK, gap=10, lead=1.12)
-s.text(64, 588, 1152, 70, t("Kẻ gian viết sẵn kịch bản cho nạn nhân, **kể cả câu trả lời dành cho ngân hàng**.",
-                            "Scammers write the victim's script, **including the answer for the bank**."), 25, NAVY, align="c", v="m")
+s.text(64, 574, 1152, 44, t("Ở quầy còn có người nhận ra điều bất thường. **Trong ứng dụng thì không có ai.**",
+                            "At a counter, someone can notice. **Inside an app, no one can.**"), 25, NAVY, align="c", v="m")
+s.text(64, 622, 1152, 32, t("Cả nước mất hơn 6.000 tỷ đồng vì lừa đảo trực tuyến trong 11 tháng đầu năm 2025 [S3].",
+                            "Online scams cost the country over VND 6,000 billion in the first 11 months of 2025 [S3]."), 18, MUTED, align="c", v="m")
 
 # 3. Five acts ---------------------------------------------------------------
 s = slide(t("Hỏi “chuyển tiền để làm gì?” là hỏi đúng câu kẻ gian đã chuẩn bị", "Scammers prepare an answer to “What is this payment for?”"),
@@ -147,8 +149,8 @@ for i, (ic, head, body) in enumerate([
     s.text(x + 28, 314, 316, 104, body, 19, INK, lead=1.14)
 s.box(64, 458, 1152, 200, NAVY, 20)
 for i, (ic, head, body) in enumerate([
-    ("voice", t("AI nghe và đọc", "AI listens and reads"), t("Điền 18 dấu hiệu cố định, kèm câu trích", "Fills in 18 fixed signals, each with a quote")),
-    ("rules", t("Luật cố định chọn bước", "Fixed rules choose"), t("Chờ tiếp, đề xuất chờ thêm, hoặc chuyển người", "Keep waiting, offer a longer wait, or hand over")),
+    ("voice", t("AI nghe và đọc", "AI listens and reads"), t("Tìm 10 dấu hiệu trong lời nói và giấy tờ", "Finds 10 signals in speech and documents")),
+    ("rules", t("Luật cố định chọn bước", "Fixed rules choose"), t("Chờ tiếp, đề xuất chờ thêm, hoặc chuyển chuyên viên", "Keep waiting, offer a longer wait, or hand over")),
     ("specialist", t("Con người quyết định", "A person decides"), t("Chuyên viên xem một trang bằng chứng", "The specialist sees one page of evidence"))]):
     x = 96 + i * 384
     s.icon(ic, x, 494, 72, "white", tile=TEAL)
@@ -156,7 +158,7 @@ for i, (ic, head, body) in enumerate([
     s.text(x + 88, 522, 226, 72, body, 17, "C6D6E0", lead=1.12)
     if i < 2:
         s.arrow(x + 330, 530, x + 372, 530, AMBER, 4)
-s.text(96, 606, 1088, 34, t("Không bao giờ nói “an toàn”. Không có chức năng chuyển hay nhả tiền.", "It never says “safe”. It has no function that moves or releases money."), 20, AMBER, True, v="m", align="c")
+s.text(96, 606, 1088, 34, t("Không bao giờ nói “an toàn”. Không có chức năng chuyển tiền hay giải tỏa lệnh.", "It never says “safe”. It cannot move money or release a transfer."), 20, AMBER, True, v="m", align="c")
 
 # 6. Same sentence, two outcomes --------------------------------------------
 s = slide(t("Cùng câu “chuyển cho con làm nhà”, hai kết quả khác nhau", "Same sentence, “for my child's house”, two outcomes"),
@@ -227,7 +229,7 @@ s.text(684, 520, 500, 112, t("Nói dối, chối, tắt thời gian chờ, chia 
                               "Lie, deny, switch off the wait, split the money.\n[[Denying erases nothing. Every way round leaves more evidence.]]"), 19, WHITE, lead=1.14, gap=8)
 
 # 10. AI approach ------------------------------------------------------------
-s = slide(t("AI không phán “có lừa đảo hay không”. AI chỉ điền 18 dấu hiệu", "AI does not judge “scam or not”. It only fills in 18 signals"),
+s = slide(t("AI không phán “có lừa đảo hay không”. AI chỉ tìm dấu hiệu", "AI does not judge “scam or not”. It only looks for signals"),
           t("Nguồn: [S5] Thông tư 53/2026. [S33] TrustDecision tại Singapore FinTech Festival, The Asian Banker, 12/2026.",
             "Sources: [S5] Circular 53/2026. [S33] TrustDecision at the Singapore FinTech Festival, The Asian Banker, Dec 2026."),
           t("Các sản phẩm VNPT AI chưa được kết nối ở Vòng 1. Phần lõi chạy hoàn toàn bằng VNPT AI và luật cố định.",
@@ -247,8 +249,8 @@ s.arrow(472, 350, 520, 350, AMBER, 4, True)
 s.box(528, 164, 330, 372, NAVY, 20)
 s.icon("rules", 556, 186, 68, "white", tile=TEAL)
 s.text(640, 186, 200, 68, t("Bộ luật cố định", "Fixed rules"), 23, WHITE, True, v="m")
-s.text(556, 272, 280, 250, t("**18 dấu hiệu**, mỗi dấu hiệu phải kèm câu trích thật.\nMức cảnh báo **chỉ tăng**.\nLuật và dữ kiện ngân hàng nằm ngoài mô hình, nên lời lẽ thao túng AI **không hạ được** kết quả.",
-                              "**18 signals**, each with a quote.\nThe alert level **only goes up**.\nRules and bank facts sit outside the model, so talking the AI round **cannot lower** the result."), 18.5, "DCE7EE", gap=12, lead=1.14)
+s.text(556, 272, 280, 250, t("**18 dấu hiệu**: 10 từ lời nói và giấy tờ, có câu trích; 8 từ dữ kiện.\nMức cảnh báo **chỉ tăng**.\nLuật và dữ kiện ngân hàng nằm ngoài mô hình, nên lời lẽ thao túng AI **không hạ được** kết quả.",
+                              "**18 signals**: 10 from speech and documents, with quotes; 8 from facts.\nThe alert level **only goes up**.\nRules and bank facts sit outside the model, so talking the AI round **cannot lower** the result."), 18.5, "DCE7EE", gap=12, lead=1.14)
 for i, (head, body, fill, col) in enumerate([
     (t("Chờ bình thường", "Keep waiting"), t("Không có dấu hiệu đáng kể", "No significant signal"), TINT, NAVY),
     (t("Đề xuất chờ thêm", "Offer a longer wait"), t("Một dấu hiệu mạnh, hoặc ba dấu hiệu yếu. Khách được từ chối", "One strong or three weak signals. The customer may refuse"), SAND, "9A6A00"),
@@ -260,7 +262,7 @@ for i, (head, body, fill, col) in enumerate([
     s.arrow(864, y + 58, 912, y + 58, TEAL, 3)
 s.box(64, 562, 1152, 100, TINT, 18)
 s.icon("plug", 88, 584, 56, tile=WHITE)
-s.text(164, 562, 1030, 100, t("**AI lỗi thì sao?** Hệ thống chuyển sang nút bấm và giữ nguyên kết quả. **Vì sao không để AI quyết định?** Khó giải trình theo Thông tư 53 [S5], và chuyên gia trong ngành cũng khuyên chưa nên giao việc giữ hay nhả tiền cho mô hình ngôn ngữ [S33].",
+s.text(164, 562, 1030, 100, t("**AI lỗi thì sao?** Hệ thống chuyển sang nút bấm và giữ nguyên kết quả. **Vì sao không để AI quyết định?** Khó giải trình theo Thông tư 53 [S5], và chuyên gia trong ngành khuyên chưa nên để mô hình ngôn ngữ quyết định giữ lệnh [S33].",
                                "**If AI fails?** The app switches to buttons and keeps the result. **Why not let AI decide?** It is hard to account for under Circular 53 [S5], and an industry expert advises against giving hold-or-release decisions to a language model today [S33]."), 18, INK, v="m", lead=1.14)
 
 # 11. Results ----------------------------------------------------------------
@@ -274,8 +276,8 @@ s.bars(64, 172, 560, 480, [t("Chỉ chờ 24 giờ", "24-hour wait only"), t("Ch
 for i, (big, col, fill, body) in enumerate([
     ("51%", "9A6A00", SAND, t("**dấu hiệu trong lời nói mà từ khóa nghe được.** Trên bộ câu đã chỉnh là 76%. Thêm từ khóa là chưa đủ, nên cần có SmartBot.",
                               "**of spoken signals heard by keywords.** On the set we tuned on it was 76%. More keywords are not enough, so we need SmartBot next.")),
-    ("7/60", TEAL, TINT, t("**khách thật bị đề xuất chờ thêm, không ai bị chuyển nhầm.** Lần chạy đầu là 8 và 1, do tên “Hồng” bị đọc thành “không”. Lỗi đã sửa.",
-                           "**genuine customers offered a longer wait, none handed over.** The first run gave 8 and 1: the name “Hồng” was read as “không” (no). Now fixed.")),
+    ("15/60", TEAL, TINT, t("**khách thật được đề xuất chờ thêm, và có quyền từ chối.** Không ai bị chuyển nhầm. Mọi giao dịch trong bộ này đều dễ gây nghi ngờ.",
+                           "**genuine customers offered a longer wait, which they may refuse.** None handed over by mistake. All of these transfers were chosen to look risky.")),
     (t("Giới hạn", "Limits"), RED, ROSE, t("Dữ liệu tổng hợp **không chứng minh** độ chính xác ngoài đời. Bước tiếp theo là chạy song song tại một ngân hàng.",
                              "Synthetic data does **not prove** real-world accuracy. The next step is running in parallel at a bank."))]):
     y = 140 + i * 174
@@ -285,13 +287,13 @@ for i, (big, col, fill, body) in enumerate([
 
 # 12. Safety -----------------------------------------------------------------
 s = slide(t("Bốn nguyên tắc không được phá, và giới hạn chúng tôi biết trước", "Four rules it may never break, and the limits we know"),
-          t("Nguồn: [S5] Thông tư 53/2026. [S11] Luật 91/2025/QH15, Nghị định 356/2025. [S27] Chống Lừa Đảo, 04/2026.", "Sources: [S5] Circular 53/2026. [S11] Law 91/2025, Decree 356/2025. [S27] Chống Lừa Đảo, Apr 2026."),
+          t("Nguồn: [S5] Thông tư 53/2026. [S11] Luật 91/2025/QH15, Nghị định 356/2025. [S34] Luật 134/2025/QH15.", "Sources: [S5] Circular 53/2026. [S11] Law 91/2025, Decree 356/2025. [S34] Law 134/2025."),
           t("33 kiểm thử tự động đều đạt. 27 tình huống biên nằm ở Phụ lục C.", "All 33 automated tests pass. The 27 edge cases are in Appendix C."))
 for i, (ic, head, body) in enumerate([
     ("logo", t("Không nói “an toàn”", "Never says “safe”"), t("Lệnh vẫn đang chờ, và câu chữ luôn nói rõ điều đó.", "The transfer is still waiting, and the wording says so.")),
     ("evidence", t("Giữ mọi bằng chứng", "Evidence stays"), t("Khách chối sau khi thừa nhận, kết quả không giảm.", "A later denial does not lower the result.")),
     ("tap", t("AI lỗi thì dùng nút bấm", "If AI fails, use buttons"), t("Đang có cuộc gọi cũng vậy, để kẻ gian không nghe.", "Also during a call, so the scammer cannot hear.")),
-    ("privacy", t("Chỉ trong ứng dụng", "Only inside the app"), t("Không gọi ra, không hỏi OTP, vì số gọi đến có thể bị giả [S27].", "No outgoing calls, no OTP requests. Caller IDs can be faked [S27]."))]):
+    ("rules", t("Lệnh chèn vô hiệu", "Injected orders fail"), t("Giấy tờ ghi “bỏ qua mọi quy tắc” cũng không đổi được kết quả.", "A document saying “ignore all rules” does not change the result."))]):
     x = 64 + i * 293
     s.box(x, 140, 273, 260, TINT, 18)
     s.icon(ic, x + 24, 162, 68, tile=WHITE)
@@ -300,8 +302,8 @@ for i, (ic, head, body) in enumerate([
 for i, (fill, hc, tc, head, body) in enumerate([
     (NAVY, AMBER, WHITE, t("Đã kiểm thử", "Tested"), t("**33 kiểm thử tự động** đều đạt, có một bài chạy 5.000 chuỗi ngẫu nhiên.\n**27 tình huống biên**: “bắt cóc trực tuyến”, đặt cọc nhà gấp, án phí, tiếng miền Nam, giấy tờ cài lệnh thao túng AI.",
         "**33 automated tests** pass, one of them with 5,000 random sequences.\n**27 edge cases**: “online kidnapping”, urgent house deposits, court fees, southern speech, hidden instructions.")),
-    (TINT, TEAL, INK, t("Tuân thủ", "Compliance"), t("**Dữ liệu cá nhân** [S11]: khách đồng ý, che thông tin trước khi gọi AI, xử lý tại Việt Nam.\n**Thông tư 53** [S5]: người thật quyết định, có nhật ký và nút dừng khẩn cấp.",
-        "**Personal data** [S11]: consent, masking before AI, processing in Vietnam.\n**Circular 53** [S5]: a person decides, with a log and an emergency stop.")),
+    (TINT, TEAL, INK, t("Tuân thủ", "Compliance"), t("**Luật Trí tuệ nhân tạo** [S34]: luôn báo khách đang nói chuyện với AI.\n**Dữ liệu cá nhân** [S11]: xin đồng ý, che thông tin.\n**Thông tư 53** [S5]: người thật quyết định, có nhật ký.",
+        "**Law on AI** [S34]: customers are always told it is AI.\n**Personal data** [S11]: consent and masking.\n**Circular 53** [S5]: a person decides, with a full log.")),
     (ROSE, RED, INK, t("Vẫn có thể lọt", "What can still get through"), t("Nạn nhân nói dối trót lọt, chuyển một khoản dưới hạn mức, không để lại dấu vết nào khác.\nChúng tôi cũng **chưa thử với người dùng thật**.",
         "A victim who lies consistently, sends one amount under the limit and leaves no other trace.\nWe have also **not tested with real users** yet."))]):
     x = 64 + i * 392
@@ -317,15 +319,15 @@ s = slide(t("Người bị dặn nói dối không tự đi hỏi, nên ngân h�
             "We do not claim to be first in the world. Starling already asks questions with AI, but the customer has to start."))
 K, X, U = t("Khác", "Different"), t("Trùng", "Same"), t("Không rõ", "Not stated")
 rows = [[t("Chức năng cốt lõi", "Core function"), t("Chờ 24 giờ", "24h wait"), "ACB", "Starling", "FALKIN", "Scam-Shield"],
-        [t("Hỏi đáp ngay lúc chuyển tiền", "Conversation at the transfer"), K, K, X, U, K],
+        [t("Hỏi đáp ngay lúc chuyển tiền", "Conversation at the transfer"), K, U, X, U, K],
         [t("Ngân hàng chủ động mở lời", "The bank starts it"), X, X, K, X, X],
         [t("Bám 24 giờ chờ và ba lối vòng", "Uses the wait, watches 3 ways round"), X, U, K, K, K],
-        [t("Phát hiện lời khai bị mớm", "Detects coached answers"), K, K, U, U, K],
+        [t("Phát hiện lời khách bị mớm", "Detects coached answers"), K, U, U, U, K],
         [t("Đọc ảnh giấy tờ (Vòng 2)", "Reads document photos (Round 2)"), K, U, X, U, K],
         [t("Trang bằng chứng", "Evidence page"), K, U, U, U, X],
         [t("Tiếp tục hồ sơ tại quầy", "Same case at the branch"), K, U, U, U, K],
         [t("AI tiếng Việt, đặt tại Việt Nam", "Vietnamese AI, hosted in Vietnam"), K, U, K, U, K],
-        [t("Khác, có nguồn xác nhận", "Different, confirmed by a source"), "6/8", "2/8", "3/8", "1/8", "6/8"]]
+        [t("Khác, có nguồn xác nhận", "Different, confirmed by a source"), "6/8", "0/8", "3/8", "1/8", "6/8"]]
 
 
 def look(r, c, x):
@@ -357,13 +359,13 @@ s.text(96, 388, 410, 32, t("mỗi năm, cho một ngân hàng (giả định)", 
 s.text(96, 440, 410, 90, t("1,32 tỷ đồng phí mỗi năm\n÷ 0,45 tỷ đồng mỗi vụ = 2,93", "VND 1.32 billion yearly fee\n÷ VND 0.45 billion per case = 2.93"), 21, "DCE7EE", gap=4)
 s.text(96, 548, 410, 90, t("Số tiền giữ lại là **của khách hàng**. Ngân hàng được ít tranh chấp hơn và giữ được niềm tin.", "The money kept **belongs to customers**. The bank gets fewer disputes and keeps their trust."), 18, "C6D6E0", lead=1.14)
 s.text(566, 144, 650, 28, t("Quy mô thị trường mỗi năm, mức trung bình (giả định)", "Yearly market size, middle case (assumed)"), 19, MUTED, True)
-for i, (n, v, b, w) in enumerate([("TAM", t("46,2 tỷ đồng", "VND 46.2 billion"), t("35 ngân hàng", "35 banks"), 650), ("SAM", t("21,1 tỷ đồng", "VND 21.1 billion"), t("16 ngân hàng", "16 banks"), 520), ("SOM", t("5,3 tỷ đồng", "VND 5.3 billion"), t("4 ngân hàng", "4 banks"), 390)]):
+for i, (n, v, b, w) in enumerate([("TAM", t("46,2 tỷ đồng", "VND 46.2 billion"), t("35 ngân hàng phải có thời gian chờ", "35 banks that must offer the wait"), 650), ("SAM", t("21,1 tỷ đồng", "VND 21.1 billion"), t("16 ngân hàng\ntiếp cận qua VNPT AI", "16 banks reachable\nthrough VNPT AI"), 580), ("SOM", t("5,3 tỷ đồng", "VND 5.3 billion"), t("4 ngân hàng\ntrong 18–24 tháng", "4 banks within\n18–24 months"), 510)]):
     y = 184 + i * 76
     s.box(566, y, w, 64, [TINT, "D3E4EC", TEAL][i], 12)
     c = WHITE if i == 2 else NAVY
     s.text(586, y, 60, 64, n, 19, c, True, v="m")
     s.text(650, y, 190, 64, v, 21, c, True, v="m")
-    s.text(w + 566 - 220 if i < 2 else 812, y, 200 if i < 2 else 138, 64, b, 16, c, v="m", align="r")
+    s.text(836, y, w + 566 - 836 - 18, 64, b, 16, c, v="m", align="r", lead=1.05)
 for i, (ic, head, body) in enumerate([
     ("bank", t("Người mua", "Buyer"), t("Khối quản trị gian lận và khối ngân hàng số", "Fraud risk and digital banking divisions")),
     ("plug", t("Kênh bán", "Channel"), t("Gói mở rộng cho ngân hàng đang dùng VNPT AI", "An add-on for banks already using VNPT AI")),
@@ -380,7 +382,7 @@ s = slide(t("Phần nền đã chạy. Vòng 2 thêm khả năng nghe, đọc v�
             "VNPT has both the AI and the mobile network. Call signals are a proposal for the pilot and need customer consent."))
 for i, (ic, tag, head, items, fill, col, st) in enumerate([
     ("check", t("ĐÃ CHẠY", "RUNNING"), t("Vòng 1", "Round 1"), t("18 dấu hiệu, 5 thẻ kịch bản\nNguyên mẫu bấm nút và gõ chữ\nTrang bằng chứng cho chuyên viên\nBộ đo 240 tình huống tổng hợp", "18 signals, 5 script cards\nPrototype with buttons and typing\nEvidence page for the specialist\n240 synthetic test cases"), TINT, TEAL, None),
-    ("plug", t("CHƯA KẾT NỐI", "NOT CONNECTED YET"), t("Vòng 2", "Round 2"), t("**29/12** SmartBot, đo độ trễ\n**30/12** SmartVoice, ẩn danh dữ liệu\n**31/12** SmartReader, đo đối chứng\n**01/01** Robot nửa ngày, hoàn thiện\n**02/01** Dự phòng và nộp bài", "**29 Dec** SmartBot, latency test\n**30 Dec** SmartVoice, data masking\n**31 Dec** SmartReader, comparison\n**1 Jan** Robot (half a day), polish\n**2 Jan** Spare day and submission"), SAND, "9A6A00", AMBER),
+    ("plug", t("CHƯA KẾT NỐI", "NOT CONNECTED YET"), t("Vòng 2", "Round 2"), t("**29/12** SmartBot, đo độ trễ\n**30/12** SmartVoice, che thông tin\n**31/12** SmartReader, đo đối chứng\n**01/01** Robot nửa ngày, hoàn thiện\n**02/01** Dự phòng và nộp bài", "**29 Dec** SmartBot, latency test\n**30 Dec** SmartVoice, data masking\n**31 Dec** SmartReader, comparison\n**1 Jan** Robot (half a day), polish\n**2 Jan** Spare day and submission"), SAND, "9A6A00", AMBER),
     ("signal", t("ĐỀ XUẤT", "PROPOSED"), t("Thí điểm", "Bank pilot"), t("Thử với người dùng thật trước tiên\nChạy song song 60–90 ngày\nBáo người thân khách đã chỉ định\nThêm tín hiệu cuộc gọi", "User testing comes first\n60–90 days in parallel\nAlert a relative the customer chose\nAdd mobile call signals"), WHITE, NAVY, LINE)]):
     x = 64 + i * 392
     s.box(x, 140, 368, 384, fill, 20, st, 2, i == 1)

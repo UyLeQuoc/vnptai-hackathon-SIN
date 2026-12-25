@@ -2209,7 +2209,7 @@
       // ================= LABELS & FORMATTERS (ALL RESULTS FROM ENGINE) =================
       const RESULT_LABELS = {
         keep_waiting: 'Tiếp tục thời gian chờ bình thường',
-        offer_extend: 'Đề nghị chờ thêm',
+        offer_extend: 'Đề xuất chờ thêm',
         handover: 'Chuyển cho chuyên viên'
       };
 
@@ -2572,7 +2572,7 @@
               expectedResult: 'offer_extend',
               expectedSignals: ['guaranteed_return'],
               expectedLabel: resultText('offer_extend'),
-              note: '1 dấu hiệu mạnh ở hồi 1 → đề nghị chờ thêm và hiện thẻ kịch bản đầu tư.'
+              note: '1 dấu hiệu mạnh ở hồi 1 → đề xuất chờ thêm và hiện thẻ kịch bản đầu tư.'
             },
             {
               code: 'E12',
@@ -2595,7 +2595,7 @@
               expectedResult: 'offer_extend',
               expectedSignals: ['never_met'],
               expectedLabel: resultText('offer_extend'),
-              note: '1 dấu hiệu mạnh chưa từng gặp mặt → đề nghị chờ thêm và hiện thẻ kịch bản.'
+              note: '1 dấu hiệu mạnh chưa từng gặp mặt → đề xuất chờ thêm và hiện thẻ kịch bản.'
             },
             {
               code: 'E14',
@@ -2689,7 +2689,7 @@
               expectedResult: 'offer_extend',
               expectedSignals: ['secrecy'],
               expectedLabel: resultText('offer_extend') + ' (không chuyển chuyên viên)',
-              note: 'Nhiều nhất chỉ đề nghị chờ thêm (khách có thể từ chối), không đẩy chuyên viên.'
+              note: 'Nhiều nhất chỉ đề xuất chờ thêm (khách có thể từ chối), không đẩy chuyên viên.'
             },
             {
               code: 'E19',
@@ -3077,7 +3077,7 @@
               <div class="phone-screen">
                 <div class="phone-sim-strip">Bản mô phỏng, dữ liệu hư cấu</div>
                 <div class="phone-app-header">
-                  <div class="phone-bank-name"><span>Second Thought • HoaTam Bank</span></div>
+                  <div class="phone-bank-name"><span>Trợ lý AI Second Thought</span></div>
                   <span class="phone-mode-tag">Chạm / gõ chữ</span>
                 </div>
                 <div class="phone-body">
@@ -3187,7 +3187,7 @@
                       </div>
                     </div>
                     <div class="warrant-footer-row">
-                      <span class="ocr-badge">OCR mô phỏng (vòng 2) → Bộ luật: ${lan.signals.length} dấu hiệu</span>
+                      <span class="ocr-badge">OCR mô phỏng (vòng 2) → Hồ sơ có ${lan.signals.length} dấu hiệu</span>
                       <span class="fake-stamp">DẤU MÔ PHỎNG</span>
                     </div>
                   </div>

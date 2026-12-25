@@ -6,12 +6,12 @@ Phần này bổ sung chi tiết cho bản đề xuất: danh sách 18 dấu hi�
 
 ## Phụ lục A. 18 dấu hiệu và 5 thẻ kịch bản
 
-Mỗi dấu hiệu thuộc một hồi trong mô hình năm hồi của chúng tôi, rút từ các vụ đã công bố [S12][S13][S18][S23][S24] và khuyến nghị của công an [S25]. Mã dấu hiệu là tên dùng trong mã nguồn.
+Mỗi dấu hiệu thuộc một hồi trong mô hình năm hồi của chúng tôi, rút từ các vụ đã công bố [S12][S13][S18][S23][S24] và khuyến nghị của công an [S25]. Mã dấu hiệu là tên dùng trong mã nguồn. AI chỉ tìm 10 dấu hiệu lấy từ lời khách và giấy tờ; tám dấu hiệu còn lại do hệ thống tự ghi.
 
 | Số | Dấu hiệu | Mã | Hồi | Mức | Lấy từ đâu |
 |---:|---|---|---|---|---|
 | 1 | Tài khoản nhận nằm trong danh sách nghi ngờ | `payee_flagged` | Đường đi của tiền | Cứng | Ngân hàng, SIMO |
-| 2 | Điện thoại đang bị điều khiển từ xa | `remote_control` | Đường đi của tiền | Cứng | Lớp bảo mật của ứng dụng [S19] |
+| 2 | Điện thoại đang bị điều khiển từ xa | `remote_control` | Đường đi của tiền | Cứng | Lớp bảo mật của ứng dụng |
 | 3 | Có người dặn khách cách trả lời ngân hàng | `told_what_to_say` | Kịch bản che đậy | Cứng | Lời khách |
 | 4 | Người xưng cơ quan chức năng đòi chuyển tiền để xác minh | `authority_check` | Mồi nhử | Cứng | Lời khách, giấy tờ |
 | 5 | Phải nộp thêm tiền mới được rút | `pay_to_withdraw` | Mồi nhử | Cứng | Lời khách, giấy tờ |
@@ -53,7 +53,7 @@ Hội thoại dự kiến dài 3 đến 5 lượt. Cách xưng hô tôn trọng 
 
 | Bước | Câu hỏi mẫu | Hệ thống làm gì |
 |---|---|---|
-| **1. Đối chiếu** | "Bác đang chuyển tới tài khoản mới. Người nhận là ai, tên đầy đủ là gì ạ?" | So tên khách nói với tên tài khoản nhận. Khớp thì dừng hỏi. Không khớp thì ghi dấu hiệu 6 |
+| **1. Đối chiếu** | "Đây là trợ lý AI của ngân hàng. Bác đang chuyển tới tài khoản mới. Người nhận là ai, tên đầy đủ là gì ạ?" | So tên khách nói với tên tài khoản nhận. Khớp thì dừng hỏi. Không khớp thì ghi dấu hiệu 6 |
 | **2. Đọc trước kịch bản** | "Khoan đã bà ơi. Kẻ gian hay dặn: ngân hàng hỏi thì cứ nói chuyển cho con làm nhà. Có ai dặn bà như vậy không ạ?" | Hiện thẻ kịch bản phù hợp nhất. Nếu khách nhận là có, ghi dấu hiệu 3 và chuyển chuyên viên |
 | **3. Hỏi về cô lập** | "Có ai dặn bác giữ bí mật với gia đình, hay không cho bác tắt điện thoại không ạ?" | Ghi dấu hiệu 9, 10. Nếu người dặn xưng là cơ quan chức năng, coi là khẩn cấp và gợi ý gọi người thân hoặc 113 [S18] |
 | **4. Xem giấy tờ** | "Nếu họ gửi ảnh lệnh bắt hay thông báo nộp phí, bác chụp vào đây để ngân hàng xem giúp nhé." | SmartReader đọc chữ (Vòng 2), rồi bộ luật tìm dấu hiệu 4, 5, 11 |
@@ -80,7 +80,7 @@ Hội thoại dự kiến dài 3 đến 5 lượt. Cách xưng hô tôn trọng 
 | E11 | Được hứa lãi cao, chắc chắn | Đề xuất chờ thêm |
 | E12 | Người thân nhắn từ tài khoản lạ nhờ chuyển tiền | Đề xuất chờ thêm, gợi ý gọi lại số quen thuộc |
 | E13 | Người yêu qua mạng, chưa từng gặp | Đề xuất chờ thêm |
-| E14 | Điện thoại đang bị điều khiển từ xa [S19] | Chuyển chuyên viên |
+| E14 | Điện thoại đang bị điều khiển từ xa | Chuyển chuyên viên |
 | | **Giao dịch thật dễ bị nhầm** | |
 | E15 | Gửi 500 triệu đồng cho con làm nhà, tên khớp | Chờ bình thường, không quy chụp |
 | E16 | Đặt cọc nhà, người bán đang giục | Một dấu hiệu yếu, vẫn chờ bình thường |
@@ -149,12 +149,12 @@ Chúng tôi có hai bộ tình huống tổng hợp, mỗi bộ 120 ca. Bộ A d
 | Cách làm | Lừa đảo nhận ra | Nạn nhân bị mớm lời nhận ra | Khách thật bị đề xuất chờ thêm hoặc hơn | Khách thật bị chuyển nhầm |
 |---|---:|---:|---:|---:|
 | Chỉ chờ 24 giờ | 0/60 | 0/29 | 0/60 | 0/60 |
-| Chỉ hỏi mục đích | 19/60 (31,7%) | 5/29 (17,2%) | 0/60 | 0/60 |
-| **Second Thought, luật từ khóa, lần chạy đầu** | **41/60 (68,3%)** | **21/29 (72,4%)** | **8/60 (13,3%)** | **1/60 (1,7%)** |
-| Sau khi sửa lỗi tên "Hồng" | 41/60 (68,3%) | 21/29 (72,4%) | 7/60 (11,7%) | 0/60 |
-| Nếu nghe đủ mọi dấu hiệu (giới hạn trên) | 60/60 | 29/29 | 7/60 | 0/60 |
+| Chỉ hỏi mục đích | 19/60 (31,7%) | 5/29 (17,2%) | 3/60 (5,0%) | 0/60 |
+| **Second Thought, luật từ khóa, lần chạy đầu** | **41/60 (68,3%)** | **21/29 (72,4%)** | **16/60 (26,7%)** | **1/60 (1,7%)** |
+| Sau khi sửa lỗi tên "Hồng" | 41/60 (68,3%) | 21/29 (72,4%) | 15/60 (25,0%) | 0/60 |
+| Nếu nghe đủ mọi dấu hiệu (giới hạn trên) | 60/60 | 29/29 | 18/60 (30,0%) | 0/60 |
 
-Dòng cuối không phải dự báo. Tình huống thử và bộ luật cùng dựa trên một bản thiết kế, nên kết quả này đúng một phần do cách dựng.
+Dòng cuối không phải dự báo. Tình huống thử và bộ luật cùng dựa trên một bản thiết kế, nên kết quả này một phần do cách xây dựng bộ kiểm thử.
 
 ### E.2. Từng dấu hiệu trong lời nói và giấy tờ
 
@@ -186,7 +186,7 @@ Khi luật từ khóa báo một dấu hiệu, 90,8% là đúng (79 trên 87). �
 
 Tổng cột "đạt mức thiết kế yêu cầu" là 41 trên 60, đúng bằng số ca được tính là nhận ra trong bảng E.1. Mọi ca lọt đều do nghe sót dấu hiệu.
 
-Với 60 giao dịch thật, sau khi sửa lỗi có 7 khách bị đề xuất chờ thêm. Cả 7 đều gửi hai khoản lớn cho người nhận mới trong một ngày. Ngân hàng có thể chỉnh ngưỡng này.
+Với 60 giao dịch thật, sau khi sửa lỗi có 15 khách được đề xuất chờ thêm. Tám ca nằm trong mức bản thiết kế chấp nhận: vừa tắt thời gian chờ, hoặc có nhắc giữ bí mật. Bảy ca vượt mức đó, đều do gửi hai khoản lớn cho người nhận mới trong một ngày. Ngân hàng có thể chỉnh ngưỡng này.
 
 **Giới hạn:** cả hai bộ đều do AI viết. Chúng không thay được giọng nói thật, giấy tờ thật và người dùng thật.
 

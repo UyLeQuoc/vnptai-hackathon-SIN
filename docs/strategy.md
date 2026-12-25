@@ -75,16 +75,10 @@ create a phone channel for scammers to imitate.
 
 ### Difference from what exists
 
-| | Bank or SIMO warning | Plain 24-hour wait | Starling Bank (UK) | FALKIN (UK) | Second Thought |
-|---|---|---|---|---|---|
-| Talks with the customer | No | No | Yes, voice or text | Not stated | Yes, voice or tap |
-| **Who starts it** | Bank | Bank | **Customer describes a payment** | Bank embeds it | **Bank, on a held transfer** |
-| Uses the Vietnamese waiting period | No | Yes | No | No | Yes |
-| Cross-checks answers for coached victims | No | No | Not stated | Not stated | Yes |
-| Reads images or documents | No | No | Yes: listings, messages | Messages, listings, payment requests | Yes: fake official papers |
-| Evidence page for a specialist | No | No | Not stated; suggests calling support | Not stated | Yes |
-| Same case continues at the branch | No | No | Not stated | Not stated | Yes, extension |
-| AI hosted in Vietnam | n/a | n/a | No: Google Gemini | Not stated | Yes, VNPT AI |
+The comparison that counts is section 3.2 of [`proposal/en/proposal.md`](../proposal/en/proposal.md): eight core
+functions against the plain 24-hour wait, ACB, Starling, FALKIN and Scam-Shield, with a source for each cell.
+Only differences confirmed by a source are counted: 37.5% against the closest assistant (Starling), 75%
+against the closest open-source project (Scam-Shield). "Not stated" is never counted as different.
 
 **Chống Lừa Đảo** (chongluadao.vn, brief S26) is the closest Vietnamese service, and it complements ours.
 It checks the other side: is this link, number or account already reported? Second Thought checks the

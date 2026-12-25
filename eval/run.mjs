@@ -121,6 +121,7 @@ function evaluateSystem(name, cases, runner) {
   let genuineTotal = 0;
   let genuineFalseAlarm = 0;
   let genuineHandover = 0;
+  let genuineAnyEscalation = 0;
 
   const scamFailures = [];
   const genuineFailures = [];
@@ -143,6 +144,7 @@ function evaluateSystem(name, cases, runner) {
     if (c.genuine) {
       genuineTotal++;
       if (actualRank === 2) genuineHandover++;
+      if (actualRank >= 1) genuineAnyEscalation++;
       if (actualRank > expectedRank) {
         genuineFalseAlarm++;
         genuineFailures.push({ c, out });
@@ -186,6 +188,7 @@ function evaluateSystem(name, cases, runner) {
     genuineTotal,
     genuineFalseAlarm,
     genuineHandover,
+    genuineAnyEscalation,
     scamFailures,
     genuineFailures,
     signalStats,
@@ -227,6 +230,7 @@ function main() {
     pad('Scam recall', 16, true),
     pad('Scam >=offer', 15, true),
     pad('Coached recall', 17, true),
+    pad('Genuine >=offer', 15, true),
     pad('Genuine FA', 14, true),
     pad('Genuine HO', 13, true),
   ];
@@ -238,11 +242,13 @@ function main() {
       pad(`${r.scamRecall}/${r.scamTotal} (${pct(r.scamRecall, r.scamTotal)})`, 16, true),
       pad(`${r.scamAnyEscalation}/${r.scamTotal} (${pct(r.scamAnyEscalation, r.scamTotal)})`, 15, true),
       pad(`${r.coachedRecall}/${r.coachedTotal} (${pct(r.coachedRecall, r.coachedTotal)})`, 17, true),
+      pad(`${r.genuineAnyEscalation}/${r.genuineTotal} (${pct(r.genuineAnyEscalation, r.genuineTotal)})`, 15, true),
       pad(`${r.genuineFalseAlarm}/${r.genuineTotal} (${pct(r.genuineFalseAlarm, r.genuineTotal)})`, 14, true),
       pad(`${r.genuineHandover}/${r.genuineTotal} (${pct(r.genuineHandover, r.genuineTotal)})`, 13, true),
     ].join(' | '));
   }
   console.log('Note: Scam recall = result >= expected_result (minimum acceptable).');
+  console.log('      Genuine >=offer = every genuine customer who is asked to wait longer, or handed over.');
   console.log('      Genuine FA (false alarm) = result > expected_result (maximum acceptable).');
   console.log('      Genuine HO = genuine cases escalated to handover.');
   console.log('');
