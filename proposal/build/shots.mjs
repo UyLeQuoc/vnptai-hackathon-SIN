@@ -27,13 +27,13 @@ const shot = async (name, js, pad = 0) => {
 };
 await send('Page.enable'); await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }); await open(1440);
 await ev(`document.body.style.background='transparent'`);
-const step = (i, js = '') => ev(`(ST_APP.go('story'),ST_APP.step(${i}),${js || 0},0)`), frame = (i) => `document.querySelectorAll('.frame')[${i}]`;
-await step(0); await shot('phone-hoa', frame(0), 2); await shot('phone-lan', frame(1), 2);
-await step(1); await shot('phone-script', frame(0), 2); await step(1, `document.querySelector('[data-act=told]').click()`); await shot('phone-told', frame(0), 2);
-await step(2); await shot('phone-paper', frame(0), 2);
-await step(3); await shot('evidence', `document.querySelector('.desk')`);
-await step(4); await shot('phone-handed', frame(0), 2);
-// "Try to beat it": lie, switch the wait off, deny, split the money. The result only goes up.
-await ev(`(ST_APP.go('try'),document.querySelector('[data-sw=wait]').click(),document.querySelectorAll('[data-quick]')[2].click(),document.querySelector('[data-sw=split]').click())`);
+const show = (beat, js = '') => ev(`(ST_APP.show('${beat}'),${js || 0},0)`), frame = (i) => `document.querySelectorAll('.frame')[${i}]`;
+await show('pair'); await shot('phone-lan', frame(0), 2); await shot('phone-hoa', frame(1), 2);
+await show('hold'); await shot('phone-script', frame(0), 2); await show('hold', `document.querySelector('[data-act=told]').click()`); await shot('phone-told', frame(0), 2);
+await show('doc'); await shot('phone-paper', frame(0), 2);
+await show('desk'); await shot('evidence', `document.querySelector('.desk')`);
+await show('morning'); await shot('phone-handed', frame(0), 2);
+// "Try to beat it": lie, deny, switch the wait off, split the money. The result only goes up.
+await ev(`(ST_APP.go('try'),['lie','deny','wait','split'].forEach(ST_APP.trick))`);
 await ev(`document.body.style.background='var(--bg)'`); await shot('sandbox', `document.querySelector('.try')`, 28);
 ws.close(); chrome.kill(); await wait(200); fs.rmSync(prof, { recursive: true, force: true }); process.exit(0);

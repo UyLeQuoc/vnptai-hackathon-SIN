@@ -21,6 +21,10 @@
   const said = (who, html, k = '') => `<div class="said ${who}" ${k ? `data-k="${k}"` : ''}>${html}</div>`;
   const chips = (list) => `<div class="chips" data-k="chips">${list.map((c) => `<button class="chip" ${c.attr || ''}>${c.text || c}</button>`).join('')}</div>`;
 
+  // The scammer's call: ringing, then talking, then ended.
+  const ring = (o = {}) => phone(`<div class="ph-body"><div class="caller"><span class="ava">${icon('person')}</span><h2>Số lạ</h2><p>Cuộc gọi đến</p></div><div style="flex:1"></div><div class="two"><button class="btn no" data-act="hang">Từ chối</button><button class="btn yes" data-act="next">${icon('phone')}Nghe máy</button></div></div>`, { cls: 'dark', ...o });
+  const call = (lines, o = {}) => phone(`<div class="ph-body"><div class="caller small"><span class="ava">${icon('person')}</span><h2>Số lạ</h2><p>${o.state || 'Đang nói chuyện'}</p></div><div class="talk">${lines.join('')}</div><div class="acts">${o.foot || ''}</div></div>`, { cls: 'dark', ...o });
+
   // The pending transfer, with the 24 hours drawn as 24 blocks.
   const waiting = (o) => phone(`${nav('Lệnh chuyển tiền')}<div class="ph-body">
     <div data-k="sum"><span class="state">${o.state || 'Đang trong thời gian chờ'}</span><div class="amount" style="margin:7px 0 20px"><span data-k="amount">${vnd(o.amount)}</span><i>đ</i></div></div>
@@ -72,5 +76,5 @@
     ${acts(st)}<div class="desk-main"><section><h2>${st.signals.length} bằng chứng</h2><ul data-k="evs">${evidence(st)}</ul></section>
     <section data-k="decide"><h2>Quyết định của anh Minh</h2><div class="pick">${PICKS.map(([id, b, s]) => `<button data-pick="${id}" data-k="pick-${id}" aria-pressed="${o.pick === id}"><b>${b}</b><small>${s}</small></button>`).join('')}</div>${o.done ? `<div class="done" data-k="done">${icon('check')}<span>${o.done}</span></div>` : '<button class="btn pri" data-act="confirm" data-k="confirm">Xác nhận</button>'}<p class="foot">Second Thought chỉ gom bằng chứng, không chuyển tiền, không cho tiền đi sớm.</p></section></div></div>`;
 
-  window.STUI = { esc, vnd, icon, logo, hours, phone, nav, navST, said, chips, waiting, pair, chat, hold, told, paper, doc, handed, matched, evidence, acts, desk, ACTS, SOURCE, TAG };
+  window.STUI = { esc, vnd, icon, logo, hours, phone, nav, navST, said, chips, ring, call, waiting, pair, chat, hold, told, paper, doc, handed, matched, evidence, acts, desk, ACTS, SOURCE, TAG };
 })();

@@ -65,8 +65,9 @@ node eval/run.mjs cases-b.jsonl    # measure the rules on set B
 sh prototype/publish.sh            # put the prototype online again (needs the Vercel login)
 ```
 
-In the prototype, open "Thử qua mặt" and try to beat the rules: lie, deny it, switch off the wait, split the
-money. The result can only go up.
+The prototype is a guided story: you hold Mrs Lan's phone, press the lit button on each screen, then decide
+as the bank's specialist. Next, "Thử qua mặt" lets you try four tricks against the rules: lie, deny it, switch
+off the wait, split the money. The result can only go up. "27 tình huống" checks every edge case in the browser.
 
 ## Measured results
 

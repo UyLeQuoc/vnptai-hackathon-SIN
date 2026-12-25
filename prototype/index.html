@@ -10,13 +10,19 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#story" aria-label="Second Thought"><span id="logo"></span>Second Thought</a>
-  <nav class="tabs" role="tablist" aria-label="Chế độ xem">
-    <button role="tab" data-mode="story">Câu chuyện</button><button role="tab" data-mode="try">Thử qua mặt</button><button role="tab" data-mode="cases">27 tình huống</button>
+  <a class="brand" href="#story" aria-label="Second Thought, về đầu câu chuyện"><span id="logo"></span>Second Thought</a>
+  <nav class="tabs" aria-label="Ba phần của bản mẫu">
+    <button data-mode="story">Vào vai bà Lan</button><button data-mode="try">Thử qua mặt</button><button data-mode="cases">27 tình huống</button>
   </nav>
   <span class="tag">Bản mô phỏng, dữ liệu hư cấu</span>
 </header>
 <main id="main" tabindex="-1"></main>
+<nav class="steps" id="bar" aria-label="Đi tiếp" hidden><div>
+  <button class="backb" data-act="back" aria-label="Quay lại"></button>
+  <p id="where"></p><ol id="marks"></ol>
+  <button class="nextb" data-act="next"><span id="nextlabel"></span></button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
 <div class="sr" id="live" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
