@@ -114,6 +114,9 @@ AI listens and reads. Fixed rules choose the next step. A person decides.
 
 Build the Word files, slides and diagrams: see [`proposal/build/README.md`](proposal/build/README.md).
 
-## Credits
+## Licence and credits
+
+Released under the [MIT licence](LICENSE). The Inter font in `prototype/fonts/` keeps its own licence,
+[SIL OFL 1.1](prototype/fonts/OFL.txt).
 
 Software licences, data and AI tools are listed in [`CREDITS.md`](CREDITS.md).
